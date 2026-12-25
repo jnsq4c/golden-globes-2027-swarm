@@ -435,18 +435,6 @@ export const SwarmCanvas: React.FC<SwarmCanvasProps> = ({
         )}
       </div>
 
-      {/* Category title stamp cleanly in top-right when inspector is closed */}
-      {!selectedVoter && (
-        <div className="pointer-events-none absolute top-4 right-4 z-10 hidden 2xl:flex flex-col items-end rounded-lg border border-[#F2EDE4]/10 bg-[#0D0F14]/78 px-3 py-1.5 backdrop-blur-md">
-          <span className="font-mono-tabular text-[10px] uppercase tracking-[0.14em] text-[#D4AF37]">
-            Active Ballot Cluster
-          </span>
-          <span className="font-editorial text-lg font-semibold leading-tight text-[#F2EDE4]">
-            {category.name}
-          </span>
-        </div>
-      )}
-
       {/* Live API status / error notice if applicable */}
       {liveError && (
         <div

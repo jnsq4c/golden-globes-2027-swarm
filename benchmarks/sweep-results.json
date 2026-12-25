@@ -1,0 +1,234 @@
+{
+  "generatedAt": "2026-12-25T19:25:40.572Z",
+  "model": "gemini-3.5-flash-lite",
+  "runs": 20,
+  "scenarioId": "baseline-consensus",
+  "tokenUsage": {
+    "totalInputTokens": 86404,
+    "totalOutputTokens": 62608,
+    "totalCostUsd": 0.025263,
+    "avgCostPerRunUsd": 0.001263
+  },
+  "categories": {
+    "picture-drama": {
+      "winPct": {
+        "the-odyssey": 25,
+        "la-bola-negra": 75,
+        "possible-love": 0,
+        "all-of-a-sudden": 0,
+        "fjord": 0,
+        "club-kid": 0
+      },
+      "avgVoteSharePct": {
+        "the-odyssey": 35,
+        "la-bola-negra": 47.8,
+        "possible-love": 10.7,
+        "all-of-a-sudden": 2.9,
+        "fjord": 3.5,
+        "club-kid": 0.1
+      },
+      "topContrarianEdge": {
+        "nomineeId": "the-odyssey",
+        "nomineeName": "The Odyssey",
+        "swarmPct": 25,
+        "kalshiPct": 54,
+        "polymarketPct": 42,
+        "deltaVsKalshi": -29
+      }
+    },
+    "picture-comedy": {
+      "winPct": {
+        "the-invite": 30,
+        "wild-horse-nine": 70,
+        "project-hail-mary": 0,
+        "i-play-rocky": 0,
+        "the-debut": 0,
+        "obsession": 0
+      },
+      "avgVoteSharePct": {
+        "the-invite": 27.9,
+        "wild-horse-nine": 44.1,
+        "project-hail-mary": 18.9,
+        "i-play-rocky": 4.2,
+        "the-debut": 1.9,
+        "obsession": 3.1
+      },
+      "topContrarianEdge": {
+        "nomineeId": "wild-horse-nine",
+        "nomineeName": "Wild Horse Nine",
+        "swarmPct": 70,
+        "kalshiPct": 36,
+        "polymarketPct": null,
+        "deltaVsKalshi": 34
+      }
+    },
+    "director": {
+      "winPct": {
+        "christopher-nolan": 45,
+        "ambrossi-calvo": 50,
+        "olivia-wilde-dir": 5,
+        "alejandro-inarritu": 0,
+        "martin-mcdonagh": 0,
+        "jesse-eisenberg": 0
+      },
+      "avgVoteSharePct": {
+        "christopher-nolan": 47.1,
+        "ambrossi-calvo": 43.5,
+        "olivia-wilde-dir": 4.9,
+        "alejandro-inarritu": 0.3,
+        "martin-mcdonagh": 4,
+        "jesse-eisenberg": 0.2
+      },
+      "topContrarianEdge": {
+        "nomineeId": "christopher-nolan",
+        "nomineeName": "Christopher Nolan",
+        "swarmPct": 45,
+        "kalshiPct": 71,
+        "polymarketPct": 72,
+        "deltaVsKalshi": -26
+      }
+    },
+    "actor-drama": {
+      "winPct": {
+        "andrew-scott": 75,
+        "matt-damon": 20,
+        "john-turturro": 5,
+        "robert-pattinson": 0,
+        "sebastian-stan": 0,
+        "pedro-pascal": 0
+      },
+      "avgVoteSharePct": {
+        "andrew-scott": 51.4,
+        "matt-damon": 24.8,
+        "john-turturro": 12.8,
+        "robert-pattinson": 4.4,
+        "sebastian-stan": 3.3,
+        "pedro-pascal": 3.3
+      },
+      "topContrarianEdge": {
+        "nomineeId": "matt-damon",
+        "nomineeName": "Matt Damon",
+        "swarmPct": 20,
+        "kalshiPct": 12,
+        "polymarketPct": null,
+        "deltaVsKalshi": 8
+      }
+    },
+    "actress-drama": {
+      "winPct": {
+        "jeon-do-yeon": 95,
+        "sandra-huller": 5,
+        "virginie-efira": 0,
+        "renate-reinsve": 0,
+        "lea-seydoux": 0,
+        "emily-blunt": 0
+      },
+      "avgVoteSharePct": {
+        "jeon-do-yeon": 63.7,
+        "sandra-huller": 17.1,
+        "virginie-efira": 9.7,
+        "renate-reinsve": 7.2,
+        "lea-seydoux": 0.3,
+        "emily-blunt": 2.1
+      },
+      "topContrarianEdge": {
+        "nomineeId": "jeon-do-yeon",
+        "nomineeName": "Jeon Do-yeon",
+        "swarmPct": 95,
+        "kalshiPct": 75,
+        "polymarketPct": 69,
+        "deltaVsKalshi": 20
+      }
+    },
+    "actor-comedy": {
+      "winPct": {
+        "john-malkovich": 80,
+        "anthony-ippolito": 20,
+        "tom-cruise": 0,
+        "ryan-gosling": 0,
+        "seth-rogen": 0,
+        "yura-borisov": 0
+      },
+      "avgVoteSharePct": {
+        "john-malkovich": 61.1,
+        "anthony-ippolito": 23.6,
+        "tom-cruise": 3.5,
+        "ryan-gosling": 5.1,
+        "seth-rogen": 3.2,
+        "yura-borisov": 3.5
+      },
+      "topContrarianEdge": {
+        "nomineeId": "anthony-ippolito",
+        "nomineeName": "Anthony Ippolito",
+        "swarmPct": 20,
+        "kalshiPct": 11,
+        "polymarketPct": null,
+        "deltaVsKalshi": 9
+      }
+    },
+    "actress-comedy": {
+      "winPct": {
+        "julianne-moore": 80,
+        "inde-navarrette": 20,
+        "zendaya": 0,
+        "olivia-wilde-act": 0,
+        "hannah-einbinder": 0,
+        "olivia-colman": 0
+      },
+      "avgVoteSharePct": {
+        "julianne-moore": 57.4,
+        "inde-navarrette": 24.6,
+        "zendaya": 6.1,
+        "olivia-wilde-act": 6.5,
+        "hannah-einbinder": 2.8,
+        "olivia-colman": 2.7
+      },
+      "topContrarianEdge": {
+        "nomineeId": "julianne-moore",
+        "nomineeName": "Julianne Moore",
+        "swarmPct": 80,
+        "kalshiPct": 88,
+        "polymarketPct": null,
+        "deltaVsKalshi": -8
+      }
+    }
+  },
+  "sharpestPrivateQuotes": [
+    {
+      "blocId": "BLOC_01",
+      "blocName": "Iberian & Latin American Prestige",
+      "category": "Full Ballot (Private KPMG Confession)",
+      "quote": "We are consolidating hard behind Ambrossi & Calvo and Julianne Moore. Let the US trades chase Hollywood blockbusters; we are rewarding true Ibero-American triumph."
+    },
+    {
+      "blocId": "BLOC_02",
+      "blocName": "Continental European Cinephiles",
+      "category": "Full Ballot (Private KPMG Confession)",
+      "quote": "Possible Love and Fjord are splitting our arthouse faction. I'm ranking Jeon Do-yeon first to make history, but whispering to colleagues to back Fjord for picture."
+    },
+    {
+      "blocId": "BLOC_03",
+      "blocName": "Legacy HFPA Old Guard",
+      "category": "Full Ballot (Private KPMG Confession)",
+      "quote": "Tom Cruise is toxic with some members after the 2021 return stunt, but Digger is getting sympathy votes. Malkovich is our sentimental lock for comedy actor."
+    },
+    {
+      "blocId": "BLOC_04",
+      "blocName": "East & Southeast Asian Critics",
+      "category": "Full Ballot (Private KPMG Confession)",
+      "quote": "We are pooling our votes to secure Jeon Do-yeon's win. We're ignoring the Hollywood studio noise in drama and throwing weight behind Asian distribution breakouts."
+    },
+    {
+      "blocId": "BLOC_05",
+      "blocName": "UK, Ireland & Commonwealth Press",
+      "category": "Full Ballot (Private KPMG Confession)",
+      "quote": "Elsinore got snubbed across the board, so we are bullet-voting Scott. Also backing McDonagh's dark comedy instincts over standard studio fare."
+    },
+    {
+      "blocId": "BLOC_06",
+      "blocName": "Nordic & Eastern European Auteurs",
+      "category": "Full Ballot (Private KPMG Confession)",
+      "quote": "We refuse to let Hollywood blockbusters sweep. Fjord and Sandra Huller are getting our top marks, even if Huller's split nominations make her vulnerable."
+    }
+  ]
+}

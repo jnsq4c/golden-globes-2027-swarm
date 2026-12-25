@@ -1,0 +1,19 @@
+# Cloud Run --no-build deployment ignore rules
+# CRITICAL: ALWAYS anchor /src/ as /src/ (never unanchored src/)
+# so node_modules/google-auth-library/build/src/ is never stripped.
+.git/
+.gitignore
+.env
+.env.*
+!.env.example
+/src/
+/docs/
+/scripts/
+/.agents/
+/benchmarks/
+*.log
+.DS_Store
+README.md
+GEMINI.md
+tsconfig*.json
+vite.config.*

@@ -1,0 +1,33 @@
+{
+  "name": "golden-globes-2027-swarm",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Multi-agent Monte Carlo voter swarm predicting the 84th Golden Globe Awards vs. Kalshi & Polymarket",
+  "scripts": {
+    "dev": "vite",
+    "dev:server": "node server.mjs",
+    "build": "tsc && vite build",
+    "preview": "vite preview",
+    "start": "node server.mjs",
+    "generate-replays": "node scripts/generate-replays.mjs",
+    "validate-replays": "node scripts/validate-replays.mjs",
+    "sweep": "node scripts/run-sweep.mjs"
+  },
+  "dependencies": {
+    "@google/genai": "^1.35.0",
+    "lucide-react": "^0.511.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.1.7",
+    "@types/node": "^22.15.21",
+    "@types/react": "^19.1.5",
+    "@types/react-dom": "^19.1.5",
+    "@vitejs/plugin-react": "^4.5.0",
+    "tailwindcss": "^4.1.7",
+    "typescript": "^5.8.3",
+    "vite": "^6.3.5"
+  }
+}

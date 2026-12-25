@@ -1,0 +1,84 @@
+{
+  "generatedAt": "2026-12-25T19:21:09.298Z",
+  "totalInputTokens": 71633,
+  "totalOutputTokens": 55165,
+  "totalCostUsd": 0.159402,
+  "replays": [
+    {
+      "scenarioId": "baseline-consensus",
+      "model": "gemini-3.5-flash",
+      "fallbackUsed": false,
+      "tokenUsage": {
+        "inputTokens": 17925,
+        "outputTokens": 14581,
+        "estimatedCostUsd": 0.04183
+      },
+      "finalWinners": {
+        "picture-drama": "la-bola-negra",
+        "picture-comedy": "the-invite",
+        "director": "christopher-nolan",
+        "actor-drama": "andrew-scott",
+        "actress-drama": "jeon-do-yeon",
+        "actor-comedy": "john-malkovich",
+        "actress-comedy": "julianne-moore"
+      }
+    },
+    {
+      "scenarioId": "heavy-precursor-momentum",
+      "model": "gemini-3.5-flash",
+      "fallbackUsed": false,
+      "tokenUsage": {
+        "inputTokens": 17977,
+        "outputTokens": 15475,
+        "estimatedCostUsd": 0.044081
+      },
+      "finalWinners": {
+        "picture-drama": "la-bola-negra",
+        "picture-comedy": "the-invite",
+        "director": "christopher-nolan",
+        "actor-drama": "andrew-scott",
+        "actress-drama": "jeon-do-yeon",
+        "actor-comedy": "john-malkovich",
+        "actress-comedy": "julianne-moore"
+      }
+    },
+    {
+      "scenarioId": "international-bloc-split",
+      "model": "gemini-3.5-flash",
+      "fallbackUsed": true,
+      "tokenUsage": {
+        "inputTokens": 17818,
+        "outputTokens": 13786,
+        "estimatedCostUsd": 0.03981
+      },
+      "finalWinners": {
+        "picture-drama": "la-bola-negra",
+        "picture-comedy": "the-invite",
+        "director": "christopher-nolan",
+        "actor-drama": "andrew-scott",
+        "actress-drama": "jeon-do-yeon",
+        "actor-comedy": "john-malkovich",
+        "actress-comedy": "julianne-moore"
+      }
+    },
+    {
+      "scenarioId": "star-power-fyc-surge",
+      "model": "gemini-3-flash-preview",
+      "fallbackUsed": true,
+      "tokenUsage": {
+        "inputTokens": 17913,
+        "outputTokens": 11323,
+        "estimatedCostUsd": 0.033681
+      },
+      "finalWinners": {
+        "picture-drama": "la-bola-negra",
+        "picture-comedy": "wild-horse-nine",
+        "director": "christopher-nolan",
+        "actor-drama": "andrew-scott",
+        "actress-drama": "jeon-do-yeon",
+        "actor-comedy": "john-malkovich",
+        "actress-comedy": "julianne-moore"
+      }
+    }
+  ]
+}

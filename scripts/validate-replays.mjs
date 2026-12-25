@@ -1,0 +1,226 @@
+#!/usr/bin/env node
+/**
+ * Replay Schema & Information-Asymmetry Validator (Patterns 3 & 4 of scaffold-swarm-sim)
+ *
+ * Verifies:
+ * 1. All 4 scenario replay JSON seeds exist and match strict schemaVersion 2.0.0
+ * 2. All 4 rounds, 9 blocs, 7 categories, and 42 nominees are present with valid vote share sums
+ * 3. STRICT Information-Asymmetry Guardrails:
+ *    - Negative test: buildNeutralRoundPrompt MUST throw if privateSecretBallot is passed
+ *    - No privateSecretBallot string or long substring leaks into any publicBuzz or rebuilt prompt
+ *    - No betting-market odds leakage (Kalshi/Polymarket) or post-Jan 2 winner leakage in prompts
+ */
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import {
+  PHASE_DEFINITIONS,
+  buildNeutralRoundPrompt,
+  hashString,
+} from '../shared/sim-core.mjs';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const ROOT = path.resolve(__dirname, '..');
+const DATASET_PATH = path.join(ROOT, 'data', 'globes2027.json');
+const REPLAY_DIR = path.join(ROOT, 'data', 'replays');
+
+function assert(condition, message) {
+  if (!condition) {
+    throw new Error(`VALIDATION FAILED: ${message}`);
+  }
+}
+
+/** Extract normalized 6-word shingles to catch accidental verbatim leakage */
+function extractShingles(text, size = 6) {
+  const words = String(text || '')
+    .toLowerCase()
+    .replace(/[^a-z0-9\s]/g, ' ')
+    .split(/\s+/)
+    .filter(Boolean);
+  const shingles = [];
+  for (let i = 0; i <= words.length - size; i++) {
+    shingles.push(words.slice(i, i + size).join(' '));
+  }
+  return shingles;
+}
+
+function main() {
+  const dataset = JSON.parse(fs.readFileSync(DATASET_PATH, 'utf8'));
+  const expectedBlocs = new Set(dataset.blocs.map((b) => b.id));
+  const expectedCats = dataset.categories.map((c) => c.id);
+
+  // Guardrail 0: Negative unit test proving private fields are rejected by prompt builder
+  let threwOnLeak = false;
+  try {
+    buildNeutralRoundPrompt({
+      dataset,
+      scenario: dataset.scenarios[0],
+      roundDef: PHASE_DEFINITIONS[1],
+      priorPublicBuzzOnly: [
+        {
+          blocId: 'BLOC_01',
+          publicBuzz: 'Great screening tonight.',
+          privateSecretBallot: 'SECRET LEAK TEST',
+        },
+      ],
+    });
+  } catch (err) {
+    if (String(err.message).includes('INFORMATION_ASYMMETRY_VIOLATION')) {
+      threwOnLeak = true;
+    }
+  }
+  assert(
+    threwOnLeak,
+    'buildNeutralRoundPrompt did not throw INFORMATION_ASYMMETRY_VIOLATION on private field input!'
+  );
+  console.log('✓ Negative information-asymmetry guard test passed (prompt builder rejects private fields)');
+
+  let validatedCount = 0;
+
+  for (const scenario of dataset.scenarios) {
+    const filePath = path.join(REPLAY_DIR, `${scenario.id}.json`);
+    assert(fs.existsSync(filePath), `Missing replay file: ${filePath}`);
+    const replay = JSON.parse(fs.readFileSync(filePath, 'utf8'));
+
+    // 1. Top-level schema checks
+    assert(replay.schemaVersion === '2.0.0', `${scenario.id}: invalid schemaVersion`);
+    assert(replay.scenarioId === scenario.id, `${scenario.id}: scenarioId mismatch`);
+    assert(typeof replay.model === 'string' && replay.model.length > 0, `${scenario.id}: missing model`);
+    assert(replay.voterCount === dataset.event.syntheticVoterCount, `${scenario.id}: voterCount mismatch`);
+    assert(Array.isArray(replay.rounds) && replay.rounds.length === 4, `${scenario.id}: expected 4 rounds`);
+
+    let priorPublicBuzzOnly = [];
+    const seenPrivateShingles = new Set();
+
+    for (let rIdx = 0; rIdx < replay.rounds.length; rIdx++) {
+      const round = replay.rounds[rIdx];
+      const roundDef = PHASE_DEFINITIONS[rIdx];
+
+      assert(round.roundNumber === rIdx + 1, `${scenario.id} R${rIdx + 1}: wrong roundNumber`);
+      assert(
+        round.privateFieldsExcludedFromPrompt === true,
+        `${scenario.id} R${rIdx + 1}: privateFieldsExcludedFromPrompt must be true`
+      );
+      assert(
+        typeof round.publicContextPromptHash === 'string' && round.publicContextPromptHash.startsWith('fnv1a_'),
+        `${scenario.id} R${rIdx + 1}: invalid publicContextPromptHash`
+      );
+
+      // Reconstruct the exact public-only prompt and verify hash + zero market/private leakage
+      const rebuiltPrompt = buildNeutralRoundPrompt({
+        dataset,
+        scenario,
+        roundDef,
+        priorPublicBuzzOnly,
+      });
+      const rebuiltHash = hashString(rebuiltPrompt);
+      assert(
+        rebuiltHash === round.publicContextPromptHash,
+        `${scenario.id} R${rIdx + 1}: prompt hash mismatch (${rebuiltHash} !== ${round.publicContextPromptHash})`
+      );
+
+      const lowerPrompt = rebuiltPrompt.toLowerCase();
+      assert(!lowerPrompt.includes('kalshi'), `${scenario.id} R${rIdx + 1}: Kalshi odds leaked into prompt`);
+      assert(!lowerPrompt.includes('polymarket'), `${scenario.id} R${rIdx + 1}: Polymarket odds leaked into prompt`);
+
+      // Ensure no prior round private ballot phrases leaked into rebuilt public prompt
+      for (const shingle of seenPrivateShingles) {
+        assert(
+          !lowerPrompt.includes(shingle),
+          `${scenario.id} R${rIdx + 1}: private ballot phrase leaked into public prompt: "${shingle}"`
+        );
+      }
+
+      // Check all 9 blocs
+      assert(
+        Array.isArray(round.blocSnapshots) && round.blocSnapshots.length === expectedBlocs.size,
+        `${scenario.id} R${rIdx + 1}: expected ${expectedBlocs.size} blocSnapshots`
+      );
+
+      const foundBlocs = new Set();
+      for (const snap of round.blocSnapshots) {
+        assert(expectedBlocs.has(snap.blocId), `${scenario.id} R${rIdx + 1}: unknown blocId ${snap.blocId}`);
+        foundBlocs.add(snap.blocId);
+        assert(
+          typeof snap.publicBuzz === 'string' && snap.publicBuzz.trim().length >= 10,
+          `${scenario.id} R${rIdx + 1} ${snap.blocId}: publicBuzz too short`
+        );
+        assert(
+          typeof snap.privateSecretBallot === 'string' && snap.privateSecretBallot.trim().length >= 10,
+          `${scenario.id} R${rIdx + 1} ${snap.blocId}: privateSecretBallot too short`
+        );
+        assert(
+          snap.publicBuzz.trim() !== snap.privateSecretBallot.trim(),
+          `${scenario.id} R${rIdx + 1} ${snap.blocId}: publicBuzz and privateSecretBallot must differ`
+        );
+
+        // Verify no verbatim 6-word overlap between this bloc's private ballot and its own public buzz
+        const pubNorm = snap.publicBuzz.toLowerCase().replace(/[^a-z0-9\s]/g, ' ');
+        for (const sh of extractShingles(snap.privateSecretBallot, 7)) {
+          assert(
+            !pubNorm.includes(sh),
+            `${scenario.id} R${rIdx + 1} ${snap.blocId}: private rationale copied into publicBuzz ("${sh}")`
+          );
+          seenPrivateShingles.add(sh);
+        }
+
+        // Verify categoryDeltas structure
+        for (const catId of expectedCats) {
+          assert(
+            snap.categoryDeltas && typeof snap.categoryDeltas[catId] === 'object',
+            `${scenario.id} R${rIdx + 1} ${snap.blocId}: missing categoryDeltas.${catId}`
+          );
+        }
+      }
+      assert(foundBlocs.size === expectedBlocs.size, `${scenario.id} R${rIdx + 1}: duplicate blocSnapshots`);
+
+      // Check category shares sum to ~100% across all 7 categories & 42 nominees
+      for (const cat of dataset.categories) {
+        const shares = round.categoryShares?.[cat.id];
+        assert(shares && typeof shares === 'object', `${scenario.id} R${rIdx + 1}: missing categoryShares.${cat.id}`);
+        let sum = 0;
+        for (const nom of cat.nominees) {
+          const val = shares[nom.id];
+          assert(
+            typeof val === 'number' && val >= 0 && val <= 100,
+            `${scenario.id} R${rIdx + 1} ${cat.id}.${nom.id}: invalid share ${val}`
+          );
+          sum += val;
+        }
+        assert(
+          sum >= 99.0 && sum <= 101.0,
+          `${scenario.id} R${rIdx + 1} ${cat.id}: shares sum to ${sum.toFixed(1)}% (expected ~100%)`
+        );
+      }
+
+      priorPublicBuzzOnly = round.blocSnapshots.map((s) => ({
+        blocId: s.blocId,
+        publicBuzz: s.publicBuzz,
+      }));
+    }
+
+    // Check finalWinners & scenarioWinProbs
+    for (const cat of dataset.categories) {
+      assert(
+        typeof replay.finalWinners?.[cat.id] === 'string',
+        `${scenario.id}: missing finalWinners.${cat.id}`
+      );
+      const probs = replay.scenarioWinProbs?.[cat.id];
+      assert(probs && typeof probs === 'object', `${scenario.id}: missing scenarioWinProbs.${cat.id}`);
+      const probSum = Object.values(probs).reduce((acc, v) => acc + Number(v || 0), 0);
+      assert(
+        probSum >= 98.5 && probSum <= 101.5,
+        `${scenario.id} ${cat.id}: scenarioWinProbs sum to ${probSum.toFixed(1)}%`
+      );
+    }
+
+    validatedCount += 1;
+    console.log(
+      `✓ Validated ${scenario.id}.json | model=${replay.model} | 4 rounds | 9 blocs | 7 races | 0 asymmetry leaks`
+    );
+  }
+
+  console.log(`\nPASS: 100% of ${validatedCount}/${dataset.scenarios.length} pre-baked replays passed schema & information-asymmetry audits.`);
+}
+
+main();

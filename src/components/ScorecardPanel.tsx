@@ -294,7 +294,7 @@ export const ScorecardPanel: React.FC<ScorecardPanelProps> = ({
               Polymarket
             </span>
           </div>
-          <span className="truncate max-w-[230px]" title={category.polymarketNote}>
+          <span className="truncate max-w-[390px]" title={category.polymarketNote}>
             {category.polymarketNote}
           </span>
         </div>

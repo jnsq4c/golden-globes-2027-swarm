@@ -364,80 +364,80 @@ export const SwarmCanvas: React.FC<SwarmCanvasProps> = ({
       />
 
       {/* TOP-LEFT MANDATORY LIVE HUD (Model, Voter Count, Round/Phase, Cost, REPLAY $0 / LIVE API Pill) */}
-      <div className="pointer-events-auto absolute top-4 left-4 right-4 z-20 flex flex-wrap items-center justify-between gap-2">
-        <div className="flex flex-wrap items-center gap-2 rounded-lg border border-[#F2EDE4]/12 bg-[#0D0F14]/88 px-3 py-2 backdrop-blur-md">
-          <div className="flex items-center gap-2 pr-2 border-r border-[#F2EDE4]/10">
-            <span className="h-2 w-2 rounded-full bg-[#D4AF37]" />
-            <span className="font-mono-tabular text-[11px] font-semibold tracking-wide text-[#F2D57E]">
-              {mode === 'replay' ? `${replay.model} (replay)` : replay.model}
-            </span>
-          </div>
-
-          <div className="flex items-center gap-1.5 pr-2 border-r border-[#F2EDE4]/10 text-[11px] text-[#C8C3B8]">
-            <Users className="h-3.5 w-3.5 text-[#D4AF37]" />
-            <span className="font-mono-tabular font-medium">
-              {replay.voterCount} voters · 9 blocs
-            </span>
-          </div>
-
-          <div className="flex items-center gap-1.5 pr-2 border-r border-[#F2EDE4]/10 text-[11px] text-[#F2EDE4]">
-            <span className="font-mono-tabular text-[#D4AF37]">
-              R{currentRound.roundNumber}/4
-            </span>
-            <span className="font-medium">{currentRound.phaseName}</span>
-            <span className="text-[#939AA8]">({currentRound.dateLabel})</span>
-          </div>
-
-          <div className="flex items-center gap-1.5 pr-2 border-r border-[#F2EDE4]/10 text-[11px]">
-            <span className="text-[#939AA8]">API Cost</span>
-            <span className="font-mono-tabular font-semibold text-[#3EC996]">
-              ${displayedCost.toFixed(4)}
-            </span>
-          </div>
-
-          {/* Clickable REPLAY $0 / LIVE API Toggle Pill */}
-          <button
-            id="mode-toggle-pill"
-            type="button"
-            onClick={onToggleMode}
-            disabled={isLiveLoading}
-            className="flex items-center gap-1.5 rounded-md border border-[#D4AF37]/35 bg-[#181B24] px-2.5 py-1 font-mono-tabular text-[11px] font-semibold tracking-wide transition hover:border-[#D4AF37]/70 hover:bg-[#1F2330] disabled:opacity-60 cursor-pointer"
-            title="Switch between pre-baked $0.00 frontier replay and live Gemini 3.5 Flash-Lite API simulation"
-          >
-            {mode === 'replay' ? (
-              <>
-                <Sparkles className="h-3 w-3 text-[#3EC996]" />
-                <span className="text-[#3EC996]">REPLAY $0</span>
-                <span className="text-[#939AA8]">/</span>
-                <span className="text-[#939AA8]">LIVE API</span>
-              </>
-            ) : (
-              <>
-                <Radio className={`h-3 w-3 ${isLiveLoading ? 'animate-spin text-[#D4AF37]' : 'text-[#E56B6F]'}`} />
-                <span className="text-[#939AA8]">REPLAY $0</span>
-                <span className="text-[#939AA8]">/</span>
-                <span className="text-[#F2D57E]">
-                  {isLiveLoading ? 'RUNNING…' : 'LIVE API'}
-                </span>
-              </>
-            )}
-          </button>
-
-          {mode === 'live' && !isLiveLoading && (
-            <button
-              type="button"
-              onClick={onTriggerLiveRerun}
-              className="flex items-center gap-1 rounded-md border border-[#F2EDE4]/12 bg-[#141720] px-2 py-1 text-[10px] font-medium text-[#C8C3B8] hover:border-[#D4AF37]/40 hover:text-[#F2EDE4] cursor-pointer"
-              title="Run a fresh live Gemini 3.5 Flash-Lite seed"
-            >
-              <RotateCcw className="h-3 w-3" />
-              New Seed
-            </button>
-          )}
+      <div className="pointer-events-auto absolute top-4 left-4 z-20 flex items-center gap-2 rounded-lg border border-[#F2EDE4]/12 bg-[#0D0F14]/88 px-3 py-2 backdrop-blur-md">
+        <div className="flex items-center gap-2 pr-2 border-r border-[#F2EDE4]/10">
+          <span className="h-2 w-2 rounded-full bg-[#D4AF37]" />
+          <span className="font-mono-tabular text-[11px] font-semibold tracking-wide text-[#F2D57E]">
+            {mode === 'replay' ? `${replay.model} (replay)` : replay.model}
+          </span>
         </div>
 
-        {/* Category title stamp on top-right of canvas */}
-        <div className="hidden xl:flex flex-col items-end rounded-lg border border-[#F2EDE4]/10 bg-[#0D0F14]/78 px-3 py-1.5 backdrop-blur-md">
+        <div className="flex items-center gap-1.5 pr-2 border-r border-[#F2EDE4]/10 text-[11px] text-[#C8C3B8]">
+          <Users className="h-3.5 w-3.5 text-[#D4AF37]" />
+          <span className="font-mono-tabular font-medium">
+            {replay.voterCount} voters · 9 blocs
+          </span>
+        </div>
+
+        <div className="flex items-center gap-1.5 pr-2 border-r border-[#F2EDE4]/10 text-[11px] text-[#F2EDE4]">
+          <span className="font-mono-tabular text-[#D4AF37]">
+            R{currentRound.roundNumber}/4
+          </span>
+          <span className="font-medium">{currentRound.phaseName}</span>
+          <span className="text-[#939AA8]">({currentRound.dateLabel})</span>
+        </div>
+
+        <div className="flex items-center gap-1.5 pr-2 border-r border-[#F2EDE4]/10 text-[11px]">
+          <span className="text-[#939AA8]">API Cost</span>
+          <span className="font-mono-tabular font-semibold text-[#3EC996]">
+            ${displayedCost.toFixed(4)}
+          </span>
+        </div>
+
+        {/* Clickable REPLAY $0 / LIVE API Toggle Pill */}
+        <button
+          id="mode-toggle-pill"
+          type="button"
+          onClick={onToggleMode}
+          disabled={isLiveLoading}
+          className="flex items-center gap-1.5 rounded-md border border-[#D4AF37]/35 bg-[#181B24] px-2.5 py-1 font-mono-tabular text-[11px] font-semibold tracking-wide transition hover:border-[#D4AF37]/70 hover:bg-[#1F2330] disabled:opacity-60 cursor-pointer"
+          title="Switch between pre-baked $0.00 frontier replay and live Gemini 3.5 Flash-Lite API simulation"
+        >
+          {mode === 'replay' ? (
+            <>
+              <Sparkles className="h-3 w-3 text-[#3EC996]" />
+              <span className="text-[#3EC996]">REPLAY $0</span>
+              <span className="text-[#939AA8]">/</span>
+              <span className="text-[#939AA8]">LIVE API</span>
+            </>
+          ) : (
+            <>
+              <Radio className={`h-3 w-3 ${isLiveLoading ? 'animate-spin text-[#D4AF37]' : 'text-[#E56B6F]'}`} />
+              <span className="text-[#939AA8]">REPLAY $0</span>
+              <span className="text-[#939AA8]">/</span>
+              <span className="text-[#F2D57E]">
+                {isLiveLoading ? 'RUNNING…' : 'LIVE API'}
+              </span>
+            </>
+          )}
+        </button>
+
+        {mode === 'live' && !isLiveLoading && (
+          <button
+            type="button"
+            onClick={onTriggerLiveRerun}
+            className="flex items-center gap-1 rounded-md border border-[#F2EDE4]/12 bg-[#141720] px-2 py-1 text-[10px] font-medium text-[#C8C3B8] hover:border-[#D4AF37]/40 hover:text-[#F2EDE4] cursor-pointer"
+            title="Run a fresh live Gemini 3.5 Flash-Lite seed"
+          >
+            <RotateCcw className="h-3 w-3" />
+            New Seed
+          </button>
+        )}
+      </div>
+
+      {/* Category title stamp cleanly in top-right when inspector is closed */}
+      {!selectedVoter && (
+        <div className="pointer-events-none absolute top-4 right-4 z-10 hidden 2xl:flex flex-col items-end rounded-lg border border-[#F2EDE4]/10 bg-[#0D0F14]/78 px-3 py-1.5 backdrop-blur-md">
           <span className="font-mono-tabular text-[10px] uppercase tracking-[0.14em] text-[#D4AF37]">
             Active Ballot Cluster
           </span>
@@ -445,13 +445,13 @@ export const SwarmCanvas: React.FC<SwarmCanvasProps> = ({
             {category.name}
           </span>
         </div>
-      </div>
+      )}
 
       {/* Live API status / error notice if applicable */}
       {liveError && (
         <div
           role="alert"
-          className="absolute top-16 left-4 z-30 max-w-md rounded-md border border-[#E56B6F]/40 bg-[#1B1214]/95 px-3 py-2 text-xs text-[#F4B6B8]"
+          className="absolute top-[60px] left-4 z-30 max-w-md rounded-md border border-[#E56B6F]/40 bg-[#1B1214]/95 px-3 py-2 text-xs text-[#F4B6B8]"
         >
           {liveError}
         </div>
@@ -459,18 +459,18 @@ export const SwarmCanvas: React.FC<SwarmCanvasProps> = ({
 
       {/* CLICKABLE GOD'S-EYE VOTER / BLOC INSPECTOR TOOLTIP (Information Asymmetry View) */}
       {selectedVoter && selectedBloc && selectedBlocSnap ? (
-        <div className="pointer-events-auto absolute top-20 left-4 z-30 w-[370px] rounded-xl border border-[#D4AF37]/30 bg-[#101219]/95 p-3.5 shadow-2xl backdrop-blur-lg">
+        <div className="pointer-events-auto absolute top-[62px] right-4 z-30 w-[348px] rounded-xl border border-[#D4AF37]/30 bg-[#101219]/95 p-3.5 shadow-2xl backdrop-blur-lg">
           <div className="flex items-start justify-between gap-2 pb-2 border-b border-[#F2EDE4]/10">
             <div>
               <div className="flex items-center gap-2">
                 <span
-                  className="h-2.5 w-2.5 rounded-full"
+                  className="h-2.5 w-2.5 rounded-full shrink-0"
                   style={{ backgroundColor: selectedBloc.color }}
                 />
                 <span className="text-xs font-semibold text-[#F2EDE4]">
                   {selectedVoter.handle}
                 </span>
-                <span className="font-mono-tabular text-[10px] text-[#939AA8]">
+                <span className="font-mono-tabular text-[10px] text-[#939AA8] truncate max-w-[140px]">
                   ({selectedVoter.outletRegion})
                 </span>
               </div>
@@ -499,9 +499,11 @@ export const SwarmCanvas: React.FC<SwarmCanvasProps> = ({
                 </div>
                 <div className="text-xs font-semibold text-[#F8E7B2]">
                   {selectedPickNom.name}{' '}
-                  <span className="font-normal text-[#939AA8]">
-                    ({selectedPickNom.film})
-                  </span>
+                  {selectedPickNom.film !== selectedPickNom.name && (
+                    <span className="font-normal text-[#939AA8]">
+                      ({selectedPickNom.film})
+                    </span>
+                  )}
                 </div>
               </div>
               <div className="text-right">
@@ -556,14 +558,14 @@ export const SwarmCanvas: React.FC<SwarmCanvasProps> = ({
                       : 'bg-[#E56B6F]/12 text-[#E56B6F]/90'
                   }`}
                 >
-                  {watched ? '✓' : '×'} {nom.film.slice(0, 14)}
+                  {watched ? '✓' : '×'} {nom.film}
                 </span>
               );
             })}
           </div>
         </div>
       ) : (
-        <div className="pointer-events-none absolute top-20 left-4 z-10 rounded-md border border-[#F2EDE4]/8 bg-[#0D0F14]/70 px-2.5 py-1.5 text-[11px] text-[#939AA8] backdrop-blur-sm">
+        <div className="pointer-events-none absolute top-[62px] left-4 z-10 rounded-md border border-[#F2EDE4]/8 bg-[#0D0F14]/72 px-2.5 py-1.5 text-[11px] text-[#939AA8] backdrop-blur-sm">
           Click any voter dot or regional bloc chip to inspect <span className="text-[#F2EDE4]">Public Buzz</span> vs. <span className="text-[#F2D57E]">Private Secret Ballot</span>
         </div>
       )}

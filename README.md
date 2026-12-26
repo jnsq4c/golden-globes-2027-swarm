@@ -15,23 +15,29 @@ npm install && npm run dev
 
 Opens immediately on **Frame 1** in **$0.00 Replay Mode** (powered by 4 pre-baked frontier Gemini seeds). To enable real-time **LIVE API** runs in the corner HUD, copy `.env.example` to `.env`, set `GEMINI_API_KEY`, and run `npm run dev:server` alongside `npm run dev`.
 
-## Architecture & Exact Cost / Run
+## Architecture & Exact Cost / Run (v1.1.0)
 
 Built on our reusable v2 Swarm Simulation blueprint ([`.agents/skills/scaffold-swarm-sim/SKILL.md`](.agents/skills/scaffold-swarm-sim/SKILL.md)):
 
 | Workload | Model | Tokens (In / Out) | Est. Cost |
 |---|---|---:|---:|
-| Public Visitor Default (`REPLAY $0`) | Pre-baked `gemini-3.5-flash` + `gemini-3-flash-preview` | 0 / 0 (cached) | **$0.0000** |
-| Pre-Baked Replay Generation (4 scenarios × 4 rounds) | `gemini-3.5-flash` (`gemini-3-flash-preview` quota fallback) | 71,633 / 55,165 | **$0.1594** |
-| N=20 De-Biased Monte Carlo Sweep (`scripts/run-sweep.mjs`) | `gemini-3.5-flash-lite` | 86,404 / 62,608 | **$0.0253** (`$0.00126/run`) |
-| Single Live 4-Round Run (`LIVE API` toggle) | `gemini-3.5-flash-lite` | ~17,300 / ~12,500 | **~$0.0050/run** |
+| Public Visitor Default (`REPLAY $0`) | Pre-baked v1.1 JSON seeds | 0 / 0 (cached) | **$0.0000** |
+| v1.1 Pre-Baked Replay Generation (4 scenarios × 4 rounds) | `gemini-3.5-flash` → `gemini-3-flash-preview` → `gemini-3.5-flash-lite` | 76,031 / 47,737 | **$0.0296** |
+| v1.1 N=20 De-Biased Monte Carlo Sweep (`public/data/sweep_v1_1.json`) | `gemini-3.5-flash-lite` | 92,444 / 60,099 | **$0.0250** (`$0.00125/run`) |
+| Single Live 4-Round Run (`LIVE API` toggle) | `gemini-3.5-flash-lite` | ~19,000 / ~12,500 | **~$0.0052/run** |
 
-### Encoded Real-World Ballot Constraints (`docs/RESEARCH_CONTEXT.md`)
-1. **Plurality Vote-Splitting & Strategic Consolidation**: Explicit `strategic_consolidation_rate` governing 4-way non-English Drama splitting (*La bola negra*, *Possible Love*, *All of a Sudden*, *Fjord*) and Francophone Actress splitting (*Efira* vs. *Seydoux*).
-2. **Correlated Electorate & Regional Bloc Shocks**: Shared linguistic/regional Gaussian latent waves across 9 international press blocs so tail risk does not collapse under independent draws.
-3. **Joint-Ballot "Spread the Wealth"**: Sequential 7-category evaluation modeling Nolan Director → Drama counter-pressure, double-nominee cannibalization (*Sandra Hüller*, *Olivia Wilde*), and Malkovich/Moore → *The Invite* substitution.
-4. **Bernoulli Screener Completion Gates & A24 FYC Split**: Tier 1–3 holiday viewing probabilities plus A24's divided FYC bandwidth (*The Invite* vs. *The Debut*).
-5. **Strict Information Asymmetry & Jan 2 KPMG Lock**: Observer-only `privateSecretBallot` confessions are programmatically verified in [`scripts/validate-replays.mjs`](scripts/validate-replays.mjs) to never leak into peer deliberation prompts, and zero Kalshi/Polymarket odds or post-Jan 2 winners enter voter prompts.
+### v1.0 → v1.1 Calibration Leap vs. Kalshi (Zero Market Odds in Prompts)
+Adding the **v1.1 Discourse, Politics & Backlash Layer** cut overall Brier distance to Kalshi by **47.8%** (`0.0138 → 0.0072`) and reduced MAE across all 42 nominees (`7.63pp → 6.20pp`), improving 6 of 7 categories (Picture Drama MAE `11.17pp → 5.83pp`, Picture M/C MAE `12.00pp → 8.33pp`).
+
+### Encoded Ballot Constraints & v1.1 Discourse Layer
+1. **v1.0 Hard Ballot Mechanics (`docs/RESEARCH_CONTEXT.md`)**: Single-choice plurality vote-splitting (`strategic_consolidation_rate`), correlated electorate + regional bloc shocks, sequential 7-category spread-the-wealth parking, Bernoulli holiday screener gates + A24 FYC split, and strict Jan 2 KPMG lock.
+2. **v1.1 Discourse, Politics & Backlash Layer (`enableDiscourseLayer`)**:
+   - **Bimodal Political Polarization**: Separate `passion` vs. `alienation` modifiers (*Wild Horse Nine* "CIA tourism" skepticism on 1973 Chile, *La bola negra* 159-min maximalist melodrama fatigue vs. queer/Iberian solidarity, *The Odyssey* culture-war boomerang floor).
+   - **Theatrical Savior vs. Streaming Proxy War**: Ideological pro-IMAX bonus (*The Odyssey*, *Project Hail Mary*) vs. Netflix Best-Picture penalty in `BLOC_02`/`BLOC_03`/`BLOC_05`.
+   - **Queer Cinema Wave Covariance**: Shared ballot-level latent factor linking *La bola negra*, Andrew Scott (*Elsinore*), *Club Kid*, and Hannah Einbinder.
+   - **Institutional Anti-Stunt Cynicism**: Post-lawsuit HFPA-vs.-Penske friction capping Tom Cruise (*Digger*) and Anthony Ippolito (*I Play Rocky*) stunts.
+   - **Interactive Dec 26–Jan 1 News Shock Control**: Inject `CRUISE_CONFIRMS`, `CHILE_OPED_BACKLASH`, `THEATRICAL_MANIFESTO`, or `MELODRAMA_PILEON` before Round 3 directly in the control bar.
+3. **Strict Information Asymmetry**: Observer-only `privateSecretBallot` confessions are programmatically verified in [`scripts/validate-replays.mjs`](scripts/validate-replays.mjs) to never leak into peer deliberation prompts.
 
 ## Scripts
 

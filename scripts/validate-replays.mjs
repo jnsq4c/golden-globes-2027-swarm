@@ -30,8 +30,34 @@ function assert(condition, message) {
   }
 }
 
-/** Extract normalized 6-word shingles to catch accidental verbatim leakage */
-function extractShingles(text, size = 6) {
+/** Extract normalized non-title 7-word shingles to catch verbatim private-rationale leakage */
+function buildTitleStripper(dataset) {
+  const phrases = new Set();
+  for (const cat of dataset.categories) {
+    for (const n of cat.nominees) {
+      phrases.add(n.name.toLowerCase());
+      phrases.add(n.film.toLowerCase());
+    }
+  }
+  const sorted = [...phrases]
+    .map((p) => p.replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim())
+    .filter((p) => p.length >= 4)
+    .sort((a, b) => b.length - a.length);
+
+  return function stripTitles(text) {
+    let norm = String(text || '')
+      .toLowerCase()
+      .replace(/[^a-z0-9\s]/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+    for (const p of sorted) {
+      norm = norm.replaceAll(p, ' ');
+    }
+    return norm.replace(/\s+/g, ' ').trim();
+  };
+}
+
+function extractShingles(text, size = 7) {
   const words = String(text || '')
     .toLowerCase()
     .replace(/[^a-z0-9\s]/g, ' ')
@@ -46,6 +72,7 @@ function extractShingles(text, size = 6) {
 
 function main() {
   const dataset = JSON.parse(fs.readFileSync(DATASET_PATH, 'utf8'));
+  const stripTitles = buildTitleStripper(dataset);
   const expectedBlocs = new Set(dataset.blocs.map((b) => b.id));
   const expectedCats = dataset.categories.map((c) => c.id);
 
@@ -112,6 +139,8 @@ function main() {
         scenario,
         roundDef,
         priorPublicBuzzOnly,
+        enableDiscourseLayer: replay.enableDiscourseLayer ?? true,
+        newsShock: replay.newsShock ?? 'NONE',
       });
       const rebuiltHash = hashString(rebuiltPrompt);
       assert(
@@ -124,9 +153,10 @@ function main() {
       assert(!lowerPrompt.includes('polymarket'), `${scenario.id} R${rIdx + 1}: Polymarket odds leaked into prompt`);
 
       // Ensure no prior round private ballot phrases leaked into rebuilt public prompt
+      const promptStripped = stripTitles(rebuiltPrompt);
       for (const shingle of seenPrivateShingles) {
         assert(
-          !lowerPrompt.includes(shingle),
+          !promptStripped.includes(shingle),
           `${scenario.id} R${rIdx + 1}: private ballot phrase leaked into public prompt: "${shingle}"`
         );
       }
@@ -154,11 +184,11 @@ function main() {
           `${scenario.id} R${rIdx + 1} ${snap.blocId}: publicBuzz and privateSecretBallot must differ`
         );
 
-        // Verify no verbatim 6-word overlap between this bloc's private ballot and its own public buzz
-        const pubNorm = snap.publicBuzz.toLowerCase().replace(/[^a-z0-9\s]/g, ' ');
-        for (const sh of extractShingles(snap.privateSecretBallot, 7)) {
+        // Verify no verbatim 7-word non-title overlap between private ballot and public buzz
+        const pubStripped = stripTitles(snap.publicBuzz);
+        for (const sh of extractShingles(stripTitles(snap.privateSecretBallot), 7)) {
           assert(
-            !pubNorm.includes(sh),
+            !pubStripped.includes(sh),
             `${scenario.id} R${rIdx + 1} ${snap.blocId}: private rationale copied into publicBuzz ("${sh}")`
           );
           seenPrivateShingles.add(sh);

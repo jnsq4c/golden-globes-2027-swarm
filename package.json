@@ -1,7 +1,7 @@
 {
   "name": "golden-globes-2027-swarm",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.1.0",
   "type": "module",
   "description": "Multi-agent Monte Carlo voter swarm predicting the 84th Golden Globe Awards vs. Kalshi & Polymarket",
   "scripts": {

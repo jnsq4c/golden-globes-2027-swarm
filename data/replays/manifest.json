@@ -1,17 +1,19 @@
 {
-  "generatedAt": "2026-12-25T19:21:09.298Z",
-  "totalInputTokens": 71633,
-  "totalOutputTokens": 55165,
-  "totalCostUsd": 0.159402,
+  "simVersion": "1.1.0",
+  "generatedAt": "2026-12-25T21:29:21.206Z",
+  "totalInputTokens": 76031,
+  "totalOutputTokens": 47737,
+  "totalCostUsd": 0.029596,
   "replays": [
     {
       "scenarioId": "baseline-consensus",
-      "model": "gemini-3.5-flash",
-      "fallbackUsed": false,
+      "simVersion": "1.1.0",
+      "model": "gemini-3.5-flash-lite",
+      "fallbackUsed": true,
       "tokenUsage": {
-        "inputTokens": 17925,
-        "outputTokens": 14581,
-        "estimatedCostUsd": 0.04183
+        "inputTokens": 19114,
+        "outputTokens": 12599,
+        "estimatedCostUsd": 0.014786
       },
       "finalWinners": {
         "picture-drama": "la-bola-negra",
@@ -25,17 +27,18 @@
     },
     {
       "scenarioId": "heavy-precursor-momentum",
-      "model": "gemini-3.5-flash",
-      "fallbackUsed": false,
+      "simVersion": "1.1.0",
+      "model": "gemini-3.5-flash-lite",
+      "fallbackUsed": true,
       "tokenUsage": {
-        "inputTokens": 17977,
-        "outputTokens": 15475,
-        "estimatedCostUsd": 0.044081
+        "inputTokens": 19042,
+        "outputTokens": 12655,
+        "estimatedCostUsd": 0.005225
       },
       "finalWinners": {
-        "picture-drama": "la-bola-negra",
+        "picture-drama": "the-odyssey",
         "picture-comedy": "the-invite",
-        "director": "christopher-nolan",
+        "director": "ambrossi-calvo",
         "actor-drama": "andrew-scott",
         "actress-drama": "jeon-do-yeon",
         "actor-comedy": "john-malkovich",
@@ -44,40 +47,42 @@
     },
     {
       "scenarioId": "international-bloc-split",
-      "model": "gemini-3.5-flash",
+      "simVersion": "1.1.0",
+      "model": "gemini-3.5-flash-lite",
       "fallbackUsed": true,
       "tokenUsage": {
-        "inputTokens": 17818,
-        "outputTokens": 13786,
-        "estimatedCostUsd": 0.03981
+        "inputTokens": 18929,
+        "outputTokens": 12616,
+        "estimatedCostUsd": 0.005204
       },
       "finalWinners": {
-        "picture-drama": "la-bola-negra",
-        "picture-comedy": "the-invite",
+        "picture-drama": "the-odyssey",
+        "picture-comedy": "wild-horse-nine",
         "director": "christopher-nolan",
         "actor-drama": "andrew-scott",
-        "actress-drama": "jeon-do-yeon",
+        "actress-drama": "sandra-huller",
         "actor-comedy": "john-malkovich",
         "actress-comedy": "julianne-moore"
       }
     },
     {
       "scenarioId": "star-power-fyc-surge",
-      "model": "gemini-3-flash-preview",
+      "simVersion": "1.1.0",
+      "model": "gemini-3.5-flash-lite",
       "fallbackUsed": true,
       "tokenUsage": {
-        "inputTokens": 17913,
-        "outputTokens": 11323,
-        "estimatedCostUsd": 0.033681
+        "inputTokens": 18946,
+        "outputTokens": 9867,
+        "estimatedCostUsd": 0.004381
       },
       "finalWinners": {
         "picture-drama": "la-bola-negra",
-        "picture-comedy": "wild-horse-nine",
+        "picture-comedy": "project-hail-mary",
         "director": "christopher-nolan",
         "actor-drama": "andrew-scott",
         "actress-drama": "jeon-do-yeon",
         "actor-comedy": "john-malkovich",
-        "actress-comedy": "julianne-moore"
+        "actress-comedy": "inde-navarrette"
       }
     }
   ]

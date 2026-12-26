@@ -2,13 +2,14 @@ import { GLOBES_DATA, getBloc, getCategory } from '../data/globes2027';
 import type {
   BlocId,
   CategoryId,
+  NewsShockId,
   ReplaySeed,
   ScenarioId,
   SimulationRound,
   SyntheticVoter,
 } from './types';
 // @ts-expect-error Pure ESM shared core module
-import { createRng, evaluateElectorateBallots, generateSyntheticVoters } from '../../shared/sim-core.mjs';
+import { NEWS_SHOCKS, computeScenarioWinProbs, createRng, evaluateElectorateBallots, generateSyntheticVoters } from '../../shared/sim-core.mjs';
 
 export interface NomineeClusterNode {
   nomineeId: string;
@@ -22,6 +23,21 @@ export interface NomineeClusterNode {
   polymarketPct: number | null;
   isLeader: boolean;
 }
+
+export interface NewsShockOption {
+  id: NewsShockId;
+  shortLabel: string;
+  label: string;
+  headline: string | null;
+}
+
+export const NEWS_SHOCK_OPTIONS: NewsShockOption[] = [
+  NEWS_SHOCKS.NONE,
+  NEWS_SHOCKS.CRUISE_CONFIRMS,
+  NEWS_SHOCKS.CHILE_OPED_BACKLASH,
+  NEWS_SHOCKS.THEATRICAL_MANIFESTO,
+  NEWS_SHOCKS.MELODRAMA_PILEON,
+];
 
 /**
  * Computes clean orbital cluster anchor coordinates for the 6 nominees of a category
@@ -40,18 +56,15 @@ export function computeClusterLayout(
   );
   const leaderId = sorted[0]?.id;
 
-  // Carefully curated 6-node constellation inside the canvas (leaving top-left HUD & bottom strip clean)
   const anchors: Array<[number, number]> = [
-    [0.34, 0.44], // #1 Leader — commanding left-center stage
-    [0.68, 0.42], // #2 Primary Challenger — dramatic face-off right-center
-    [0.24, 0.74], // #3 Dark horse
-    [0.52, 0.77], // #4 Contender
-    [0.78, 0.72], // #5 Contender
-    [0.52, 0.21], // #6 Outlier / top arc
+    [0.34, 0.44],
+    [0.68, 0.42],
+    [0.24, 0.74],
+    [0.52, 0.77],
+    [0.78, 0.72],
+    [0.52, 0.21],
   ];
 
-  // Keep consistent spatial positions based on initial rank or current rank?
-  // Using sorted-by-share order makes the #1 vs #2 showdown immediately readable on Frame 1!
   return sorted.map((nom, idx) => {
     const [nx, ny] = anchors[idx] ?? [0.5, 0.5];
     const sharePct = shares[nom.id] ?? 0;
@@ -83,10 +96,100 @@ const OUTLET_VOICES: Record<BlocId, string[]> = {
   BLOC_09: ['NYC Indie Wire', 'LA Festival Beat', 'Gotham Desk'],
 };
 
+function accumulateReplayDeltas(replay: ReplaySeed, upToRound: number) {
+  const cumulativeDeltas: Record<string, Record<string, Record<string, number>>> = {};
+  const maxIdx = Math.max(0, Math.min(replay.rounds.length - 1, upToRound));
+  for (let r = 0; r <= maxIdx; r++) {
+    for (const snap of replay.rounds[r].blocSnapshots) {
+      if (!cumulativeDeltas[snap.blocId]) cumulativeDeltas[snap.blocId] = {};
+      for (const [catId, nomDeltas] of Object.entries(snap.categoryDeltas)) {
+        if (!cumulativeDeltas[snap.blocId][catId]) cumulativeDeltas[snap.blocId][catId] = {};
+        for (const [nomId, val] of Object.entries(nomDeltas)) {
+          const prev = cumulativeDeltas[snap.blocId][catId][nomId] || 0;
+          cumulativeDeltas[snap.blocId][catId][nomId] = Number(
+            Math.max(-1.4, Math.min(1.4, prev * 0.45 + val)).toFixed(3)
+          );
+        }
+      }
+    }
+  }
+  return cumulativeDeltas;
+}
+
+/**
+ * Dynamically re-evaluates a replay seed under an injected Dec 26-Jan 1 News Shock
+ * (or v1.0/v1.1 discourse toggle) at $0.00 cost in the browser so Rounds 3 & 4
+ * and win probabilities react instantaneously.
+ */
+export function applyNewsShockToReplay(
+  baseReplay: ReplaySeed,
+  scenarioId: ScenarioId,
+  newsShock: NewsShockId,
+  enableDiscourseLayer = true
+): ReplaySeed {
+  if (
+    newsShock === 'NONE' &&
+    enableDiscourseLayer === (baseReplay.enableDiscourseLayer ?? true)
+  ) {
+    return baseReplay;
+  }
+
+  const scenario =
+    GLOBES_DATA.scenarios.find((s) => s.id === scenarioId) ?? GLOBES_DATA.scenarios[0];
+  const baseVoters = generateSyntheticVoters(GLOBES_DATA, baseReplay.seed);
+  const shockMeta = NEWS_SHOCKS[newsShock];
+
+  const updatedRounds: SimulationRound[] = baseReplay.rounds.map((round, rIdx) => {
+    if (rIdx < 2 && enableDiscourseLayer === (baseReplay.enableDiscourseLayer ?? true)) {
+      return round;
+    }
+    const cumulativeDeltas = accumulateReplayDeltas(baseReplay, rIdx);
+    const evalRes = evaluateElectorateBallots({
+      dataset: GLOBES_DATA,
+      voters: baseVoters,
+      scenarioParams: scenario.params,
+      llmBlocDeltas: cumulativeDeltas,
+      seed: baseReplay.seed,
+      roundIndex: rIdx,
+      enableDiscourseLayer,
+      newsShock,
+    }) as { categoryShares: Record<CategoryId, Record<string, number>> };
+
+    const headline =
+      rIdx === 2 && shockMeta?.headline
+        ? shockMeta.headline
+        : round.headline;
+
+    return {
+      ...round,
+      headline,
+      categoryShares: evalRes.categoryShares,
+    };
+  });
+
+  const finalDeltas = accumulateReplayDeltas(baseReplay, baseReplay.rounds.length - 1);
+  const scenarioWinProbs = computeScenarioWinProbs({
+    dataset: GLOBES_DATA,
+    scenarioParams: scenario.params,
+    llmBlocDeltas: finalDeltas,
+    baseSeed: baseReplay.seed * 10,
+    trials: 140,
+    enableDiscourseLayer,
+    newsShock,
+  }) as Record<CategoryId, Record<string, number>>;
+
+  return {
+    ...baseReplay,
+    enableDiscourseLayer,
+    newsShock,
+    rounds: updatedRounds,
+    scenarioWinProbs,
+  };
+}
+
 /**
  * Hydrates 200 synthetic voter agents with ballot picks, procedural whispers,
  * and observer-only secret ballot notes from a batched LLM round snapshot.
- * Zero per-voter LLM calls (Hybrid LLM + Procedural Architecture).
  */
 export function buildHydratedVoters(
   replay: ReplaySeed,
@@ -94,18 +197,20 @@ export function buildHydratedVoters(
   scenarioId: ScenarioId,
   width: number,
   height: number,
-  previousVoters?: SyntheticVoter[]
+  previousVoters?: SyntheticVoter[],
+  newsShock: NewsShockId = 'NONE',
+  enableDiscourseLayer = true
 ): SyntheticVoter[] {
-  const scenario = GLOBES_DATA.scenarios.find((s) => s.id === scenarioId) ?? GLOBES_DATA.scenarios[0];
+  const scenario =
+    GLOBES_DATA.scenarios.find((s) => s.id === scenarioId) ?? GLOBES_DATA.scenarios[0];
   const clampedRound = Math.max(0, Math.min(replay.rounds.length - 1, roundIndex));
   const round: SimulationRound = replay.rounds[clampedRound];
 
-  const llmBlocDeltas: Record<string, Record<string, Record<string, number>>> = {};
   const blocSnapshotMap = new Map<BlocId, (typeof round.blocSnapshots)[number]>();
   for (const snap of round.blocSnapshots) {
     blocSnapshotMap.set(snap.blocId, snap);
-    llmBlocDeltas[snap.blocId] = snap.categoryDeltas;
   }
+  const llmBlocDeltas = accumulateReplayDeltas(replay, clampedRound);
 
   const baseVoters = generateSyntheticVoters(GLOBES_DATA, replay.seed) as Array<{
     id: string;
@@ -124,6 +229,8 @@ export function buildHydratedVoters(
     llmBlocDeltas,
     seed: replay.seed,
     roundIndex: clampedRound,
+    enableDiscourseLayer,
+    newsShock,
   }) as {
     voterBallots: Array<{
       voterId: string;
@@ -156,8 +263,10 @@ export function buildHydratedVoters(
       personalJitter: v.personalJitter,
       currentBallot: vb?.ballot ?? ({} as Record<CategoryId, string>),
       conviction: vb?.conviction ?? ({} as Record<CategoryId, number>),
-      publicWhisper: snap?.publicBuzz ?? `${bloc.shortName} correspondents trading notes after screenings.`,
-      privateNote: snap?.privateSecretBallot ?? 'Marking ballot privately ahead of Jan 2 KPMG lock.',
+      publicWhisper:
+        snap?.publicBuzz ?? `${bloc.shortName} correspondents trading notes after screenings.`,
+      privateNote:
+        snap?.privateSecretBallot ?? 'Marking ballot privately ahead of Jan 2 KPMG lock.',
       x: prev ? prev.x : width * 0.5 + Math.cos(angle) * dist,
       y: prev ? prev.y : height * 0.5 + Math.sin(angle) * dist,
       vx: prev ? prev.vx : (rng() - 0.5) * 1.4,
@@ -170,7 +279,7 @@ export function buildHydratedVoters(
 
 /**
  * Computes the #1 Contrarian Edge in a category (largest absolute divergence
- * between Swarm Win % and Kalshi %; highlights positive or negative edge cleanly).
+ * between Swarm Win % and Kalshi %).
  */
 export function computeContrarianEdge(
   categoryId: CategoryId,
@@ -184,7 +293,9 @@ export function computeContrarianEdge(
     swarmPct: swarmWinProbs[cat.nominees[0].id] ?? 0,
     kalshiPct: cat.nominees[0].kalshi,
     polymarketPct: cat.nominees[0].polymarket,
-    deltaVsKalshi: Number(((swarmWinProbs[cat.nominees[0].id] ?? 0) - cat.nominees[0].kalshi).toFixed(1)),
+    deltaVsKalshi: Number(
+      ((swarmWinProbs[cat.nominees[0].id] ?? 0) - cat.nominees[0].kalshi).toFixed(1)
+    ),
   };
 
   for (const nom of cat.nominees) {

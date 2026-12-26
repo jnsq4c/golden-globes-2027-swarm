@@ -10,12 +10,18 @@ import {
   Sparkles,
   Users,
   X,
+  Zap,
 } from 'lucide-react';
 import { GLOBES_DATA, getBloc, getCategory } from '../data/globes2027';
-import { computeClusterLayout, type NomineeClusterNode } from '../sim/engine';
+import {
+  NEWS_SHOCK_OPTIONS,
+  computeClusterLayout,
+  type NomineeClusterNode,
+} from '../sim/engine';
 import type {
   BlocId,
   CategoryId,
+  NewsShockId,
   ReplaySeed,
   SyntheticVoter,
 } from '../sim/types';
@@ -35,6 +41,8 @@ interface SwarmCanvasProps {
   liveError: string | null;
   onToggleMode: () => void;
   onTriggerLiveRerun: () => void;
+  newsShock: NewsShockId;
+  onNewsShockChange: (shock: NewsShockId) => void;
 }
 
 export const SwarmCanvas: React.FC<SwarmCanvasProps> = ({
@@ -52,6 +60,8 @@ export const SwarmCanvas: React.FC<SwarmCanvasProps> = ({
   liveError,
   onToggleMode,
   onTriggerLiveRerun,
+  newsShock,
+  onNewsShockChange,
 }) => {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -368,7 +378,7 @@ export const SwarmCanvas: React.FC<SwarmCanvasProps> = ({
         <div className="flex items-center gap-2 pr-2 border-r border-[#F2EDE4]/10">
           <span className="h-2 w-2 rounded-full bg-[#D4AF37]" />
           <span className="font-mono-tabular text-[11px] font-semibold tracking-wide text-[#F2D57E]">
-            {mode === 'replay' ? `${replay.model} (replay)` : replay.model}
+            v1.1 · {mode === 'replay' ? `${replay.model} (replay)` : replay.model}
           </span>
         </div>
 
@@ -573,7 +583,45 @@ export const SwarmCanvas: React.FC<SwarmCanvasProps> = ({
             </div>
           </div>
 
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-1.5 shrink-0">
+            {/* Compact Inject Dec 26-Jan 1 News Shock Control (triggers before R3) */}
+            <label
+              htmlFor="news-shock-select"
+              className={`flex items-center gap-1.5 rounded-md border px-2 py-1 text-[11px] transition ${
+                newsShock !== 'NONE'
+                  ? 'border-[#D4AF37]/70 bg-[#211C12] text-[#F8E7B2]'
+                  : 'border-[#F2EDE4]/14 bg-[#141720] text-[#C8C3B8] hover:border-[#D4AF37]/40'
+              }`}
+              title="Inject a Dec 26–Jan 1 late-breaking news shock before Round 3"
+            >
+              <Zap
+                className={`h-3 w-3 shrink-0 ${
+                  newsShock !== 'NONE' ? 'text-[#F2D57E]' : 'text-[#D4AF37]'
+                }`}
+              />
+              <span className="hidden xl:inline font-mono-tabular text-[10px] uppercase tracking-wider text-[#939AA8]">
+                Shock:
+              </span>
+              <select
+                id="news-shock-select"
+                value={newsShock}
+                disabled={isLiveLoading}
+                onChange={(e) => onNewsShockChange(e.target.value as NewsShockId)}
+                className="bg-transparent font-medium text-[11px] text-[#F2EDE4] focus:outline-none cursor-pointer pr-1"
+                aria-label="Inject Dec 26 to Jan 1 News Shock"
+              >
+                {NEWS_SHOCK_OPTIONS.map((opt) => (
+                  <option
+                    key={opt.id}
+                    value={opt.id}
+                    className="bg-[#101218] text-[#F2EDE4]"
+                  >
+                    {opt.shortLabel}
+                  </option>
+                ))}
+              </select>
+            </label>
+
             <button
               type="button"
               onClick={onTogglePlay}

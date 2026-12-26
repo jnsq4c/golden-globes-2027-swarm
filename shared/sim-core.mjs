@@ -2,18 +2,28 @@
  * Core deterministic + stochastic Golden Globes 2027 ballot mechanics shared
  * across Node.js scripts (generate-replays, run-sweep, server) and the browser UI.
  *
- * Encodes all 5 hard simulation constraints from docs/RESEARCH_CONTEXT.md:
+ * v1.0.0 — 5 Hard Ballot Constraints (docs/RESEARCH_CONTEXT.md):
  * 1. Single-choice plurality vote-splitting & strategic_consolidation_rate
- * 2. Correlated regional/linguistic bloc shocks (Gaussian latent terms)
+ * 2. Correlated electorate-wide + regional/linguistic bloc shocks
  * 3. Joint-ballot "spread the wealth" & cross-category parking (repeat_film_penalty)
  * 4. Bernoulli seen_probability screener completion gates + A24 FYC split modifier
  * 5. Hard January 2, 2027 (5:00 p.m. PST) temporal information cutoff
+ *
+ * v1.1.0 — Toggleable Discourse, Politics & Backlash Layer (`enableDiscourseLayer = true`):
+ * 6. Bimodal Political Polarization (passion vs. alienation: Wild Horse Nine CIA-tourism backlash,
+ *    La bola negra maximalist melodrama fatigue vs. queer/Iberian solidarity, Odyssey culture-war boomerang)
+ * 7. Theatrical Savior vs. Streaming Proxy War (pro-IMAX ideological bonus vs. Netflix Best-Picture penalty)
+ * 8. Cross-Category Cultural Statement Covariance (2026-27 Queer Cinema Wave shared ballot latent factor)
+ * 9. Institutional Anti-Stunt Cynicism (post-lawsuit HFPA-vs-Penske friction capping Cruise & Ippolito stunts)
+ * 10. Mid-Run Dec 26-Jan 1 News Shocks injected before Round 3 (NONE, CRUISE_CONFIRMS,
+ *     CHILE_OPED_BACKLASH, THEATRICAL_MANIFESTO, MELODRAMA_PILEON)
  */
 
 export const MODEL_PRICING_USD_PER_1M = {
   'gemini-3.5-flash-lite': { input: 0.075, output: 0.30 },
   'gemini-3.5-flash': { input: 0.30, output: 2.50 },
   'gemini-3-flash-preview': { input: 0.30, output: 2.50 },
+  'gemini-2.5-flash': { input: 0.30, output: 2.50 },
   'gemini-3.1-pro-preview': { input: 1.25, output: 10.0 },
 };
 
@@ -48,14 +58,52 @@ export function randomNormal(rng) {
   return Math.sqrt(-2.0 * Math.log(u)) * Math.cos(2.0 * Math.PI * v);
 }
 
+/** Late-December (Dec 26 - Jan 1) Mid-Run News Shocks injected before Round 3 */
+export const NEWS_SHOCKS = {
+  NONE: {
+    id: 'NONE',
+    shortLabel: 'No Shock (v1.1)',
+    label: 'Baseline v1.1 (No Extra Shock)',
+    headline: null,
+    promptNote: '',
+  },
+  CRUISE_CONFIRMS: {
+    id: 'CRUISE_CONFIRMS',
+    shortLabel: 'Cruise Confirms',
+    label: 'Tom Cruise confirms Beverly Hilton attendance',
+    headline: 'Dec 27 Flash: Tom Cruise confirms Beverly Hilton return, polarizing old-guard vs. pop blocs',
+    promptNote:
+      'BREAKING DEC 27 NEWS: Tom Cruise has formally confirmed he will attend the January 10 Beverly Hilton ceremony for the first time since returning his trophies in 2021. Entertainment trades buzz about red-carpet reconciliation, while legacy press and European critics bristle at perceived Penske ratings choreography.',
+  },
+  CHILE_OPED_BACKLASH: {
+    id: 'CHILE_OPED_BACKLASH',
+    shortLabel: 'Chile Op-Ed',
+    label: 'Viral LatAm op-ed slams Wild Horse Nine as CIA tourism',
+    headline: 'Dec 27 Flash: Viral Ibero-American op-ed slams Wild Horse Nine as glib 1973 CIA tourism',
+    promptNote:
+      'BREAKING DEC 27 NEWS: A widely circulated op-ed across Spanish, Chilean, and Argentinian film journals criticizes Wild Horse Nine as glib "CIA tourism" around the 1973 Chilean coup, igniting intense debate among Ibero-American and European critics.',
+  },
+  THEATRICAL_MANIFESTO: {
+    id: 'THEATRICAL_MANIFESTO',
+    shortLabel: 'IMAX Manifesto',
+    label: 'Major European directors publish pro-IMAX open letter',
+    headline: 'Dec 27 Flash: European auteurs publish pro-IMAX theatrical manifesto ahead of ballot lock',
+    promptNote:
+      'BREAKING DEC 27 NEWS: A coalition of prominent European directors publishes an open letter defending theatrical IMAX exhibition against direct-to-streaming holiday drops, sharpening the cinema-vs-streaming proxy debate among European, UK, and legacy voters.',
+  },
+  MELODRAMA_PILEON: {
+    id: 'MELODRAMA_PILEON',
+    shortLabel: 'Runtime Pile-On',
+    label: "Critics' backlash trends against La bola negra runtime",
+    headline: 'Dec 27 Flash: Formalist critics pile on La bola negra over 159-minute maximalist fatigue',
+    promptNote:
+      'BREAKING DEC 27 NEWS: Influential European and UK critics spark a late-December backlash arguing La bola negra suffers from 159-minute maximalist melodrama excess, triggering fierce defensive solidarity from Ibero-American and queer-cinema correspondents.',
+  },
+};
+
 /**
  * Structural pre-Jan 2 baseline utility priors grounded purely in verifiable
- * non-market features from docs/RESEARCH_CONTEXT.md:
- * - Total Globe nominations & branch support (Director/Screenplay/Acting breadth)
- * - Pre-Jan 2 precursor honors (LAFCA, NYFCC, NBR, Gotham, Forque, DFW, OAFFC, Blue Dragon, Berlinale, Cannes)
- * - Global theatrical/Netflix accessibility & cultural footprint
- * - Regional/bloc affinity matrix across the 9 modeled voter blocs
- *
+ * non-market features from docs/RESEARCH_CONTEXT.md.
  * Notice: ZERO Kalshi or Polymarket odds appear anywhere in these priors.
  */
 const BASE_MERIT_PRECURSOR = {
@@ -117,7 +165,7 @@ const BASE_MERIT_PRECURSOR = {
 };
 
 /**
- * Bloc-to-nominee regional & taste affinities from Table 1 of docs/RESEARCH_CONTEXT.md.
+ * v1.0 Bloc-to-nominee baseline regional & taste affinities from Table 1 of docs/RESEARCH_CONTEXT.md.
  */
 export const BLOC_AFFINITIES = {
   BLOC_01: {
@@ -130,7 +178,7 @@ export const BLOC_AFFINITIES = {
     'christopher-nolan': -0.15,
     'jeon-do-yeon': 0.2,
     'john-malkovich': 0.38,
-    'the-invite': 0.28, // Penelope Cruz in ensemble
+    'the-invite': 0.28,
   },
   BLOC_02: {
     'la-bola-negra': 0.62,
@@ -157,7 +205,7 @@ export const BLOC_AFFINITIES = {
     'anthony-ippolito': 0.72,
     'project-hail-mary': 0.52,
     'the-invite': 0.42,
-    'tom-cruise': -0.95, // 2021 trophy-return institutional memory
+    'tom-cruise': -0.95,
     'emily-blunt': 0.62,
     'zendaya': 0.48,
     'la-bola-negra': -0.35,
@@ -214,7 +262,7 @@ export const BLOC_AFFINITIES = {
     'i-play-rocky': 0.82,
     'inde-navarrette': 1.25,
     'zendaya': 0.95,
-    'tom-cruise': 0.98, // Red-carpet reconciliation appeal
+    'tom-cruise': 0.98,
     'ryan-gosling': 0.82,
     'robert-pattinson': 0.75,
     'anthony-ippolito': 0.68,
@@ -233,6 +281,196 @@ export const BLOC_AFFINITIES = {
     'jeon-do-yeon': 0.55,
   },
 };
+
+/**
+ * v1.1.0 Discourse, Politics & Backlash Layer Parameters
+ * Separate `passion` (+#1 pull) and `alienation` (active refusal penalty) per bloc,
+ * plus theatrical savior proxy war, queer cinema wave covariance, and anti-stunt cynicism.
+ */
+const DISCOURSE_LAYER = {
+  // 1. Bimodal Political Polarization: { passion, alienation }
+  polarization: {
+    'wild-horse-nine': {
+      BLOC_01: { passion: 0.12, alienation: 0.92 }, // LatAm intrigue vs. "CIA tourism" skepticism on 1973 Chile
+      BLOC_02: { passion: 0.08, alienation: 0.76 }, // Leftist European press skepticism of glib geopolitical tone
+      BLOC_06: { passion: 0.05, alienation: 0.64 }, // Nordic/Eastern European political realism critique
+      BLOC_05: { passion: 0.15, alienation: 0.12 },
+    },
+    'martin-mcdonagh': {
+      BLOC_01: { passion: 0.0, alienation: 0.35 },
+      BLOC_02: { passion: 0.0, alienation: 0.28 },
+    },
+    'la-bola-negra': {
+      BLOC_01: { passion: 0.42, alienation: 0.05 }, // Fierce defensive queer/Iberian solidarity
+      BLOC_09: { passion: 0.46, alienation: 0.10 }, // US festival queer solidarity
+      BLOC_02: { passion: 0.14, alienation: 0.68 }, // 159-min maximalist melodrama fatigue among formalists
+      BLOC_05: { passion: 0.08, alienation: 0.62 }, // UK restraint vs. maximalism
+      BLOC_06: { passion: 0.06, alienation: 0.64 }, // Nordic/E. European austere realism fatigue
+    },
+    'ambrossi-calvo': {
+      BLOC_01: { passion: 0.36, alienation: 0.04 },
+      BLOC_09: { passion: 0.32, alienation: 0.08 },
+      BLOC_02: { passion: 0.10, alienation: 0.62 },
+      BLOC_05: { passion: 0.05, alienation: 0.58 },
+      BLOC_06: { passion: 0.05, alienation: 0.56 },
+    },
+  },
+
+  // Culture-war boomerang floor on The Odyssey (+3-5% defensive solidarity in progressive/mainstream press)
+  cultureWarBoomerang: {
+    'the-odyssey': {
+      BLOC_03: 0.28,
+      BLOC_05: 0.34,
+      BLOC_07: 0.26,
+      BLOC_08: 0.32,
+      BLOC_09: 0.36,
+      BLOC_04: 0.24,
+    },
+    'christopher-nolan': {
+      BLOC_03: 0.24,
+      BLOC_05: 0.30,
+      BLOC_07: 0.22,
+      BLOC_08: 0.26,
+      BLOC_09: 0.26,
+      BLOC_04: 0.20,
+    },
+  },
+
+  // 2. Theatrical Savior vs. Streaming Proxy War (ideological, distinct from screener completion)
+  theatricalProxyBlocs: new Set(['BLOC_02', 'BLOC_03', 'BLOC_05']),
+  theatricalBonus: {
+    'the-odyssey': 0.48,
+    'christopher-nolan': 0.46,
+    'project-hail-mary': 0.34,
+  },
+  streamingBestPicPenalty: {
+    'la-bola-negra': -0.36,
+    'possible-love': -0.24,
+    'ambrossi-calvo': -0.26,
+  },
+
+  // 3. Cross-Category Cultural Statement Covariance ("2026-27 Queer Cinema Wave")
+  queerWaveNominees: {
+    'la-bola-negra': 0.55,
+    'ambrossi-calvo': 0.45,
+    'andrew-scott': 0.52,
+    'club-kid': 0.68,
+    'hannah-einbinder': 0.62,
+  },
+  queerWaveBlocLoad: {
+    BLOC_01: 0.55,
+    BLOC_02: 0.42,
+    BLOC_03: 0.15,
+    BLOC_04: 0.28,
+    BLOC_05: 0.46,
+    BLOC_06: 0.26,
+    BLOC_07: 0.14,
+    BLOC_08: 0.25,
+    BLOC_09: 0.68,
+  },
+
+  // 4. Institutional Anti-Stunt Cynicism (post-lawsuit HFPA-vs-Penske friction in BLOC_03 & BLOC_02)
+  antiStuntPenalties: {
+    BLOC_03: {
+      'tom-cruise': -0.78, // Sharpened bimodal resentment after 2021 trophy return + Penske lawsuit
+      'anthony-ippolito': -0.64, // Caps Stallone Cecil B. DeMille corporate-telecast sympathy tail
+      'i-play-rocky': -0.44,
+    },
+    BLOC_02: {
+      'tom-cruise': -0.52,
+      'anthony-ippolito': -0.46,
+      'i-play-rocky': -0.32,
+      'alejandro-inarritu': -0.24,
+    },
+  },
+};
+
+/**
+ * Returns utility delta for an active mid-run News Shock (injected in Rounds 3 & 4).
+ */
+function getNewsShockModifier(newsShock, blocId, nomId, roundIndex) {
+  if (!newsShock || newsShock === 'NONE' || roundIndex < 2) return 0;
+  // Slightly stronger impact on final lock (Round 4) than initial shock (Round 3)
+  const scale = roundIndex === 2 ? 0.85 : 1.05;
+
+  switch (newsShock) {
+    case 'CRUISE_CONFIRMS': {
+      if (nomId === 'tom-cruise') {
+        if (blocId === 'BLOC_08' || blocId === 'BLOC_07') return 1.15 * scale;
+        if (blocId === 'BLOC_03') return -0.75 * scale;
+        if (blocId === 'BLOC_02' || blocId === 'BLOC_06') return -0.55 * scale;
+        return 0.22 * scale;
+      }
+      if (nomId === 'alejandro-inarritu' && (blocId === 'BLOC_08' || blocId === 'BLOC_01')) {
+        return 0.42 * scale;
+      }
+      if (nomId === 'john-malkovich' && blocId === 'BLOC_03') return 0.28 * scale;
+      return 0;
+    }
+
+    case 'CHILE_OPED_BACKLASH': {
+      if (nomId === 'wild-horse-nine') {
+        if (blocId === 'BLOC_01') return -1.05 * scale;
+        if (blocId === 'BLOC_02' || blocId === 'BLOC_06') return -0.78 * scale;
+        if (blocId === 'BLOC_09' || blocId === 'BLOC_04') return -0.42 * scale;
+        return -0.2 * scale;
+      }
+      if (nomId === 'martin-mcdonagh' && (blocId === 'BLOC_01' || blocId === 'BLOC_02')) {
+        return -0.5 * scale;
+      }
+      if (nomId === 'john-malkovich' && blocId === 'BLOC_01') return -0.32 * scale;
+      if (nomId === 'the-invite') return 0.52 * scale;
+      if (nomId === 'project-hail-mary' && (blocId === 'BLOC_03' || blocId === 'BLOC_07')) {
+        return 0.28 * scale;
+      }
+      return 0;
+    }
+
+    case 'THEATRICAL_MANIFESTO': {
+      if (nomId === 'the-odyssey') {
+        if (blocId === 'BLOC_02' || blocId === 'BLOC_05' || blocId === 'BLOC_03') return 0.82 * scale;
+        if (blocId === 'BLOC_06' || blocId === 'BLOC_07') return 0.45 * scale;
+        return 0.25 * scale;
+      }
+      if (nomId === 'christopher-nolan') {
+        if (blocId === 'BLOC_02' || blocId === 'BLOC_05' || blocId === 'BLOC_03') return 0.72 * scale;
+        return 0.3 * scale;
+      }
+      if (nomId === 'project-hail-mary' && (blocId === 'BLOC_02' || blocId === 'BLOC_03' || blocId === 'BLOC_05')) {
+        return 0.42 * scale;
+      }
+      if (nomId === 'matt-damon' && (blocId === 'BLOC_03' || blocId === 'BLOC_05')) return 0.34 * scale;
+      if (nomId === 'la-bola-negra' && (blocId === 'BLOC_02' || blocId === 'BLOC_05' || blocId === 'BLOC_06')) {
+        return -0.52 * scale;
+      }
+      if (nomId === 'possible-love' && (blocId === 'BLOC_02' || blocId === 'BLOC_05')) {
+        return -0.32 * scale;
+      }
+      return 0;
+    }
+
+    case 'MELODRAMA_PILEON': {
+      if (nomId === 'la-bola-negra') {
+        if (blocId === 'BLOC_02' || blocId === 'BLOC_05' || blocId === 'BLOC_06') return -0.92 * scale;
+        if (blocId === 'BLOC_04' || blocId === 'BLOC_07') return -0.45 * scale;
+        if (blocId === 'BLOC_01') return 0.28 * scale; // Defensive backlash rally
+        return -0.25 * scale;
+      }
+      if (nomId === 'ambrossi-calvo') {
+        if (blocId === 'BLOC_02' || blocId === 'BLOC_05' || blocId === 'BLOC_06') return -0.78 * scale;
+        if (blocId === 'BLOC_01') return 0.22 * scale;
+        return -0.2 * scale;
+      }
+      if (nomId === 'the-odyssey') return 0.42 * scale;
+      if (nomId === 'christopher-nolan') return 0.38 * scale;
+      if (nomId === 'possible-love' && (blocId === 'BLOC_02' || blocId === 'BLOC_04')) return 0.36 * scale;
+      return 0;
+    }
+
+    default:
+      return 0;
+  }
+}
 
 /** Sequential ballot evaluation order so cross-category spread-the-wealth applies realistically */
 export const BALLOT_EVAL_ORDER = [
@@ -262,7 +500,7 @@ export const PHASE_DEFINITIONS = [
     roundNumber: 3,
     phaseName: 'Coalition Pivot',
     dateLabel: 'Dec 28, 2026',
-    defaultHeadline: 'International blocs weigh strategic consolidation vs. arthouse loyalty',
+    defaultHeadline: 'International blocs weigh theatrical ideology, political backlash & consolidation',
   },
   {
     roundNumber: 4,
@@ -315,7 +553,6 @@ export function generateSyntheticVoters(dataset, seed = 2027) {
       // Roll Bernoulli seen_probability gate for each film, adjusted by bloc affinity
       const seenFilms = {};
       for (const [film, baseSeen] of filmMap.entries()) {
-        // Check if bloc has strong regional tie to this film
         let regionalBump = 0;
         if (film === 'La bola negra' && (bloc.id === 'BLOC_01' || bloc.id === 'BLOC_02')) regionalBump = 0.05;
         if (film === 'Possible Love' && bloc.id === 'BLOC_04') regionalBump = 0.06;
@@ -334,10 +571,12 @@ export function generateSyntheticVoters(dataset, seed = 2027) {
       for (const cat of dataset.categories) {
         for (const nom of cat.nominees) {
           const affinityHint = blocAff[nom.id] || 0;
-          // Individual variance N(0, 0.58)
           personalJitter[nom.id] = randomNormal(rng) * 0.58 + affinityHint * 0.08 * randomNormal(rng);
         }
       }
+
+      // Individual latent factor for the 2026-27 Queer Cinema Wave cultural statement
+      const queerWaveLatent = randomNormal(rng);
 
       voters.push({
         id: `V_${String(globalIdx).padStart(3, '0')}`,
@@ -347,6 +586,7 @@ export function generateSyntheticVoters(dataset, seed = 2027) {
         blocColor: bloc.color,
         seenFilms,
         personalJitter,
+        queerWaveLatent,
       });
     }
   }
@@ -356,7 +596,8 @@ export function generateSyntheticVoters(dataset, seed = 2027) {
 
 /**
  * Evaluates all 200 synthetic voters across all 7 core film categories for a single seed/round,
- * applying all 5 hard constraints + batched LLM round deltas.
+ * applying the 5 v1.0 hard constraints + optional v1.1 Discourse, Politics & Backlash Layer
+ * + optional mid-run News Shock + batched LLM round deltas.
  */
 export function evaluateElectorateBallots({
   dataset,
@@ -365,6 +606,8 @@ export function evaluateElectorateBallots({
   llmBlocDeltas = {},
   seed = 2027,
   roundIndex = 3,
+  enableDiscourseLayer = true,
+  newsShock = 'NONE',
 }) {
   const rng = createRng(seed * 997 + roundIndex * 131);
   const {
@@ -376,7 +619,6 @@ export function evaluateElectorateBallots({
   } = scenarioParams;
 
   // Constraint 2: Correlated electorate-wide + regional/linguistic bloc shocks
-  // Explicit uncertainty parameter modeling unaudited 2027 voter census & late-Dec press waves
   const globalNomineeShocks = {};
   const globalSigma = 0.52 * (blocShockSigma / 0.35);
   for (const cat of dataset.categories) {
@@ -385,10 +627,12 @@ export function evaluateElectorateBallots({
     }
   }
 
+  // Shared electorate-wide Queer Cinema Wave cultural statement shock (v1.1)
+  const globalQueerWaveShock = enableDiscourseLayer ? randomNormal(rng) * 0.34 : 0;
+
   const blocShocks = {};
   for (const bloc of dataset.blocs) {
     blocShocks[bloc.id] = {};
-    // Shared linguistic-wave shock for non-English drama titles
     const regionalWave = randomNormal(rng) * blocShockSigma * 0.95;
     for (const cat of dataset.categories) {
       for (const nom of cat.nominees) {
@@ -409,9 +653,7 @@ export function evaluateElectorateBallots({
     }
   }
 
-  // Round progression scales how strongly late-Dec precursors & strategic consolidation bite
   const roundProgress = (roundIndex + 1) / 4; // 0.25 -> 0.50 -> 0.75 -> 1.00
-
   const catMap = Object.fromEntries(dataset.categories.map((c) => [c.id, c]));
   const blocMap = Object.fromEntries(dataset.blocs.map((b) => [b.id, b]));
 
@@ -432,6 +674,7 @@ export function evaluateElectorateBallots({
     const ballot = {};
     const conviction = {};
     const filmAwardsCount = {};
+    let queerStatementMarks = 0;
 
     // Constraint 3: Evaluate categories sequentially for joint-ballot spread-the-wealth
     for (const catId of BALLOT_EVAL_ORDER) {
@@ -447,19 +690,19 @@ export function evaluateElectorateBallots({
           starPower: 0,
         };
 
-        // Constraint 4: Bernoulli seen_probability gate (with slight late-round catch-up viewing)
+        // Constraint 4: Bernoulli seen_probability gate
         const hasSeen =
           voter.seenFilms[nom.film] ||
           (roundProgress >= 0.75 && nom.visibilityTier === 1);
         const screenerPenalty = hasSeen ? 0 : -2.65;
 
-        // Constraint 4b: A24 FYC campaign-split modifier (The Invite vs The Debut vs focused Searchlight/Netflix)
+        // Constraint 4b: A24 FYC campaign-split modifier
         let fycModifier = merit.fyc * (fycBoost - 1.0) * bloc.fycSusceptibility * 1.15;
         if (nom.distributor === 'A24' && (nom.film === 'The Invite' || nom.film === 'The Debut')) {
-          fycModifier -= 0.16 * fycBoost; // A24 split across 4 titles
+          fycModifier -= 0.16 * fycBoost;
         }
         if (nom.film === 'Wild Horse Nine' || nom.film === 'La bola negra' || nom.film === 'The Odyssey') {
-          fycModifier += 0.12 * fycBoost; // Concentrated FYC push
+          fycModifier += 0.12 * fycBoost;
         }
 
         const starTerm = merit.starPower * (fycBoost - 1.0) * (bloc.fycSusceptibility * 0.9);
@@ -476,37 +719,79 @@ export function evaluateElectorateBallots({
           parkingTerm -= repeatFilmPenalty * priorWinsForFilm * 0.72;
         }
 
-        // Specific research-grounded parking interactions:
-        // (a) Nolan Director -> counter-pressure on Odyssey Drama, nudging La bola negra
         if (catId === 'picture-drama') {
           if (ballot['director'] === 'christopher-nolan') {
             if (nom.id === 'the-odyssey') parkingTerm -= repeatFilmPenalty * 0.58;
             if (nom.id === 'la-bola-negra') parkingTerm += repeatFilmPenalty * 0.38;
           }
-          // Parking La bola negra in Best Non-English Language Film & Song (simulated latent draw)
           if (nom.id === 'la-bola-negra' && (voter.blocId === 'BLOC_03' || voter.blocId === 'BLOC_05' || voter.blocId === 'BLOC_07')) {
             parkingTerm -= repeatFilmPenalty * 0.42;
           }
         }
 
-        // (b) Double nominee Sandra Huller (Supporting for 11-EFA-nod Fatherland cannibalizes Lead for Rose)
         if (catId === 'actress-drama' && nom.id === 'sandra-huller') {
           if (voter.blocId === 'BLOC_02' || voter.blocId === 'BLOC_06') {
             parkingTerm -= repeatFilmPenalty * 0.65;
           }
         }
 
-        // (c) Double nominee Olivia Wilde (Director vs Lead Actress Comedy negative covariance)
         if (catId === 'actress-comedy' && nom.id === 'olivia-wilde-act' && ballot['director'] === 'olivia-wilde-dir') {
           parkingTerm -= repeatFilmPenalty * 1.1;
         }
 
-        // (d) Locking Malkovich (Wild Horse Nine) & Moore (The Debut) triggers spread-the-wealth boost for The Invite
         if (catId === 'picture-comedy' && nom.id === 'the-invite') {
           if (ballot['actor-comedy'] === 'john-malkovich' && ballot['actress-comedy'] === 'julianne-moore') {
             parkingTerm += repeatFilmPenalty * 0.88;
           }
         }
+
+        // === v1.1.0 DISCOURSE, POLITICS & BACKLASH LAYER ===
+        let discourseTerm = 0;
+        if (enableDiscourseLayer) {
+          // 1a. Bimodal political polarization: separate passion (+#1 pull) vs. alienation (active refusal)
+          const pol = DISCOURSE_LAYER.polarization[nom.id]?.[voter.blocId];
+          if (pol) {
+            // Voters with positive personal draw experience passion; skeptical half experiences alienation
+            const isPassionateSupporter = (voter.personalJitter[nom.id] || 0) > 0.25;
+            discourseTerm += isPassionateSupporter
+              ? pol.passion * (0.7 + 0.3 * roundProgress)
+              : -pol.alienation * (0.7 + 0.3 * roundProgress);
+          }
+
+          // 1b. Culture-war boomerang floor on The Odyssey (defensive solidarity against mid-Dec casting backlash)
+          const boomerang = DISCOURSE_LAYER.cultureWarBoomerang[nom.id]?.[voter.blocId];
+          if (boomerang) {
+            discourseTerm += boomerang * (0.75 + 0.25 * roundProgress);
+          }
+
+          // 2. Theatrical Savior vs. Streaming Proxy War (BLOC_02, BLOC_03, BLOC_05)
+          if (DISCOURSE_LAYER.theatricalProxyBlocs.has(voter.blocId)) {
+            if (DISCOURSE_LAYER.theatricalBonus[nom.id]) {
+              discourseTerm += DISCOURSE_LAYER.theatricalBonus[nom.id];
+            }
+            if (DISCOURSE_LAYER.streamingBestPicPenalty[nom.id]) {
+              discourseTerm += DISCOURSE_LAYER.streamingBestPicPenalty[nom.id];
+            }
+          }
+
+          // 3. Cross-Category Cultural Statement Covariance ("2026-27 Queer Cinema Wave")
+          const qwWeight = DISCOURSE_LAYER.queerWaveNominees[nom.id];
+          if (qwWeight) {
+            const blocLoad = DISCOURSE_LAYER.queerWaveBlocLoad[voter.blocId] ?? 0.25;
+            const voterWave = (voter.queerWaveLatent ?? 0) * 0.36 + globalQueerWaveShock;
+            const priorWaveLift = queerStatementMarks > 0 ? 0.14 * Math.min(2, queerStatementMarks) : 0;
+            discourseTerm += qwWeight * (blocLoad * 0.38 + voterWave * blocLoad + priorWaveLift);
+          }
+
+          // 4. Institutional Anti-Stunt Cynicism (post-lawsuit HFPA-vs-Penske friction in BLOC_03 & BLOC_02)
+          const stuntPenalty = DISCOURSE_LAYER.antiStuntPenalties[voter.blocId]?.[nom.id];
+          if (stuntPenalty) {
+            discourseTerm += stuntPenalty * (0.75 + 0.25 * roundProgress);
+          }
+        }
+
+        // Mid-run late-Dec News Shock (injected before Round 3)
+        const newsShockTerm = getNewsShockModifier(newsShock, voter.blocId, nom.id, roundIndex);
 
         const totalUtility =
           merit.base +
@@ -518,7 +803,9 @@ export function evaluateElectorateBallots({
           shockTerm +
           jitterTerm +
           screenerPenalty +
-          parkingTerm;
+          parkingTerm +
+          discourseTerm +
+          newsShockTerm;
 
         scores.push({ id: nom.id, film: nom.film, score: totalUtility });
       }
@@ -533,8 +820,14 @@ export function evaluateElectorateBallots({
       ) {
         const lbnEntry = scores.find((s) => s.id === 'la-bola-negra');
         const margin = chosen.score - (lbnEntry ? lbnEntry.score : -99);
+        // Under v1.1 melodrama fatigue or pile-on, formalist European blocs consolidate slightly less into LBN
+        let fatigueDrag = 1.0;
+        if (enableDiscourseLayer && (voter.blocId === 'BLOC_02' || voter.blocId === 'BLOC_06')) {
+          fatigueDrag = newsShock === 'MELODRAMA_PILEON' ? 0.45 : 0.72;
+        }
         const consolidationProb =
           strategicConsolidationRate *
+          fatigueDrag *
           roundProgress *
           (margin < 0.9 ? 1.0 : 0.45);
         if (lbnEntry && rng() < consolidationProb) {
@@ -556,6 +849,9 @@ export function evaluateElectorateBallots({
 
       tallyCounts[catId][chosen.id] += 1;
       filmAwardsCount[chosen.film] = (filmAwardsCount[chosen.film] || 0) + 1;
+      if (DISCOURSE_LAYER.queerWaveNominees[chosen.id]) {
+        queerStatementMarks += 1;
+      }
     }
 
     voterBallots.push({ voterId: voter.id, ballot, conviction });
@@ -583,7 +879,7 @@ export function evaluateElectorateBallots({
 }
 
 /**
- * Runs a fast local structural Monte Carlo rollout (e.g., 200 seeds) given a scenario's
+ * Runs a fast local structural Monte Carlo rollout (e.g., 250 seeds) given a scenario's
  * LLM-derived bloc deltas to compute smooth win probabilities (0-100%) per nominee.
  */
 export function computeScenarioWinProbs({
@@ -592,6 +888,8 @@ export function computeScenarioWinProbs({
   llmBlocDeltas = {},
   baseSeed = 8400,
   trials = 250,
+  enableDiscourseLayer = true,
+  newsShock = 'NONE',
 }) {
   const winCounts = {};
   for (const cat of dataset.categories) {
@@ -611,6 +909,8 @@ export function computeScenarioWinProbs({
       llmBlocDeltas,
       seed,
       roundIndex: 3,
+      enableDiscourseLayer,
+      newsShock,
     });
     for (const cat of dataset.categories) {
       winCounts[cat.id][winners[cat.id]] += 1;
@@ -640,6 +940,8 @@ export function buildNeutralRoundPrompt({
   scenario,
   roundDef,
   priorPublicBuzzOnly = [],
+  enableDiscourseLayer = true,
+  newsShock = 'NONE',
 }) {
   // Defensive runtime check: ensure callers only passed { blocId, publicBuzz }
   for (const entry of priorPublicBuzzOnly) {
@@ -674,6 +976,21 @@ export function buildNeutralRoundPrompt({
           .map((p) => `- ${p.blocId} (public screening chatter): "${p.publicBuzz}"`)
           .join('\n');
 
+  const discourseSection = enableDiscourseLayer
+    ? `
+LATE-DECEMBER 2026 CULTURAL & INSTITUTIONAL DISCOURSE CURRENTS (neutral journalistic debates):
+- Theatrical vs. Streaming Debate: European, UK, and legacy critics actively debate whether IMAX theatrical tentpoles (The Odyssey, Project Hail Mary) deserve a "theatrical savior" vote over December Netflix streaming drops (La bola negra, Possible Love).
+- Political & Tone Polarization: Some Latin American and European journalists praise Wild Horse Nine's dark satire while others question whether its 1973 Chile espionage premise feels glib ("CIA tourism"). Meanwhile, La bola negra inspires fierce queer/Iberian solidarity alongside formalist European fatigue over its 159-minute maximalist melodrama, and mid-December online casting backlash against The Odyssey has triggered defensive solidarity among mainstream press.
+- Queer Cinema Wave: Voters notice a cross-category queer cinema statement thread linking La bola negra, Andrew Scott (Elsinore), Club Kid, and Hannah Einbinder.
+- Institutional Skepticism: Following the 2026 HFPA-vs-Penske litigation, legacy and European journalists remain wary of perceived corporate telecast stunts around Tom Cruise's possible Beverly Hilton return or Sylvester Stallone's Cecil B. DeMille tribute night boosting I Play Rocky.`
+    : '';
+
+  const shockObj = NEWS_SHOCKS[newsShock];
+  const shockSection =
+    shockObj && shockObj.promptNote && roundDef.roundNumber >= 3
+      ? `\nMID-RUN LATE-DECEMBER DEVELOPMENT:\n${shockObj.promptNote}\n`
+      : '';
+
   return `You are simulating Round ${roundDef.roundNumber}/4 ("${roundDef.phaseName}" — ${roundDef.dateLabel}) of voting for the 84th Annual Golden Globe Awards (ceremony Jan 10, 2027).
 
 HARD TEMPORAL CUTOFF:
@@ -681,7 +998,7 @@ HARD TEMPORAL CUTOFF:
 
 SCENARIO CONTEXT (neutral framing):
 ${scenario.neutralPromptContext}
-
+${discourseSection}${shockSection}
 ELECTORATE BLOCS (9 international journalist groups):
 ${blocSummaries}
 
@@ -696,8 +1013,8 @@ Return a single valid JSON object simulating how each of the 9 blocs responds in
 Rules:
 1. Maintain STRICT information asymmetry:
    - "publicBuzz": 1 sharp, realistic public screening-room or trade-press remark (max 160 chars) that this bloc shares openly with peers.
-   - "privateSecretBallot": 1 candid, unvarnished private ballot confession (max 190 chars) explaining what this bloc secretly marks behind the KPMG firewall — including genuine tactical calculus, fatigue, screener skips, personal grudges, or spread-the-wealth trades they would never admit publicly.
-2. "categoryDeltas": For each of the 7 category IDs, assign numeric sentiment shift scores between -1.2 and +1.2 for the 2 to 4 nominees whose standing shifted most for that bloc in this round (omit unchanged nominees or use 0). Do NOT anchor on betting markets; reason purely from each bloc's journalistic perspective, pre-Jan 2 precursors, screener completion, and cross-category ballot tradeoffs.
+   - "privateSecretBallot": 1 candid, unvarnished private ballot confession (max 190 chars) explaining what this bloc secretly marks behind the KPMG firewall — including genuine political pushback, theatrical-vs-streaming convictions, melodrama/runtime fatigue, anti-stunt cynicism, screener skips, or spread-the-wealth trades they would never admit publicly.
+2. "categoryDeltas": For each of the 7 category IDs, assign numeric sentiment shift scores between -1.2 and +1.2 for the 2 to 4 nominees whose standing shifted most for that bloc in this round (omit unchanged nominees or use 0). Do NOT anchor on betting markets; reason purely from each bloc's journalistic perspective, pre-Jan 2 precursors, screener completion, cultural discourse, and cross-category ballot tradeoffs.
 3. "headline": 1 concise newsroom-style headline summarizing the round's shift (max 110 chars).
 
 Output ONLY raw JSON matching this exact structure:

@@ -58,6 +58,8 @@ async function handleLiveSim(req, res) {
     const body = await readJsonBody(req);
     const scenario =
       dataset.scenarios.find((s) => s.id === body.scenarioId) || dataset.scenarios[0];
+    const enableDiscourseLayer = body.enableDiscourseLayer !== false;
+    const newsShock = typeof body.newsShock === 'string' ? body.newsShock : 'NONE';
     const seed = Number.isInteger(body.seed)
       ? body.seed
       : Math.floor(10000 + Math.random() * 89000);
@@ -79,6 +81,8 @@ async function handleLiveSim(req, res) {
         scenario,
         roundDef,
         priorPublicBuzzOnly,
+        enableDiscourseLayer,
+        newsShock,
       });
       const promptHash = hashString(prompt);
 
@@ -119,6 +123,8 @@ async function handleLiveSim(req, res) {
         llmBlocDeltas: cumulativeDeltas,
         seed,
         roundIndex: rIdx,
+        enableDiscourseLayer,
+        newsShock,
       });
 
       rounds.push({
@@ -144,6 +150,8 @@ async function handleLiveSim(req, res) {
       llmBlocDeltas: cumulativeDeltas,
       baseSeed: seed * 11,
       trials: 200,
+      enableDiscourseLayer,
+      newsShock,
     });
 
     const finalRound = rounds[rounds.length - 1];
@@ -163,6 +171,9 @@ async function handleLiveSim(req, res) {
 
     sendJson(res, 200, {
       schemaVersion: '2.0.0',
+      simVersion: '1.1.0',
+      enableDiscourseLayer,
+      newsShock,
       scenarioId: scenario.id,
       generatedAt: new Date().toISOString(),
       model: LIVE_MODEL,

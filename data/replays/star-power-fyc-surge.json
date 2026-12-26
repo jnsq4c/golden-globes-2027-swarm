@@ -1,914 +1,91 @@
 {
   "schemaVersion": "2.0.0",
+  "simVersion": "1.1.0",
+  "enableDiscourseLayer": true,
+  "newsShock": "NONE",
   "scenarioId": "star-power-fyc-surge",
-  "generatedAt": "2026-12-25T19:15:41.645Z",
-  "model": "gemini-3-flash-preview",
+  "generatedAt": "2026-12-25T21:29:21.200Z",
+  "model": "gemini-3.5-flash-lite",
   "fallbackUsed": true,
-  "seed": 8404,
+  "seed": 8504,
   "voterCount": 200,
   "tokenUsage": {
-    "inputTokens": 17913,
-    "outputTokens": 11323,
-    "estimatedCostUsd": 0.033681
+    "inputTokens": 18946,
+    "outputTokens": 9867,
+    "estimatedCostUsd": 0.004381
   },
   "rounds": [
     {
       "roundNumber": 1,
       "phaseName": "Ballots Drop",
       "dateLabel": "Dec 18, 2026",
-      "headline": "Ballots drop as international journalists balance blockbuster scale against auteur festival darlings.",
-      "publicContextPromptHash": "fnv1a_67286fb9",
+      "headline": "KPMG Ballots Drop: Iberian and European Blocs Rally Around Streaming Auteurs While Legacy Veterans Push Box-Office Heavyweights",
+      "publicContextPromptHash": "fnv1a_67dc3681",
       "privateFieldsExcludedFromPrompt": true,
       "blocSnapshots": [
         {
           "blocId": "BLOC_01",
-          "publicBuzz": "La bola negra's Forqué win and Cannes ovation confirm its status as Ibero-American cinema's defining masterpiece of 2026.",
-          "privateSecretBallot": "Ambrossi & Calvo get our top votes over Nolan, and La bola negra leads Drama. We are also backing Malkovich for his 1973 Chile work.",
+          "publicBuzz": "Ambrossi and Calvo have delivered a magnificent triumph with La bola negra; the emotional resonance is staggering.",
+          "privateSecretBallot": "We are locking in La bola negra and Julianne Moore. Frankly, Wild Horse Nine feels a bit like Hollywood 'CIA tourism' regarding Chile.",
           "categoryDeltas": {
             "picture-drama": {
               "la-bola-negra": 1.1,
-              "the-odyssey": 0.3,
-              "club-kid": -0.5
-            },
-            "picture-comedy": {
-              "wild-horse-nine": 0.9,
-              "the-invite": 0.2,
-              "project-hail-mary": -0.4
-            },
-            "director": {
-              "ambrossi-calvo": 1,
-              "christopher-nolan": 0.2,
-              "alejandro-inarritu": -0.8
-            },
-            "actor-drama": {
-              "matt-damon": 0.3,
-              "andrew-scott": 0.2,
-              "pedro-pascal": 0.4
-            },
-            "actress-drama": {
-              "jeon-do-yeon": 0.5,
-              "virginie-efira": 0.3,
-              "emily-blunt": -0.6
-            },
-            "actor-comedy": {
-              "john-malkovich": 0.9,
-              "tom-cruise": -0.9,
-              "ryan-gosling": 0.2
-            },
-            "actress-comedy": {
-              "julianne-moore": 0.7,
-              "olivia-wilde-act": 0.4,
-              "inde-navarrette": 0.3
-            }
-          }
-        },
-        {
-          "blocId": "BLOC_02",
-          "publicBuzz": "Cannes Palme d'Or winner Fjord and All of a Sudden demonstrate European auteur cinema reaching peak philosophical resonance.",
-          "privateSecretBallot": "We are placing Fjord and All of a Sudden at the top of Drama. Efira and Hüller earn our actress votes while Cruise is an easy skip in Comedy.",
-          "categoryDeltas": {
-            "picture-drama": {
-              "fjord": 1,
-              "all-of-a-sudden": 0.9,
               "the-odyssey": -0.4
-            },
-            "picture-comedy": {
-              "the-invite": 0.5,
-              "the-debut": 0.4,
-              "i-play-rocky": -0.7
-            },
-            "director": {
-              "ambrossi-calvo": 0.7,
-              "martin-mcdonagh": 0.4,
-              "alejandro-inarritu": -0.9
-            },
-            "actor-drama": {
-              "andrew-scott": 0.6,
-              "sebastian-stan": 0.5,
-              "matt-damon": -0.5
-            },
-            "actress-drama": {
-              "virginie-efira": 0.9,
-              "sandra-huller": 0.8,
-              "lea-seydoux": 0.4
-            },
-            "actor-comedy": {
-              "yura-borisov": 0.8,
-              "john-malkovich": 0.5,
-              "tom-cruise": -1
-            },
-            "actress-comedy": {
-              "julianne-moore": 0.6,
-              "hannah-einbinder": 0.4,
-              "zendaya": -0.5
-            }
-          }
-        },
-        {
-          "blocId": "BLOC_03",
-          "publicBuzz": "The Odyssey is an unprecedented cinematic achievement that saved the holiday theatrical experience with spectacular IMAX scale.",
-          "privateSecretBallot": "Nolan and Damon are our top priority. We returned Cruise's call on Digger, but Stallone's tribute night makes Anthony Ippolito feel like magic.",
-          "categoryDeltas": {
-            "picture-drama": {
-              "the-odyssey": 1.1,
-              "la-bola-negra": 0.1,
-              "fjord": -0.7
-            },
-            "picture-comedy": {
-              "project-hail-mary": 0.8,
-              "i-play-rocky": 0.7,
-              "the-debut": -0.3
-            },
-            "director": {
-              "christopher-nolan": 1.2,
-              "alejandro-inarritu": -0.4,
-              "jesse-eisenberg": -0.5
-            },
-            "actor-drama": {
-              "matt-damon": 0.9,
-              "andrew-scott": 0.2,
-              "john-turturro": 0.1
-            },
-            "actress-drama": {
-              "emily-blunt": 0.7,
-              "jeon-do-yeon": 0.2,
-              "renate-reinsve": -0.3
-            },
-            "actor-comedy": {
-              "anthony-ippolito": 0.8,
-              "ryan-gosling": 0.6,
-              "tom-cruise": -0.6
-            },
-            "actress-comedy": {
-              "olivia-wilde-act": 0.7,
-              "julianne-moore": 0.4,
-              "olivia-colman": 0.3
-            }
-          }
-        },
-        {
-          "blocId": "BLOC_04",
-          "publicBuzz": "Jeon Do-yeon making NYFCC history for Possible Love highlights the unstoppable global critical momentum of Korean cinema.",
-          "privateSecretBallot": "Jeon Do-yeon is our non-negotiable #1 in Actress Drama, and Possible Love gets top marks. The Odyssey gets technical respect, but less heart.",
-          "categoryDeltas": {
-            "picture-drama": {
-              "possible-love": 1.1,
-              "la-bola-negra": 0.4,
-              "the-odyssey": 0.1
-            },
-            "picture-comedy": {
-              "the-invite": 0.5,
-              "the-debut": 0.5,
-              "obsession": 0.3
-            },
-            "director": {
-              "ambrossi-calvo": 0.6,
-              "christopher-nolan": 0.3,
-              "jesse-eisenberg": 0.3
-            },
-            "actor-drama": {
-              "andrew-scott": 0.5,
-              "john-turturro": 0.4,
-              "matt-damon": -0.2
-            },
-            "actress-drama": {
-              "jeon-do-yeon": 1.2,
-              "renate-reinsve": 0.3,
-              "emily-blunt": -0.5
-            },
-            "actor-comedy": {
-              "john-malkovich": 0.6,
-              "yura-borisov": 0.5,
-              "seth-rogen": -0.2
-            },
-            "actress-comedy": {
-              "julianne-moore": 0.8,
-              "zendaya": 0.4,
-              "inde-navarrette": 0.3
-            }
-          }
-        },
-        {
-          "blocId": "BLOC_05",
-          "publicBuzz": "Andrew Scott's tour-de-force in Elsinore and Martin McDonagh's sharp script in Wild Horse Nine anchor a brilliant British-Irish year.",
-          "privateSecretBallot": "Scott gets our Drama Actor vote despite solo nomination status. McDonagh and Malkovich clean up Comedy categories, while Moore takes Comedy Actress.",
-          "categoryDeltas": {
-            "picture-drama": {
-              "the-odyssey": 0.7,
-              "la-bola-negra": 0.4,
-              "possible-love": 0.2
-            },
-            "picture-comedy": {
-              "wild-horse-nine": 1,
-              "project-hail-mary": 0.5,
-              "i-play-rocky": -0.3
-            },
-            "director": {
-              "martin-mcdonagh": 0.9,
-              "christopher-nolan": 0.6,
-              "olivia-wilde-dir": 0.3
-            },
-            "actor-drama": {
-              "andrew-scott": 1.1,
-              "matt-damon": 0.2,
-              "robert-pattinson": 0.3
-            },
-            "actress-drama": {
-              "sandra-huller": 0.6,
-              "virginie-efira": 0.4,
-              "emily-blunt": 0.1
-            },
-            "actor-comedy": {
-              "john-malkovich": 1,
-              "ryan-gosling": 0.5,
-              "tom-cruise": -0.8
-            },
-            "actress-comedy": {
-              "julianne-moore": 0.8,
-              "olivia-colman": 0.7,
-              "hannah-einbinder": 0.2
-            }
-          }
-        },
-        {
-          "blocId": "BLOC_06",
-          "publicBuzz": "Fjord's Palme d'Or win proves Eastern and Northern European co-productions are leading global narrative innovation.",
-          "privateSecretBallot": "Renate Reinsve and Fjord get full backing. We are putting Ambrossi & Calvo over Hollywood studio suits and dumping overhyped streaming titles.",
-          "categoryDeltas": {
-            "picture-drama": {
-              "fjord": 1.1,
-              "all-of-a-sudden": 0.8,
-              "the-odyssey": -0.6
-            },
-            "picture-comedy": {
-              "the-debut": 0.5,
-              "wild-horse-nine": 0.4,
-              "project-hail-mary": -0.5
-            },
-            "director": {
-              "ambrossi-calvo": 0.8,
-              "martin-mcdonagh": 0.5,
-              "alejandro-inarritu": -1
-            },
-            "actor-drama": {
-              "sebastian-stan": 0.7,
-              "andrew-scott": 0.5,
-              "matt-damon": -0.6
-            },
-            "actress-drama": {
-              "renate-reinsve": 1,
-              "sandra-huller": 0.7,
-              "virginie-efira": 0.5
-            },
-            "actor-comedy": {
-              "yura-borisov": 0.9,
-              "john-malkovich": 0.6,
-              "tom-cruise": -0.9
-            },
-            "actress-comedy": {
-              "julianne-moore": 0.6,
-              "hannah-einbinder": 0.5,
-              "zendaya": -0.6
-            }
-          }
-        },
-        {
-          "blocId": "BLOC_07",
-          "publicBuzz": "Global theatrical behemoths like The Odyssey and streaming phenomena like La bola negra show cinema's universal reach across territories.",
-          "privateSecretBallot": "We split between Nolan's spectacle and Netflix's global distribution muscle. Inde Navarrette and Project Hail Mary get strong pop votes.",
-          "categoryDeltas": {
-            "picture-drama": {
-              "the-odyssey": 0.8,
-              "la-bola-negra": 0.7,
-              "club-kid": -0.6
-            },
-            "picture-comedy": {
-              "project-hail-mary": 0.7,
-              "obsession": 0.6,
-              "the-debut": -0.2
-            },
-            "director": {
-              "christopher-nolan": 0.9,
-              "ambrossi-calvo": 0.7,
-              "alejandro-inarritu": -0.5
-            },
-            "actor-drama": {
-              "matt-damon": 0.6,
-              "pedro-pascal": 0.5,
-              "robert-pattinson": 0.4
-            },
-            "actress-drama": {
-              "jeon-do-yeon": 0.6,
-              "emily-blunt": 0.3,
-              "sandra-huller": -0.2
-            },
-            "actor-comedy": {
-              "ryan-gosling": 0.7,
-              "anthony-ippolito": 0.4,
-              "tom-cruise": -0.4
-            },
-            "actress-comedy": {
-              "inde-navarrette": 0.8,
-              "zendaya": 0.6,
-              "julianne-moore": 0.4
-            }
-          }
-        },
-        {
-          "blocId": "BLOC_08",
-          "publicBuzz": "Project Hail Mary and Obsession prove original studio entertainment can still drive massive global box office and pop-culture buzz.",
-          "privateSecretBallot": "Gosling and Navarrette deliver the fun we need on telecast night. Nolan gets Picture and Director, while Cruise's flop gets left off entirely.",
-          "categoryDeltas": {
-            "picture-drama": {
-              "the-odyssey": 1,
-              "la-bola-negra": 0.3,
-              "fjord": -0.8
-            },
-            "picture-comedy": {
-              "project-hail-mary": 0.9,
-              "obsession": 0.8,
-              "the-invite": 0.3
-            },
-            "director": {
-              "christopher-nolan": 1,
-              "olivia-wilde-dir": 0.4,
-              "alejandro-inarritu": -0.7
-            },
-            "actor-drama": {
-              "matt-damon": 0.8,
-              "robert-pattinson": 0.5,
-              "john-turturro": -0.3
-            },
-            "actress-drama": {
-              "emily-blunt": 0.6,
-              "jeon-do-yeon": 0.4,
-              "virginie-efira": -0.4
-            },
-            "actor-comedy": {
-              "ryan-gosling": 0.9,
-              "anthony-ippolito": 0.5,
-              "tom-cruise": -0.7
-            },
-            "actress-comedy": {
-              "inde-navarrette": 0.9,
-              "zendaya": 0.7,
-              "olivia-wilde-act": 0.5
-            }
-          }
-        },
-        {
-          "blocId": "BLOC_09",
-          "publicBuzz": "Critically lauded gems like Possible Love and Julianne Moore's turn in The Debut represent the true high-water mark of 2026 film.",
-          "privateSecretBallot": "NYFCC and LAFCA winners get our loyalty: Jeon Do-yeon, Julianne Moore, Turturro, and Possible Love. Mainstream studio bloat gets downgraded.",
-          "categoryDeltas": {
-            "picture-drama": {
-              "possible-love": 1,
-              "all-of-a-sudden": 0.6,
-              "the-odyssey": -0.5
             },
             "picture-comedy": {
               "the-debut": 0.8,
-              "the-invite": 0.5,
-              "i-play-rocky": -0.6
+              "wild-horse-nine": -0.6
             },
             "director": {
-              "jesse-eisenberg": 0.6,
-              "ambrossi-calvo": 0.5,
-              "christopher-nolan": -0.3
+              "ambrossi-calvo": 1.2
             },
             "actor-drama": {
-              "john-turturro": 0.9,
-              "andrew-scott": 0.6,
-              "matt-damon": -0.4
-            },
-            "actress-drama": {
-              "jeon-do-yeon": 1.1,
-              "virginie-efira": 0.5,
-              "emily-blunt": -0.7
-            },
-            "actor-comedy": {
-              "john-malkovich": 0.7,
-              "yura-borisov": 0.6,
-              "tom-cruise": -0.9
-            },
-            "actress-comedy": {
-              "julianne-moore": 1,
-              "hannah-einbinder": 0.4,
-              "olivia-wilde-act": -0.3
-            }
-          }
-        }
-      ],
-      "categoryShares": {
-        "picture-drama": {
-          "the-odyssey": 26.5,
-          "la-bola-negra": 52,
-          "possible-love": 18,
-          "all-of-a-sudden": 1.5,
-          "fjord": 2,
-          "club-kid": 0
-        },
-        "picture-comedy": {
-          "the-invite": 14,
-          "wild-horse-nine": 67.5,
-          "project-hail-mary": 10.5,
-          "i-play-rocky": 3,
-          "the-debut": 1,
-          "obsession": 4
-        },
-        "director": {
-          "christopher-nolan": 86,
-          "ambrossi-calvo": 5.5,
-          "olivia-wilde-dir": 5.5,
-          "alejandro-inarritu": 0.5,
-          "martin-mcdonagh": 1,
-          "jesse-eisenberg": 1.5
-        },
-        "actor-drama": {
-          "andrew-scott": 36,
-          "matt-damon": 46,
-          "john-turturro": 0,
-          "robert-pattinson": 16,
-          "sebastian-stan": 2,
-          "pedro-pascal": 0
-        },
-        "actress-drama": {
-          "jeon-do-yeon": 84,
-          "sandra-huller": 3.5,
-          "virginie-efira": 4,
-          "renate-reinsve": 5,
-          "lea-seydoux": 1,
-          "emily-blunt": 2.5
-        },
-        "actor-comedy": {
-          "john-malkovich": 81.5,
-          "anthony-ippolito": 10.5,
-          "tom-cruise": 0,
-          "ryan-gosling": 3.5,
-          "seth-rogen": 2.5,
-          "yura-borisov": 2
-        },
-        "actress-comedy": {
-          "julianne-moore": 54,
-          "inde-navarrette": 23.5,
-          "zendaya": 6,
-          "olivia-wilde-act": 3,
-          "hannah-einbinder": 12.5,
-          "olivia-colman": 1
-        }
-      }
-    },
-    {
-      "roundNumber": 2,
-      "phaseName": "Precursor Wave",
-      "dateLabel": "Dec 22, 2026",
-      "headline": "International Blocs Pivot Toward Auteur Cinema as The Odyssey Faces Late-December Pressure",
-      "publicContextPromptHash": "fnv1a_65bccfa7",
-      "privateFieldsExcludedFromPrompt": true,
-      "blocSnapshots": [
-        {
-          "blocId": "BLOC_01",
-          "publicBuzz": "La bola negra's Forqué win and Cannes ovation confirm its status as Ibero-American cinema's defining masterpiece of 2026.",
-          "privateSecretBallot": "Ambrossi and Calvo are the future of Spanish cinema. We are backing them over Nolan to signal a new era, while Malkovich in Wild Horse Nine is our preferred veteran bridge.",
-          "categoryDeltas": {
-            "picture-drama": {
-              "la-bola-negra": 1.1
-            },
-            "picture-comedy": {
-              "wild-horse-nine": 0.8
-            },
-            "director": {
-              "ambrossi-calvo": 0.9
-            },
-            "actor-drama": {},
-            "actress-drama": {},
-            "actor-comedy": {
-              "john-malkovich": 0.7
-            },
-            "actress-comedy": {}
-          }
-        },
-        {
-          "blocId": "BLOC_02",
-          "publicBuzz": "Cannes Palme d'Or winner Fjord and All of a Sudden demonstrate European auteur cinema reaching peak philosophical resonance.",
-          "privateSecretBallot": "The Odyssey is a spectacle, but All of a Sudden is a 196-minute masterclass. We are consolidating behind Virginie Efira to ensure a Francophone victory over the Hollywood stars.",
-          "categoryDeltas": {
-            "picture-drama": {
-              "all-of-a-sudden": 1,
-              "fjord": 0.7
-            },
-            "picture-comedy": {},
-            "director": {},
-            "actor-drama": {},
-            "actress-drama": {
-              "virginie-efira": 0.9,
-              "lea-seydoux": -0.4
-            },
-            "actor-comedy": {
-              "yura-borisov": 0.5
-            },
-            "actress-comedy": {}
-          }
-        },
-        {
-          "blocId": "BLOC_03",
-          "publicBuzz": "The Odyssey is an unprecedented cinematic achievement that saved the holiday theatrical experience with spectacular IMAX scale.",
-          "privateSecretBallot": "Nolan is the safest bet for the telecast. With Stallone getting the DeMille, Ippolito is the perfect narrative win to please the room. We are skipping the longer European screeners.",
-          "categoryDeltas": {
-            "picture-drama": {
-              "the-odyssey": 1.2
-            },
-            "picture-comedy": {},
-            "director": {
-              "christopher-nolan": 1
-            },
-            "actor-drama": {
-              "matt-damon": 0.5
-            },
-            "actress-drama": {},
-            "actor-comedy": {
-              "anthony-ippolito": 0.9,
-              "tom-cruise": -0.6
-            },
-            "actress-comedy": {}
-          }
-        },
-        {
-          "blocId": "BLOC_04",
-          "publicBuzz": "Jeon Do-yeon making NYFCC history for Possible Love highlights the unstoppable global critical momentum of Korean cinema.",
-          "privateSecretBallot": "Possible Love is our absolute priority. Jeon's win is a matter of regional pride, and Netflix's push in Seoul has been relentless. We're cooling on the US-centric comedies.",
-          "categoryDeltas": {
-            "picture-drama": {
-              "possible-love": 1.2
-            },
-            "picture-comedy": {
-              "the-invite": -0.5
-            },
-            "director": {},
-            "actor-drama": {
-              "andrew-scott": 0.4
-            },
-            "actress-drama": {
-              "jeon-do-yeon": 1.2
-            },
-            "actor-comedy": {},
-            "actress-comedy": {}
-          }
-        },
-        {
-          "blocId": "BLOC_05",
-          "publicBuzz": "Andrew Scott's tour-de-force in Elsinore and Martin McDonagh's sharp script in Wild Horse Nine anchor a brilliant British-Irish year.",
-          "privateSecretBallot": "Scott was ignored at BIFA, which is a travesty we must correct. McDonagh is our favorite for the script, but we'll back him in Director to hedge against a Nolan sweep.",
-          "categoryDeltas": {
-            "picture-drama": {},
-            "picture-comedy": {
-              "wild-horse-nine": 0.7
-            },
-            "director": {
-              "martin-mcdonagh": 0.6
-            },
-            "actor-drama": {
-              "andrew-scott": 1.1,
+              "pedro-pascal": 0.5,
               "matt-damon": -0.3
             },
-            "actress-drama": {},
-            "actor-comedy": {},
-            "actress-comedy": {
-              "olivia-colman": 0.4
-            }
-          }
-        },
-        {
-          "blocId": "BLOC_06",
-          "publicBuzz": "Fjord's Palme d'Or win proves Eastern and Northern European co-productions are leading global narrative innovation.",
-          "privateSecretBallot": "We find The Odyssey intellectually thin. Fjord represents our regional strength. Sebastian Stan and Renate Reinsve are a package deal on our ballots to maximize Nordic visibility.",
-          "categoryDeltas": {
-            "picture-drama": {
-              "fjord": 1.1,
-              "the-odyssey": -0.8
-            },
-            "picture-comedy": {},
-            "director": {},
-            "actor-drama": {
-              "sebastian-stan": 0.9
-            },
             "actress-drama": {
-              "renate-reinsve": 0.8
-            },
-            "actor-comedy": {},
-            "actress-comedy": {}
-          }
-        },
-        {
-          "blocId": "BLOC_07",
-          "publicBuzz": "Global theatrical behemoths like The Odyssey and streaming phenomena like La bola negra show cinema's universal reach.",
-          "privateSecretBallot": "Netflix accessibility is key in our territories. While we admire Nolan's scale, the emotional resonance of La bola negra and the star power of Gosling in Hail Mary are more relatable.",
-          "categoryDeltas": {
-            "picture-drama": {
-              "la-bola-negra": 0.7,
-              "the-odyssey": 0.4
-            },
-            "picture-comedy": {},
-            "director": {},
-            "actor-drama": {},
-            "actress-drama": {},
-            "actor-comedy": {
-              "ryan-gosling": 0.8
-            },
-            "actress-comedy": {
-              "inde-navarrette": 0.6
-            }
-          }
-        },
-        {
-          "blocId": "BLOC_08",
-          "publicBuzz": "Project Hail Mary and Obsession prove original studio entertainment can still drive massive global box office and pop-culture buzz.",
-          "privateSecretBallot": "Zendaya and Cruise are the only names that will drive global digital clicks for our outlets. We are voting for the stars and the horror breakout Obsession to keep the youth engaged.",
-          "categoryDeltas": {
-            "picture-drama": {},
-            "picture-comedy": {
-              "obsession": 1,
-              "project-hail-mary": 0.6
-            },
-            "director": {},
-            "actor-drama": {},
-            "actress-drama": {},
-            "actor-comedy": {
-              "tom-cruise": 0.7
-            },
-            "actress-comedy": {
-              "zendaya": 1.1,
-              "inde-navarrette": 0.9
-            }
-          }
-        },
-        {
-          "blocId": "BLOC_09",
-          "publicBuzz": "Critically lauded gems like Possible Love and Julianne Moore's turn in The Debut represent the true high-water mark of 2026 film.",
-          "privateSecretBallot": "The Debut's 6 nods were no fluke; we are pushing Julianne Moore to the win. We're tactically voting for Eisenberg in Director to split the A24 vote away from Wilde's The Invite.",
-          "categoryDeltas": {
-            "picture-drama": {},
-            "picture-comedy": {
-              "the-debut": 1
-            },
-            "director": {
-              "jesse-eisenberg": 0.8,
-              "olivia-wilde-dir": -0.5
-            },
-            "actor-drama": {},
-            "actress-drama": {},
-            "actor-comedy": {},
-            "actress-comedy": {
-              "julianne-moore": 1.2,
-              "olivia-wilde-act": -0.7
-            }
-          }
-        }
-      ],
-      "categoryShares": {
-        "picture-drama": {
-          "the-odyssey": 20,
-          "la-bola-negra": 74.5,
-          "possible-love": 1.5,
-          "all-of-a-sudden": 4,
-          "fjord": 0,
-          "club-kid": 0
-        },
-        "picture-comedy": {
-          "the-invite": 9.5,
-          "wild-horse-nine": 70,
-          "project-hail-mary": 17,
-          "i-play-rocky": 1.5,
-          "the-debut": 0,
-          "obsession": 2
-        },
-        "director": {
-          "christopher-nolan": 55.5,
-          "ambrossi-calvo": 34.5,
-          "olivia-wilde-dir": 0.5,
-          "alejandro-inarritu": 0,
-          "martin-mcdonagh": 9.5,
-          "jesse-eisenberg": 0
-        },
-        "actor-drama": {
-          "andrew-scott": 36.5,
-          "matt-damon": 41.5,
-          "john-turturro": 13,
-          "robert-pattinson": 2,
-          "sebastian-stan": 4.5,
-          "pedro-pascal": 2.5
-        },
-        "actress-drama": {
-          "jeon-do-yeon": 46.5,
-          "sandra-huller": 15.5,
-          "virginie-efira": 30.5,
-          "renate-reinsve": 4,
-          "lea-seydoux": 1,
-          "emily-blunt": 2.5
-        },
-        "actor-comedy": {
-          "john-malkovich": 59,
-          "anthony-ippolito": 18.5,
-          "tom-cruise": 1.5,
-          "ryan-gosling": 11,
-          "seth-rogen": 0,
-          "yura-borisov": 10
-        },
-        "actress-comedy": {
-          "julianne-moore": 74,
-          "inde-navarrette": 19,
-          "zendaya": 3.5,
-          "olivia-wilde-act": 0.5,
-          "hannah-einbinder": 0,
-          "olivia-colman": 3
-        }
-      }
-    },
-    {
-      "roundNumber": 3,
-      "phaseName": "Coalition Pivot",
-      "dateLabel": "Dec 28, 2026",
-      "headline": "Globe Coalitions Solidify: International Blocs rally for Auteur Surges as Studio Blockbusters Hold Line",
-      "publicContextPromptHash": "fnv1a_ec50336a",
-      "privateFieldsExcludedFromPrompt": true,
-      "blocSnapshots": [
-        {
-          "blocId": "BLOC_01",
-          "publicBuzz": "La bola negra's sweeping holiday momentum reinforces why Ibero-American cinema is dominating artistic discussions globally.",
-          "privateSecretBallot": "We are locking in La bola negra for Drama and Ambrossi & Calvo. To prevent total Hollywood dominance, we're shifting comedy support to Wild Horse Nine over glossy studio entries.",
-          "categoryDeltas": {
-            "picture-drama": {
-              "la-bola-negra": 0.9,
-              "the-odyssey": -0.4
-            },
-            "picture-comedy": {
-              "wild-horse-nine": 0.8,
-              "project-hail-mary": -0.5
-            },
-            "director": {
-              "ambrossi-calvo": 0.9,
-              "christopher-nolan": -0.3
-            },
-            "actor-drama": {
-              "matt-damon": -0.3,
-              "john-turturro": 0.4
-            },
-            "actress-drama": {
-              "jeon-do-yeon": 0.5,
-              "emily-blunt": -0.4
+              "jeon-do-yeon": 0.6,
+              "virginie-efira": 0.4
             },
             "actor-comedy": {
-              "john-malkovich": 0.7,
-              "tom-cruise": -0.6
-            },
-            "actress-comedy": {
-              "julianne-moore": 0.5,
-              "olivia-wilde-act": -0.3
-            }
-          }
-        },
-        {
-          "blocId": "BLOC_02",
-          "publicBuzz": "Cannes double-headers Fjord and All of a Sudden represent the unmatched intellectual summit of 2026 cinema.",
-          "privateSecretBallot": "Fjord is our ultimate North Star for Drama, but Efira and Reinsve split our actress votes. In Director, Ambrossi & Calvo offer a viable European auteur path to stop Nolan.",
-          "categoryDeltas": {
-            "picture-drama": {
-              "fjord": 0.8,
-              "all-of-a-sudden": 0.6,
-              "the-odyssey": -0.6
-            },
-            "picture-comedy": {
-              "the-invite": 0.5,
-              "i-play-rocky": -0.7
-            },
-            "director": {
-              "ambrossi-calvo": 0.7,
-              "christopher-nolan": -0.5
-            },
-            "actor-drama": {
-              "sebastian-stan": 0.5,
-              "andrew-scott": 0.4,
-              "matt-damon": -0.4
-            },
-            "actress-drama": {
-              "virginie-efira": 0.6,
-              "renate-reinsve": 0.5,
-              "lea-seydoux": -0.4
-            },
-            "actor-comedy": {
-              "yura-borisov": 0.6,
               "john-malkovich": 0.4,
               "tom-cruise": -0.7
             },
             "actress-comedy": {
-              "julianne-moore": 0.6,
-              "olivia-colman": 0.3
+              "julianne-moore": 1.1,
+              "olivia-wilde-act": -0.3
             }
           }
         },
         {
-          "blocId": "BLOC_03",
-          "publicBuzz": "The Odyssey's historic box-office resurgence reminds everyone why the Beverly Hilton telecast celebrates big screen magic.",
-          "privateSecretBallot": "Nolan saved the theatrical ecosystem and deserves the double crown. I Play Rocky and Malkovich give us that ideal classic Hollywood nostalgia to balance the night.",
+          "blocId": "BLOC_02",
+          "publicBuzz": "Fjord represents the absolute pinnacle of European art-house cinema; its Palme d'Or pedigree is fully justified.",
+          "privateSecretBallot": "We skipped Project Hail Mary entirely. Fjord and Possible Love deserve every vote over bloated studio tentpoles.",
           "categoryDeltas": {
             "picture-drama": {
-              "the-odyssey": 1,
-              "fjord": -0.6
+              "fjord": 1.2,
+              "all-of-a-sudden": 0.9,
+              "the-odyssey": -0.8
             },
             "picture-comedy": {
-              "i-play-rocky": 0.8,
-              "project-hail-mary": 0.4,
-              "the-invite": -0.4
+              "wild-horse-nine": 0.7,
+              "project-hail-mary": -0.9
             },
             "director": {
-              "christopher-nolan": 1,
-              "ambrossi-calvo": -0.5
+              "ambrossi-calvo": 0.8,
+              "christopher-nolan": -0.7
             },
             "actor-drama": {
-              "matt-damon": 0.7,
-              "john-turturro": -0.4
+              "sebastian-stan": 1,
+              "andrew-scott": 0.7
             },
             "actress-drama": {
-              "emily-blunt": 0.5,
-              "jeon-do-yeon": -0.3
+              "renate-reinsve": 1,
+              "sandra-huller": 0.6
             },
             "actor-comedy": {
-              "john-malkovich": 0.8,
-              "anthony-ippolito": 0.6,
-              "yura-borisov": -0.5
-            },
-            "actress-comedy": {
-              "julianne-moore": 0.5,
-              "inde-navarrette": -0.3
-            }
-          }
-        },
-        {
-          "blocId": "BLOC_04",
-          "publicBuzz": "Jeon Do-yeon's historic NYFCC victory highlights the unstoppable critical acclaim of East Asian storytelling.",
-          "privateSecretBallot": "Jeon Do-yeon is non-negotiable for Actress Drama. We are also consolidating around Possible Love and All of a Sudden to ensure Asian co-productions dominate the drama categories.",
-          "categoryDeltas": {
-            "picture-drama": {
-              "possible-love": 1,
-              "all-of-a-sudden": 0.5,
-              "the-odyssey": -0.4
-            },
-            "picture-comedy": {
-              "the-invite": 0.4,
-              "i-play-rocky": -0.5
-            },
-            "director": {
-              "christopher-nolan": 0.3,
-              "alejandro-inarritu": -0.6
-            },
-            "actor-drama": {
-              "andrew-scott": 0.4,
-              "matt-damon": -0.3
-            },
-            "actress-drama": {
-              "jeon-do-yeon": 1.1,
-              "lea-seydoux": -0.5
-            },
-            "actor-comedy": {
-              "john-malkovich": 0.5,
-              "ryan-gosling": -0.3
-            },
-            "actress-comedy": {
-              "julianne-moore": 0.6,
-              "zendaya": 0.3
-            }
-          }
-        },
-        {
-          "blocId": "BLOC_05",
-          "publicBuzz": "Andrew Scott and Martin McDonagh deliver sharp, masterclass British-Irish craft that elevates the entire season.",
-          "privateSecretBallot": "Scott is our core passion pick in Lead Actor Drama. McDonagh's Wild Horse Nine is our preferred comedy pick, though Malkovich takes the comedy actor priority.",
-          "categoryDeltas": {
-            "picture-drama": {
-              "the-odyssey": 0.4,
-              "la-bola-negra": -0.3
-            },
-            "picture-comedy": {
-              "wild-horse-nine": 0.9,
-              "the-invite": -0.4
-            },
-            "director": {
-              "martin-mcdonagh": 0.7,
-              "christopher-nolan": 0.4,
-              "jesse-eisenberg": -0.5
-            },
-            "actor-drama": {
-              "andrew-scott": 1,
-              "matt-damon": -0.4
-            },
-            "actress-drama": {
-              "sandra-huller": 0.4,
-              "renate-reinsve": 0.3,
-              "virginie-efira": -0.3
-            },
-            "actor-comedy": {
-              "john-malkovich": 0.9,
-              "seth-rogen": -0.4
+              "yura-borisov": 0.9,
+              "tom-cruise": -1
             },
             "actress-comedy": {
               "olivia-colman": 0.6,
@@ -917,215 +94,968 @@
           }
         },
         {
-          "blocId": "BLOC_06",
-          "publicBuzz": "Fjord's Cannes triumph validates Northern European auteurs as the vanguard of modern European cinema.",
-          "privateSecretBallot": "Fjord gets our top mark in Picture Drama. Sandra Huller and Renate Reinsve are superior choices, but we must protect Reinsve from getting erased by studio campaigns.",
+          "blocId": "BLOC_03",
+          "publicBuzz": "The Odyssey is a monumental technical achievement that will effortlessly anchor the Beverly Hilton telecast.",
+          "privateSecretBallot": "Backing Cruise and Stallone's tribute night is vital for industry morale after all the litigation drama. Voting safe studio favorites.",
           "categoryDeltas": {
             "picture-drama": {
-              "fjord": 1.1,
-              "la-bola-negra": 0.3,
-              "the-odyssey": -0.7
+              "the-odyssey": 1.2,
+              "club-kid": -0.8
             },
             "picture-comedy": {
-              "the-invite": 0.4,
-              "project-hail-mary": -0.6
+              "i-play-rocky": 1,
+              "project-hail-mary": 0.8,
+              "wild-horse-nine": -0.5
             },
             "director": {
-              "ambrossi-calvo": 0.6,
-              "christopher-nolan": -0.6
+              "christopher-nolan": 1.1,
+              "alejandro-inarritu": -0.6
             },
             "actor-drama": {
-              "sebastian-stan": 0.7,
-              "andrew-scott": 0.4
+              "matt-damon": 1,
+              "robert-pattinson": 0.3
             },
             "actress-drama": {
-              "renate-reinsve": 0.8,
-              "sandra-huller": 0.6,
-              "emily-blunt": -0.6
+              "emily-blunt": 0.8,
+              "sandra-huller": -0.5
             },
             "actor-comedy": {
-              "yura-borisov": 0.7,
-              "john-malkovich": 0.3
+              "anthony-ippolito": 1.1,
+              "tom-cruise": 0.9
             },
             "actress-comedy": {
-              "julianne-moore": 0.4,
-              "hannah-einbinder": 0.3
+              "zendaya": 0.7,
+              "hannah-einbinder": -0.6
+            }
+          }
+        },
+        {
+          "blocId": "BLOC_04",
+          "publicBuzz": "Jeon Do-yeon's performance in Possible Love is a masterclass in subtlety; history is being made this season.",
+          "privateSecretBallot": "Possible Love is our clear emotional anchor. We are splitting our votes to ensure Asian cinema gets its due recognition.",
+          "categoryDeltas": {
+            "picture-drama": {
+              "possible-love": 1.1,
+              "all-of-a-sudden": 0.6
+            },
+            "picture-comedy": {
+              "the-invite": 0.5,
+              "i-play-rocky": -0.4
+            },
+            "director": {
+              "ambrossi-calvo": 0.5,
+              "olivia-wilde-dir": 0.4
+            },
+            "actor-drama": {
+              "pedro-pascal": 0.6,
+              "matt-damon": -0.2
+            },
+            "actress-drama": {
+              "jeon-do-yeon": 1.2,
+              "virginie-efira": -0.4
+            },
+            "actor-comedy": {
+              "ryan-gosling": 0.6,
+              "john-malkovich": 0.4
+            },
+            "actress-comedy": {
+              "julianne-moore": 0.7,
+              "inde-navarrette": 0.5
+            }
+          }
+        },
+        {
+          "blocId": "BLOC_05",
+          "publicBuzz": "Andrew Scott in Elsinore is completely spellbinding, even if the film missed out elsewhere.",
+          "privateSecretBallot": "The UK branch is rallying behind Andrew Scott and Olivia Colman. We are tired of the same old Hollywood studio slates.",
+          "categoryDeltas": {
+            "picture-drama": {
+              "the-odyssey": 0.6,
+              "all-of-a-sudden": 0.5
+            },
+            "picture-comedy": {
+              "obsession": 0.7,
+              "the-invite": 0.6
+            },
+            "director": {
+              "olivia-wilde-dir": 0.8,
+              "martin-mcdonagh": 0.5
+            },
+            "actor-drama": {
+              "andrew-scott": 1.2,
+              "matt-damon": -0.4
+            },
+            "actress-drama": {
+              "sandra-huller": 0.8,
+              "lea-seydoux": 0.5
+            },
+            "actor-comedy": {
+              "ryan-gosling": 0.5,
+              "seth-rogen": 0.4
+            },
+            "actress-comedy": {
+              "olivia-colman": 1.1,
+              "julianne-moore": 0.3
+            }
+          }
+        },
+        {
+          "blocId": "BLOC_06",
+          "publicBuzz": "Fjord captures the stark, uncompromising beauty of Nordic storytelling at its absolute finest.",
+          "privateSecretBallot": "Discarding mainstream Hollywood formulas entirely. Fjord and Wild Horse Nine satisfy our appetite for dark, complex auteurism.",
+          "categoryDeltas": {
+            "picture-drama": {
+              "fjord": 1.2,
+              "all-of-a-sudden": 1,
+              "the-odyssey": -1
+            },
+            "picture-comedy": {
+              "wild-horse-nine": 1.1,
+              "obsession": 0.4
+            },
+            "director": {
+              "ambrossi-calvo": 0.9,
+              "martin-mcdonagh": 0.8
+            },
+            "actor-drama": {
+              "sebastian-stan": 1.1,
+              "andrew-scott": 0.6
+            },
+            "actress-drama": {
+              "renate-reinsve": 1.1,
+              "sandra-huller": 0.7
+            },
+            "actor-comedy": {
+              "yura-borisov": 1,
+              "tom-cruise": -1.2
+            },
+            "actress-comedy": {
+              "hannah-einbinder": 0.8,
+              "julianne-moore": -0.2
             }
           }
         },
         {
           "blocId": "BLOC_07",
-          "publicBuzz": "Massive global phenomena like The Odyssey and La bola negra demonstrate how cinema transcends regional boundaries.",
-          "privateSecretBallot": "We love high-impact global titles. Splitting between The Odyssey for scale and La bola negra for narrative richness gives our region maximum representation.",
+          "publicBuzz": "The theatrical scale of The Odyssey is undeniable, but Netflix's global drops are where the real conversations happen.",
+          "privateSecretBallot": "We are balancing major box office hits like The Odyssey with Possible Love to reflect our diverse viewership base.",
           "categoryDeltas": {
             "picture-drama": {
-              "the-odyssey": 0.7,
-              "la-bola-negra": 0.7,
-              "club-kid": -0.8
+              "the-odyssey": 0.9,
+              "possible-love": 0.8
             },
             "picture-comedy": {
-              "project-hail-mary": 0.6,
-              "the-invite": 0.3,
-              "obsession": -0.4
+              "project-hail-mary": 0.9,
+              "obsession": 0.6
             },
             "director": {
-              "christopher-nolan": 0.7,
+              "christopher-nolan": 0.9,
               "ambrossi-calvo": 0.5
             },
             "actor-drama": {
-              "matt-damon": 0.5,
-              "pedro-pascal": 0.4
+              "matt-damon": 0.8,
+              "pedro-pascal": 0.5
             },
             "actress-drama": {
-              "jeon-do-yeon": 0.5,
-              "emily-blunt": 0.3
+              "jeon-do-yeon": 1,
+              "emily-blunt": 0.4
             },
             "actor-comedy": {
-              "ryan-gosling": 0.6,
-              "john-malkovich": 0.3
+              "ryan-gosling": 0.9,
+              "tom-cruise": 0.4
             },
             "actress-comedy": {
-              "julianne-moore": 0.5,
-              "zendaya": 0.4
+              "inde-navarrette": 0.8,
+              "julianne-moore": 0.5
             }
           }
         },
         {
           "blocId": "BLOC_08",
-          "publicBuzz": "Project Hail Mary and Obsession prove original pop-culture hits are driving real box-office excitement.",
-          "privateSecretBallot": "We need fun, high-visibility winners for the telecast. Ryan Gosling and Inde Navarrette bring star power, while Nolan guarantees big broadcast ratings.",
+          "publicBuzz": "Obsession and Project Hail Mary are dominating digital engagement and box-office discourse right now.",
+          "privateSecretBallot": "Pop-culture appeal drives our picks. We are leaning heavily into crowd-pleasing hits and Zendaya's undeniable star power.",
           "categoryDeltas": {
             "picture-drama": {
-              "the-odyssey": 0.8,
-              "fjord": -0.6
+              "the-odyssey": 1,
+              "la-bola-negra": 0.4
             },
             "picture-comedy": {
-              "project-hail-mary": 0.8,
-              "obsession": 0.7,
-              "wild-horse-nine": -0.5
+              "project-hail-mary": 1.1,
+              "obsession": 0.9,
+              "i-play-rocky": 0.6
             },
             "director": {
-              "christopher-nolan": 0.8,
-              "olivia-wilde-dir": 0.4,
-              "jesse-eisenberg": -0.4
+              "christopher-nolan": 1,
+              "olivia-wilde-dir": 0.6
             },
             "actor-drama": {
-              "matt-damon": 0.6,
-              "robert-pattinson": 0.5,
-              "john-turturro": -0.4
+              "robert-pattinson": 0.9,
+              "matt-damon": 0.7
             },
             "actress-drama": {
-              "emily-blunt": 0.6,
-              "sandra-huller": -0.5
+              "emily-blunt": 0.7,
+              "jeon-do-yeon": 0.4
             },
             "actor-comedy": {
-              "ryan-gosling": 0.8,
-              "tom-cruise": 0.3,
-              "yura-borisov": -0.6
+              "ryan-gosling": 1,
+              "tom-cruise": 0.8
             },
             "actress-comedy": {
-              "inde-navarrette": 0.8,
-              "zendaya": 0.5,
-              "hannah-einbinder": -0.4
+              "zendaya": 1.1,
+              "inde-navarrette": 0.7
             }
           }
         },
         {
           "blocId": "BLOC_09",
-          "publicBuzz": "Indie triumphs like Possible Love and Julianne Moore's turn in The Debut highlight the real artistic peaks of the year.",
-          "privateSecretBallot": "The Debut overperformed with 6 nods; Julianne Moore is our absolute priority in Comedy Actress. In Drama, Turturro and Jeon Do-yeon are true critics' champions.",
+          "publicBuzz": "John Turturro's work in Pickpocket is an indie triumph that deserves serious awards consideration.",
+          "privateSecretBallot": "We are ignoring the studio hype machines and rewarding indie precision like Turturro and Club Kid. Quality over box office.",
           "categoryDeltas": {
             "picture-drama": {
-              "possible-love": 0.8,
-              "club-kid": 0.5,
+              "club-kid": 1.1,
+              "possible-love": 0.9,
               "the-odyssey": -0.7
             },
             "picture-comedy": {
-              "the-debut": 0.9,
-              "the-invite": 0.4,
-              "i-play-rocky": -0.8
+              "the-invite": 1,
+              "wild-horse-nine": 0.7
             },
             "director": {
-              "jesse-eisenberg": 0.6,
-              "olivia-wilde-dir": 0.4,
-              "alejandro-inarritu": -0.7
+              "olivia-wilde-dir": 1,
+              "ambrossi-calvo": 0.6
             },
             "actor-drama": {
-              "john-turturro": 0.8,
-              "andrew-scott": 0.5,
-              "matt-damon": -0.6
+              "john-turturro": 1.2,
+              "andrew-scott": 0.8
             },
             "actress-drama": {
-              "jeon-do-yeon": 0.8,
-              "sandra-huller": 0.4
+              "sandra-huller": 0.9,
+              "jeon-do-yeon": 0.7
             },
             "actor-comedy": {
-              "john-malkovich": 0.6,
-              "seth-rogen": -0.3
+              "john-malkovich": 0.9,
+              "seth-rogen": 0.6
             },
             "actress-comedy": {
-              "julianne-moore": 1,
-              "hannah-einbinder": 0.4
+              "hannah-einbinder": 1,
+              "julianne-moore": 0.5
             }
           }
         }
       ],
       "categoryShares": {
         "picture-drama": {
-          "the-odyssey": 35.5,
-          "la-bola-negra": 42,
-          "possible-love": 16.5,
-          "all-of-a-sudden": 0.5,
-          "fjord": 5.5,
+          "the-odyssey": 38.5,
+          "la-bola-negra": 51,
+          "possible-love": 9.5,
+          "all-of-a-sudden": 1,
+          "fjord": 0,
           "club-kid": 0
         },
         "picture-comedy": {
-          "the-invite": 49,
-          "wild-horse-nine": 15,
-          "project-hail-mary": 23.5,
+          "the-invite": 17,
+          "wild-horse-nine": 40,
+          "project-hail-mary": 39.5,
           "i-play-rocky": 1.5,
-          "the-debut": 1.5,
-          "obsession": 9.5
+          "the-debut": 0.5,
+          "obsession": 1.5
         },
         "director": {
-          "christopher-nolan": 53.5,
-          "ambrossi-calvo": 36,
-          "olivia-wilde-dir": 7.5,
+          "christopher-nolan": 55.5,
+          "ambrossi-calvo": 40.5,
+          "olivia-wilde-dir": 2.5,
           "alejandro-inarritu": 0,
-          "martin-mcdonagh": 3,
+          "martin-mcdonagh": 1.5,
           "jesse-eisenberg": 0
         },
         "actor-drama": {
-          "andrew-scott": 30,
-          "matt-damon": 41.5,
-          "john-turturro": 12,
-          "robert-pattinson": 14.5,
-          "sebastian-stan": 2,
+          "andrew-scott": 70,
+          "matt-damon": 8.5,
+          "john-turturro": 6,
+          "robert-pattinson": 4.5,
+          "sebastian-stan": 0.5,
+          "pedro-pascal": 10.5
+        },
+        "actress-drama": {
+          "jeon-do-yeon": 78,
+          "sandra-huller": 3,
+          "virginie-efira": 10,
+          "renate-reinsve": 7.5,
+          "lea-seydoux": 1,
+          "emily-blunt": 0.5
+        },
+        "actor-comedy": {
+          "john-malkovich": 69,
+          "anthony-ippolito": 6.5,
+          "tom-cruise": 5,
+          "ryan-gosling": 13,
+          "seth-rogen": 5.5,
+          "yura-borisov": 1
+        },
+        "actress-comedy": {
+          "julianne-moore": 13.5,
+          "inde-navarrette": 33.5,
+          "zendaya": 51,
+          "olivia-wilde-act": 0.5,
+          "hannah-einbinder": 0.5,
+          "olivia-colman": 1
+        }
+      }
+    },
+    {
+      "roundNumber": 2,
+      "phaseName": "Precursor Wave",
+      "dateLabel": "Dec 22, 2026",
+      "headline": "Pre-Ballot Seal Surge: Streaming Melodramas and Veteran Auteurs Battle Blockbuster Tentpoles",
+      "publicContextPromptHash": "fnv1a_6509574c",
+      "privateFieldsExcludedFromPrompt": true,
+      "blocSnapshots": [
+        {
+          "blocId": "BLOC_01",
+          "publicBuzz": "Ambrossi and Calvo have delivered a magnificent triumph with La bola negra; the emotional resonance is staggering.",
+          "privateSecretBallot": "We voted hard for La bola negra and Julianne Moore. The Netflix queer/Iberian wave is undeniable, but we quietly bypassed Digger entirely to punish studio hubris.",
+          "categoryDeltas": {
+            "picture-drama": {
+              "la-bola-negra": 1.1,
+              "the-odyssey": -0.4
+            },
+            "picture-comedy": {
+              "the-invite": 0.5,
+              "the-debut": 0.9
+            },
+            "director": {
+              "ambrossi-calvo": 1,
+              "alejandro-inarritu": -0.8
+            },
+            "actor-drama": {
+              "pedro-pascal": 0.6
+            },
+            "actress-drama": {
+              "jeon-do-yeon": 0.7
+            },
+            "actor-comedy": {
+              "john-malkovich": 0.8
+            },
+            "actress-comedy": {
+              "julianne-moore": 1.2
+            }
+          }
+        },
+        {
+          "blocId": "BLOC_02",
+          "publicBuzz": "Fjord represents the absolute pinnacle of European art-house cinema; its Palme d'Or pedigree is fully justified.",
+          "privateSecretBallot": "Fjord remains our anchor, but we are deeply fatigued by maximalist melodramas like La bola negra. We split our ballots to reward pure cinematic rigor over streaming bloat.",
+          "categoryDeltas": {
+            "picture-drama": {
+              "fjord": 1,
+              "all-of-a-sudden": 0.7,
+              "la-bola-negra": -0.5
+            },
+            "picture-comedy": {
+              "wild-horse-nine": 0.8
+            },
+            "director": {
+              "christopher-nolan": -0.3,
+              "martin-mcdonagh": 0.7
+            },
+            "actor-drama": {
+              "sebastian-stan": 0.9,
+              "andrew-scott": 0.5
+            },
+            "actress-drama": {
+              "renate-reinsve": 1,
+              "sandra-huller": 0.6
+            },
+            "actor-comedy": {
+              "yura-borisov": 0.8,
+              "john-malkovich": 0.5
+            },
+            "actress-comedy": {
+              "olivia-colman": 0.7
+            }
+          }
+        },
+        {
+          "blocId": "BLOC_03",
+          "publicBuzz": "The Odyssey is a monumental technical achievement that will effortlessly anchor the Beverly Hilton telecast.",
+          "privateSecretBallot": "We are locking in Nolan and Cruise to guarantee telecast ratings. Stallone's DeMille tribute makes I Play Rocky an easy sentimental vote despite critical grumbling.",
+          "categoryDeltas": {
+            "picture-drama": {
+              "the-odyssey": 1.2,
+              "club-kid": -0.6
+            },
+            "picture-comedy": {
+              "i-play-rocky": 1,
+              "project-hail-mary": 0.8
+            },
+            "director": {
+              "christopher-nolan": 1.1,
+              "jesse-eisenberg": -0.4
+            },
+            "actor-drama": {
+              "matt-damon": 1
+            },
+            "actress-drama": {
+              "emily-blunt": 0.8,
+              "virginie-efira": -0.3
+            },
+            "actor-comedy": {
+              "tom-cruise": 1.1,
+              "anthony-ippolito": 0.9
+            },
+            "actress-comedy": {
+              "zendaya": 0.7,
+              "julianne-moore": 0.4
+            }
+          }
+        },
+        {
+          "blocId": "BLOC_04",
+          "publicBuzz": "Jeon Do-yeon's performance in Possible Love is a masterclass in subtlety; history is being made this season.",
+          "privateSecretBallot": "Possible Love is our collective priority. We rallied heavily behind Jeon Do-yeon to break historical barriers, ignoring studio lobbying for Western frontrunners.",
+          "categoryDeltas": {
+            "picture-drama": {
+              "possible-love": 1.2,
+              "all-of-a-sudden": 0.6
+            },
+            "picture-comedy": {
+              "project-hail-mary": 0.5
+            },
+            "director": {
+              "christopher-nolan": 0.4
+            },
+            "actor-drama": {
+              "sebastian-stan": 0.4
+            },
+            "actress-drama": {
+              "jeon-do-yeon": 1.2,
+              "renate-reinsve": 0.4
+            },
+            "actor-comedy": {
+              "ryan-gosling": 0.6
+            },
+            "actress-comedy": {
+              "julianne-moore": 0.6
+            }
+          }
+        },
+        {
+          "blocId": "BLOC_05",
+          "publicBuzz": "Andrew Scott in Elsinore is completely spellbinding, even if the film missed out elsewhere.",
+          "privateSecretBallot": "Andrew Scott's solitary nomination pulled our entire emotional weight in Drama Actor. We also rewarded McDonagh's sharp writing while mocking franchise cash-grabs.",
+          "categoryDeltas": {
+            "picture-drama": {
+              "the-odyssey": 0.5,
+              "club-kid": 0.4
+            },
+            "picture-comedy": {
+              "wild-horse-nine": 0.9,
+              "the-invite": 0.6
+            },
+            "director": {
+              "martin-mcdonagh": 0.8,
+              "olivia-wilde-dir": 0.5
+            },
+            "actor-drama": {
+              "andrew-scott": 1.2,
+              "matt-damon": 0.3
+            },
+            "actress-drama": {
+              "emily-blunt": 0.5
+            },
+            "actor-comedy": {
+              "john-malkovich": 1,
+              "seth-rogen": -0.4
+            },
+            "actress-comedy": {
+              "olivia-colman": 0.9,
+              "hannah-einbinder": 0.6
+            }
+          }
+        },
+        {
+          "blocId": "BLOC_06",
+          "publicBuzz": "Fjord captures the stark, uncompromising beauty of Nordic storytelling at its absolute finest.",
+          "privateSecretBallot": "We despise the superficial CIA-tourism lens of Wild Horse Nine. Fjord and All of a Sudden received our uncompromised votes for preserving cinematic integrity.",
+          "categoryDeltas": {
+            "picture-drama": {
+              "fjord": 1.2,
+              "all-of-a-sudden": 0.9
+            },
+            "picture-comedy": {},
+            "director": {
+              "ambrossi-calvo": 0.6,
+              "alejandro-inarritu": -0.9
+            },
+            "actor-drama": {
+              "sebastian-stan": 1.1,
+              "john-turturro": 0.7
+            },
+            "actress-drama": {
+              "renate-reinsve": 1.1,
+              "sandra-huller": 0.8
+            },
+            "actor-comedy": {
+              "yura-borisov": 1,
+              "tom-cruise": -1
+            },
+            "actress-comedy": {
+              "hannah-einbinder": 0.8
+            }
+          }
+        },
+        {
+          "blocId": "BLOC_07",
+          "publicBuzz": "The theatrical scale of The Odyssey is undeniable, but Netflix's global drops are where the real conversations happen.",
+          "privateSecretBallot": "We leaned hard into streaming visibility, giving La bola negra and Possible Love heavy preference while viewing traditional studio epics as increasingly archaic.",
+          "categoryDeltas": {
+            "picture-drama": {
+              "possible-love": 1,
+              "la-bola-negra": 0.9,
+              "the-odyssey": -0.5
+            },
+            "picture-comedy": {
+              "the-invite": 0.7
+            },
+            "director": {
+              "ambrossi-calvo": 0.8
+            },
+            "actor-drama": {
+              "pedro-pascal": 0.9,
+              "matt-damon": -0.3
+            },
+            "actress-drama": {
+              "jeon-do-yeon": 1.1,
+              "lea-seydoux": 0.6
+            },
+            "actor-comedy": {
+              "ryan-gosling": 0.5
+            },
+            "actress-comedy": {
+              "inde-navarrette": 0.8
+            }
+          }
+        },
+        {
+          "blocId": "BLOC_08",
+          "publicBuzz": "Obsession and Project Hail Mary are dominating digital engagement and box-office discourse right now.",
+          "privateSecretBallot": "Box-office muscle and streaming engagement drove our votes. We backed Project Hail Mary and Obsession heavily, treating art-house items as secondary filler.",
+          "categoryDeltas": {
+            "picture-drama": {
+              "the-odyssey": 1
+            },
+            "picture-comedy": {
+              "project-hail-mary": 1.1,
+              "i-play-rocky": 0.6
+            },
+            "director": {
+              "christopher-nolan": 0.9
+            },
+            "actor-drama": {
+              "matt-damon": 0.8,
+              "robert-pattinson": 0.6
+            },
+            "actress-drama": {
+              "emily-blunt": 0.7
+            },
+            "actor-comedy": {
+              "ryan-gosling": 1.1,
+              "tom-cruise": 0.8
+            },
+            "actress-comedy": {
+              "inde-navarrette": 1,
+              "zendaya": 0.8
+            }
+          }
+        },
+        {
+          "blocId": "BLOC_09",
+          "publicBuzz": "John Turturro's work in Pickpocket is an indie triumph that deserves serious awards consideration.",
+          "privateSecretBallot": "We quietly sabotaged major studio nominees to elevate indie outliers like John Turturro and Club Kid. We are entirely over franchise bloat and cynical star vehicles.",
+          "categoryDeltas": {
+            "picture-drama": {
+              "club-kid": 1,
+              "possible-love": 0.8,
+              "the-odyssey": -0.8
+            },
+            "picture-comedy": {
+              "the-invite": 0.8
+            },
+            "director": {
+              "olivia-wilde-dir": 0.9,
+              "jesse-eisenberg": 0.7
+            },
+            "actor-drama": {
+              "john-turturro": 1.2,
+              "andrew-scott": 0.8
+            },
+            "actress-drama": {
+              "sandra-huller": 0.9,
+              "jeon-do-yeon": 0.6
+            },
+            "actor-comedy": {
+              "seth-rogen": 0.6
+            },
+            "actress-comedy": {
+              "hannah-einbinder": 1.1,
+              "julianne-moore": 0.5
+            }
+          }
+        }
+      ],
+      "categoryShares": {
+        "picture-drama": {
+          "the-odyssey": 53.5,
+          "la-bola-negra": 34,
+          "possible-love": 5.5,
+          "all-of-a-sudden": 2.5,
+          "fjord": 4.5,
+          "club-kid": 0
+        },
+        "picture-comedy": {
+          "the-invite": 38,
+          "wild-horse-nine": 48,
+          "project-hail-mary": 4.5,
+          "i-play-rocky": 7.5,
+          "the-debut": 2,
+          "obsession": 0
+        },
+        "director": {
+          "christopher-nolan": 50.5,
+          "ambrossi-calvo": 31,
+          "olivia-wilde-dir": 0,
+          "alejandro-inarritu": 0,
+          "martin-mcdonagh": 18.5,
+          "jesse-eisenberg": 0
+        },
+        "actor-drama": {
+          "andrew-scott": 38.5,
+          "matt-damon": 38.5,
+          "john-turturro": 17,
+          "robert-pattinson": 5,
+          "sebastian-stan": 1,
           "pedro-pascal": 0
         },
         "actress-drama": {
-          "jeon-do-yeon": 30.5,
-          "sandra-huller": 31.5,
-          "virginie-efira": 9,
-          "renate-reinsve": 2.5,
-          "lea-seydoux": 0.5,
-          "emily-blunt": 26
+          "jeon-do-yeon": 78.5,
+          "sandra-huller": 2.5,
+          "virginie-efira": 2.5,
+          "renate-reinsve": 13.5,
+          "lea-seydoux": 0,
+          "emily-blunt": 3
         },
         "actor-comedy": {
-          "john-malkovich": 68.5,
-          "anthony-ippolito": 19,
+          "john-malkovich": 34,
+          "anthony-ippolito": 53.5,
           "tom-cruise": 0,
-          "ryan-gosling": 12,
-          "seth-rogen": 0,
+          "ryan-gosling": 11,
+          "seth-rogen": 1,
           "yura-borisov": 0.5
         },
         "actress-comedy": {
-          "julianne-moore": 14,
-          "inde-navarrette": 80.5,
-          "zendaya": 1.5,
-          "olivia-wilde-act": 1.5,
+          "julianne-moore": 52,
+          "inde-navarrette": 40.5,
+          "zendaya": 0.5,
+          "olivia-wilde-act": 0,
           "hannah-einbinder": 1.5,
-          "olivia-colman": 1
+          "olivia-colman": 5.5
+        }
+      }
+    },
+    {
+      "roundNumber": 3,
+      "phaseName": "Coalition Pivot",
+      "dateLabel": "Dec 28, 2026",
+      "headline": "Coalition Pivot: Streaming Masterpieces and Indie Surprises Press Hard Against Studio Tentpoles",
+      "publicContextPromptHash": "fnv1a_57ecae10",
+      "privateFieldsExcludedFromPrompt": true,
+      "blocSnapshots": [
+        {
+          "blocId": "BLOC_01",
+          "publicBuzz": "Ambrossi and Calvo's La bola negra is a towering achievement of Iberian cinema; the emotional resonance is staggering.",
+          "privateSecretBallot": "We rallied hard for La bola negra and Julianne Moore. Netflix's drop timing was genius. We refuse to reward Hollywood stunt casting like Tom Cruise.",
+          "categoryDeltas": {
+            "picture-drama": {
+              "la-bola-negra": 1.1,
+              "the-odyssey": -0.4
+            },
+            "picture-comedy": {
+              "the-debut": 0.8,
+              "i-play-rocky": -0.7
+            },
+            "director": {
+              "ambrossi-calvo": 1
+            },
+            "actor-drama": {},
+            "actress-drama": {
+              "jeon-do-yeon": 0.6
+            },
+            "actor-comedy": {},
+            "actress-comedy": {
+              "julianne-moore": 1.1
+            }
+          }
+        },
+        {
+          "blocId": "BLOC_02",
+          "publicBuzz": "Fjord represents the absolute pinnacle of European art-house cinema; its Palme d'Or pedigree is fully justified.",
+          "privateSecretBallot": "Fjord and Possible Love are our true art-house beacons. We are tired of maximalist 159-minute melodrama fatigue, but Fjord's poetic austerity wins us over.",
+          "categoryDeltas": {
+            "picture-drama": {
+              "fjord": 1,
+              "possible-love": 0.7
+            },
+            "picture-comedy": {},
+            "director": {
+              "ambrossi-calvo": 0.5
+            },
+            "actor-drama": {
+              "sebastian-stan": 0.9
+            },
+            "actress-drama": {
+              "renate-reinsve": 0.8,
+              "virginie-efira": -0.3
+            },
+            "actor-comedy": {
+              "yura-borisov": 0.7
+            },
+            "actress-comedy": {}
+          }
+        },
+        {
+          "blocId": "BLOC_03",
+          "publicBuzz": "The Odyssey is a monumental technical achievement that will effortlessly anchor the Beverly Hilton telecast.",
+          "privateSecretBallot": "We need safe, high-grossing studio tentpoles like The Odyssey and Matt Damon to keep the telecast ratings alive. Let's not get too experimental.",
+          "categoryDeltas": {
+            "picture-drama": {
+              "the-odyssey": 1,
+              "club-kid": -0.8
+            },
+            "picture-comedy": {
+              "project-hail-mary": 0.8,
+              "i-play-rocky": 0.6
+            },
+            "director": {
+              "christopher-nolan": 0.9
+            },
+            "actor-drama": {
+              "matt-damon": 0.9
+            },
+            "actress-drama": {},
+            "actor-comedy": {
+              "tom-cruise": 0.7,
+              "ryan-gosling": 0.5
+            },
+            "actress-comedy": {}
+          }
+        },
+        {
+          "blocId": "BLOC_04",
+          "publicBuzz": "Jeon Do-yeon's performance in Possible Love is a masterclass in subtlety; history is being made this season.",
+          "privateSecretBallot": "Jeon Do-yeon has our complete backing. We bypassed the noisy Hollywood blockbusters to reward quiet, devastating human portraiture.",
+          "categoryDeltas": {
+            "picture-drama": {
+              "possible-love": 1.1
+            },
+            "picture-comedy": {},
+            "director": {
+              "christopher-nolan": -0.3
+            },
+            "actor-drama": {
+              "john-turturro": 0.5
+            },
+            "actress-drama": {
+              "jeon-do-yeon": 1.2
+            },
+            "actor-comedy": {
+              "yura-borisov": 0.4
+            },
+            "actress-comedy": {}
+          }
+        },
+        {
+          "blocId": "BLOC_05",
+          "publicBuzz": "Andrew Scott in Elsinore is completely spellbinding, even if the film missed out elsewhere.",
+          "privateSecretBallot": "Andrew Scott deserves recognition despite Elsinore's general snubbing. We are also throwing weight behind Wild Horse Nine's sharp British-backed wit.",
+          "categoryDeltas": {
+            "picture-drama": {},
+            "picture-comedy": {
+              "wild-horse-nine": 0.8
+            },
+            "director": {
+              "martin-mcdonagh": 0.6
+            },
+            "actor-drama": {
+              "andrew-scott": 1.1,
+              "robert-pattinson": -0.2
+            },
+            "actress-drama": {},
+            "actor-comedy": {
+              "john-malkovich": 0.6
+            },
+            "actress-comedy": {
+              "olivia-colman": 0.7
+            }
+          }
+        },
+        {
+          "blocId": "BLOC_06",
+          "publicBuzz": "Fjord captures the stark, uncompromising beauty of Nordic storytelling at its absolute finest.",
+          "privateSecretBallot": "We despise studio pandering. Fjord is our fortress. We are voting purely on cinematic rigor and ignoring the box-office noise completely.",
+          "categoryDeltas": {
+            "picture-drama": {
+              "fjord": 1.2,
+              "all-of-a-sudden": 0.5
+            },
+            "picture-comedy": {},
+            "director": {
+              "ambrossi-calvo": 0.4
+            },
+            "actor-drama": {
+              "sebastian-stan": 0.8
+            },
+            "actress-drama": {
+              "renate-reinsve": 1,
+              "sandra-huller": 0.6
+            },
+            "actor-comedy": {},
+            "actress-comedy": {}
+          }
+        },
+        {
+          "blocId": "BLOC_07",
+          "publicBuzz": "The theatrical scale of The Odyssey is undeniable, but Netflix's global drops are where the real conversations happen.",
+          "privateSecretBallot": "We appreciate global streaming accessibility, but Wild Horse Nine's 1973 Chile espionage premise feels a bit like glib CIA tourism. We lean toward safer bets.",
+          "categoryDeltas": {
+            "picture-drama": {
+              "the-odyssey": 0.6,
+              "la-bola-negra": 0.5
+            },
+            "picture-comedy": {
+              "project-hail-mary": 0.7,
+              "wild-horse-nine": -0.5
+            },
+            "director": {
+              "christopher-nolan": 0.6
+            },
+            "actor-drama": {
+              "pedro-pascal": 0.6
+            },
+            "actress-drama": {},
+            "actor-comedy": {},
+            "actress-comedy": {
+              "inde-navarrette": 0.5
+            }
+          }
+        },
+        {
+          "blocId": "BLOC_08",
+          "publicBuzz": "Obsession and Project Hail Mary are dominating digital engagement and box-office discourse right now.",
+          "privateSecretBallot": "Give the masses what they click on! Obsession and Project Hail Mary have massive online footprints. Let's reward commercial cultural impact.",
+          "categoryDeltas": {
+            "picture-drama": {},
+            "picture-comedy": {
+              "obsession": 0.9,
+              "project-hail-mary": 0.9,
+              "i-play-rocky": 0.4
+            },
+            "director": {},
+            "actor-drama": {},
+            "actress-drama": {},
+            "actor-comedy": {
+              "ryan-gosling": 0.9,
+              "anthony-ippolito": 0.6
+            },
+            "actress-comedy": {
+              "inde-navarrette": 0.9,
+              "zendaya": 0.6
+            }
+          }
+        },
+        {
+          "blocId": "BLOC_09",
+          "publicBuzz": "John Turturro's work in Pickpocket is an indie triumph that deserves serious awards consideration.",
+          "privateSecretBallot": "We live in the NY/LA indie bubble and care about critic circle precursors. Turturro and Julianne Moore are our undisputed champions.",
+          "categoryDeltas": {
+            "picture-drama": {
+              "all-of-a-sudden": 0.6,
+              "club-kid": 0.5
+            },
+            "picture-comedy": {},
+            "director": {
+              "olivia-wilde-dir": 0.7,
+              "jesse-eisenberg": 0.5
+            },
+            "actor-drama": {
+              "john-turturro": 1.1
+            },
+            "actress-drama": {
+              "virginie-efira": 0.7
+            },
+            "actor-comedy": {},
+            "actress-comedy": {
+              "julianne-moore": 1,
+              "hannah-einbinder": 0.6
+            }
+          }
+        }
+      ],
+      "categoryShares": {
+        "picture-drama": {
+          "the-odyssey": 58.5,
+          "la-bola-negra": 39.5,
+          "possible-love": 0,
+          "all-of-a-sudden": 2,
+          "fjord": 0,
+          "club-kid": 0
+        },
+        "picture-comedy": {
+          "the-invite": 46,
+          "wild-horse-nine": 29.5,
+          "project-hail-mary": 15,
+          "i-play-rocky": 1.5,
+          "the-debut": 4,
+          "obsession": 4
+        },
+        "director": {
+          "christopher-nolan": 59.5,
+          "ambrossi-calvo": 37,
+          "olivia-wilde-dir": 2,
+          "alejandro-inarritu": 0,
+          "martin-mcdonagh": 1.5,
+          "jesse-eisenberg": 0
+        },
+        "actor-drama": {
+          "andrew-scott": 33.5,
+          "matt-damon": 56.5,
+          "john-turturro": 1.5,
+          "robert-pattinson": 5,
+          "sebastian-stan": 1.5,
+          "pedro-pascal": 2
+        },
+        "actress-drama": {
+          "jeon-do-yeon": 56.5,
+          "sandra-huller": 33,
+          "virginie-efira": 1,
+          "renate-reinsve": 4.5,
+          "lea-seydoux": 0,
+          "emily-blunt": 5
+        },
+        "actor-comedy": {
+          "john-malkovich": 68,
+          "anthony-ippolito": 11.5,
+          "tom-cruise": 0,
+          "ryan-gosling": 19,
+          "seth-rogen": 1,
+          "yura-borisov": 0.5
+        },
+        "actress-comedy": {
+          "julianne-moore": 72,
+          "inde-navarrette": 8,
+          "zendaya": 7.5,
+          "olivia-wilde-act": 0,
+          "hannah-einbinder": 11,
+          "olivia-colman": 1.5
         }
       }
     },
@@ -1133,272 +1063,339 @@
       "roundNumber": 4,
       "phaseName": "KPMG Ballot Lock",
       "dateLabel": "Jan 2, 2027 · 5 PM PT",
-      "headline": "KPMG Ballot Lock: Nolan’s Box-Office Giant Faces Late Surge from Jeon Do-yeon and Ibero-American Auteurs",
-      "publicContextPromptHash": "fnv1a_90fafc0a",
+      "headline": "KPMG Ballot Lock Closes: International Blocs Rally Behind Iberian Wave and Art-House Auteurs",
+      "publicContextPromptHash": "fnv1a_2532b035",
       "privateFieldsExcludedFromPrompt": true,
       "blocSnapshots": [
         {
           "blocId": "BLOC_01",
-          "publicBuzz": "La bola negra's sweeping holiday momentum reinforces why Ibero-American cinema is dominating artistic discussions globally.",
-          "privateSecretBallot": "We are consolidating behind Ambrossi and Calvo. While Nolan has the scale, the Forque win and Netflix’s massive push make La bola negra the culturally urgent choice for our regions.",
+          "publicBuzz": "Ambrossi and Calvo's La bola negra is a towering achievement of Iberian cinema; the emotional resonance is staggering.",
+          "privateSecretBallot": "We are locking in La bola negra across the board. The 159-minute runtime is a feast, and we're ignoring the formalist European fatigue completely.",
           "categoryDeltas": {
             "picture-drama": {
               "la-bola-negra": 1.1
             },
-            "picture-comedy": {},
+            "picture-comedy": {
+              "the-invite": 0.4
+            },
             "director": {
               "ambrossi-calvo": 1.2
             },
-            "actor-drama": {},
+            "actor-drama": {
+              "pedro-pascal": 0.5
+            },
             "actress-drama": {
-              "jeon-do-yeon": 0.5
+              "jeon-do-yeon": 0.4
             },
             "actor-comedy": {
-              "john-malkovich": 0.4
+              "john-malkovich": 0.6
             },
-            "actress-comedy": {}
+            "actress-comedy": {
+              "julianne-moore": 0.8
+            }
           }
         },
         {
           "blocId": "BLOC_02",
-          "publicBuzz": "Cannes double-headers Fjord and All of a Sudden represent the unmatched intellectual summit of 2026 cinema.",
-          "privateSecretBallot": "Efira and Seydoux are splitting the Francophone vote, which clears the path for Jeon Do-yeon. We’ll stick with Fjord for Drama, as it feels more 'European' than the Netflix titles.",
+          "publicBuzz": "Fjord represents the absolute pinnacle of European art-house cinema; its Palme d'Or pedigree is fully justified.",
+          "privateSecretBallot": "Fjord and Sebastian Stan carry our intellectual vote, though we secretly rolled our eyes at the maximalist melodrama of La bola negra.",
           "categoryDeltas": {
             "picture-drama": {
               "fjord": 1,
-              "la-bola-negra": -0.4
+              "all-of-a-sudden": 0.6
             },
-            "picture-comedy": {},
-            "director": {},
+            "picture-comedy": {
+              "wild-horse-nine": 0.8
+            },
+            "director": {
+              "christopher-nolan": -0.4,
+              "ambrossi-calvo": 0.5
+            },
             "actor-drama": {
-              "sebastian-stan": 0.6
+              "sebastian-stan": 0.9
             },
             "actress-drama": {
-              "jeon-do-yeon": 0.9,
-              "virginie-efira": -0.7
+              "renate-reinsve": 0.9,
+              "virginie-efira": 0.6
             },
-            "actor-comedy": {},
-            "actress-comedy": {}
+            "actor-comedy": {
+              "yura-borisov": 0.7
+            },
+            "actress-comedy": {
+              "olivia-colman": 0.5
+            }
           }
         },
         {
           "blocId": "BLOC_03",
-          "publicBuzz": "The Odyssey's historic box-office resurgence reminds everyone why the Beverly Hilton telecast celebrates big screen magic.",
-          "privateSecretBallot": "This is Nolan's year, period. We also want to toast Stallone’s DeMille night by voting for I Play Rocky’s Ippolito—it makes for a better TV moment than the indie picks.",
+          "publicBuzz": "The Odyssey is a monumental technical achievement that will effortlessly anchor the Beverly Hilton telecast.",
+          "privateSecretBallot": "We need Cruise and Nolan to keep the room alive, so we're backing studio heavyweights while ignoring the indie noise completely.",
           "categoryDeltas": {
             "picture-drama": {
-              "the-odyssey": 1.2
+              "the-odyssey": 1.1
             },
-            "picture-comedy": {},
+            "picture-comedy": {
+              "i-play-rocky": 0.8,
+              "project-hail-mary": 0.6
+            },
             "director": {
-              "christopher-nolan": 1.1
+              "christopher-nolan": 1
             },
             "actor-drama": {
-              "matt-damon": 0.5
+              "matt-damon": 0.9
             },
-            "actress-drama": {},
+            "actress-drama": {
+              "emily-blunt": 0.7
+            },
             "actor-comedy": {
-              "anthony-ippolito": 1
+              "tom-cruise": 0.9,
+              "anthony-ippolito": 0.7
             },
-            "actress-comedy": {}
+            "actress-comedy": {
+              "julianne-moore": 0.5
+            }
           }
         },
         {
           "blocId": "BLOC_04",
-          "publicBuzz": "Jeon Do-yeon's historic NYFCC victory highlights the unstoppable critical acclaim of East Asian storytelling.",
-          "privateSecretBallot": "Possible Love is the superior drama. Jeon is a lock for us, and we are tactical: by backing Yura Borisov in Comedy, we highlight Asian-adjacent productions across the board.",
+          "publicBuzz": "Jeon Do-yeon's performance in Possible Love is a masterclass in subtlety; history is being made this season.",
+          "privateSecretBallot": "Jeon Do-yeon is non-negotiable for us. We are pushing Possible Love past the Western blockbusters wherever possible.",
           "categoryDeltas": {
             "picture-drama": {
-              "possible-love": 0.9
+              "possible-love": 1.1
             },
-            "picture-comedy": {},
+            "picture-comedy": {
+              "project-hail-mary": 0.5
+            },
             "director": {
-              "christopher-nolan": -0.3
+              "ambrossi-calvo": 0.4
             },
-            "actor-drama": {},
+            "actor-drama": {
+              "matt-damon": -0.3
+            },
             "actress-drama": {
               "jeon-do-yeon": 1.2
             },
             "actor-comedy": {
-              "yura-borisov": 0.8
+              "ryan-gosling": 0.6
             },
-            "actress-comedy": {}
+            "actress-comedy": {
+              "inde-navarrette": 0.4
+            }
           }
         },
         {
           "blocId": "BLOC_05",
-          "publicBuzz": "Andrew Scott and Martin McDonagh deliver sharp, masterclass British-Irish craft that elevates the entire season.",
-          "privateSecretBallot": "Wild Horse Nine is the smartest comedy in years. Malkovich is undeniable. We’re worried Andrew Scott is too isolated as a lone nominee, so some are drifting toward Matt Damon.",
+          "publicBuzz": "Andrew Scott in Elsinore is completely spellbinding, even if the film missed out elsewhere.",
+          "privateSecretBallot": "Andrew Scott gets our solo drama actor vote. We don't care about the BIFA shutout; his stage-to-screen intensity is unmatched.",
           "categoryDeltas": {
-            "picture-drama": {},
+            "picture-drama": {
+              "the-odyssey": 0.5
+            },
             "picture-comedy": {
-              "wild-horse-nine": 1.1
+              "the-invite": 0.7
             },
-            "director": {},
+            "director": {
+              "olivia-wilde-dir": 0.6
+            },
             "actor-drama": {
-              "andrew-scott": -0.5,
-              "matt-damon": 0.6
+              "andrew-scott": 1.1
             },
-            "actress-drama": {},
+            "actress-drama": {
+              "renate-reinsve": 0.4
+            },
             "actor-comedy": {
-              "john-malkovich": 1.2
+              "seth-rogen": 0.5
             },
-            "actress-comedy": {}
+            "actress-comedy": {
+              "olivia-colman": 0.8
+            }
           }
         },
         {
           "blocId": "BLOC_06",
-          "publicBuzz": "Fjord's Cannes triumph validates Northern European auteurs as the vanguard of modern European cinema.",
-          "privateSecretBallot": "We find The Odyssey bloated. Fjord is the pure cinematic choice. Sebastian Stan’s performance is the soul of that film; he has our full support over the Hollywood heavyweights.",
+          "publicBuzz": "Fjord captures the stark, uncompromising beauty of Nordic storytelling at its absolute finest.",
+          "privateSecretBallot": "We distrust the Hollywood studio bloat. Fjord and Wild Horse Nine represent the only true cinematic values left on this ballot.",
           "categoryDeltas": {
             "picture-drama": {
-              "fjord": 1.1,
-              "the-odyssey": -0.8
+              "fjord": 1.2,
+              "all-of-a-sudden": 0.5
             },
-            "picture-comedy": {},
-            "director": {},
+            "picture-comedy": {
+              "wild-horse-nine": 1
+            },
+            "director": {
+              "ambrossi-calvo": 0.6
+            },
             "actor-drama": {
-              "sebastian-stan": 1
+              "sebastian-stan": 0.8
             },
             "actress-drama": {
-              "renate-reinsve": 0.7
+              "sandra-huller": 0.8
             },
-            "actor-comedy": {},
-            "actress-comedy": {}
+            "actor-comedy": {
+              "yura-borisov": 0.9
+            },
+            "actress-comedy": {
+              "hannah-einbinder": 0.6
+            }
           }
         },
         {
           "blocId": "BLOC_07",
-          "publicBuzz": "Massive global phenomena like The Odyssey and La bola negra demonstrate how cinema transcends regional boundaries.",
-          "privateSecretBallot": "La bola negra has the most heat on streaming. We are also charmed by Inde Navarrette; Obsession was a massive hit in our territories and she feels like a genuine new star.",
+          "publicBuzz": "The theatrical scale of The Odyssey is undeniable, but Netflix's global drops are where the real conversations happen.",
+          "privateSecretBallot": "We appreciate the IMAX scale of The Odyssey, but we're throwing our weight behind global streaming hits like Possible Love and La bola negra.",
           "categoryDeltas": {
             "picture-drama": {
-              "la-bola-negra": 0.9
+              "possible-love": 0.8,
+              "la-bola-negra": 0.7
             },
-            "picture-comedy": {},
+            "picture-comedy": {
+              "project-hail-mary": 0.7
+            },
             "director": {
-              "ambrossi-calvo": 0.5
+              "christopher-nolan": 0.5
             },
             "actor-drama": {
-              "matt-damon": 0.6
+              "pedro-pascal": 0.7
             },
-            "actress-drama": {},
-            "actor-comedy": {},
+            "actress-drama": {
+              "jeon-do-yeon": 0.9
+            },
+            "actor-comedy": {
+              "ryan-gosling": 0.6
+            },
             "actress-comedy": {
-              "inde-navarrette": 1.1
+              "zendaya": 0.5
             }
           }
         },
         {
           "blocId": "BLOC_08",
-          "publicBuzz": "Project Hail Mary and Obsession prove original pop-culture hits are driving real box-office excitement.",
-          "privateSecretBallot": "Gosling is the most 'Golden Globes' winner imaginable for a comedy actor. Julianne Moore in The Debut is the safest bet for Actress; she’s respected by every digital outlet.",
+          "publicBuzz": "Obsession and Project Hail Mary are dominating digital engagement and box-office discourse right now.",
+          "privateSecretBallot": "Box-office muscle matters for the broadcast. We're voting for Project Hail Mary and Obsession because our readers actually watched them.",
           "categoryDeltas": {
-            "picture-drama": {},
-            "picture-comedy": {
-              "project-hail-mary": 0.8
+            "picture-drama": {
+              "the-odyssey": 0.8
             },
-            "director": {},
-            "actor-drama": {},
+            "picture-comedy": {
+              "project-hail-mary": 1,
+              "obsession": 0.8
+            },
+            "director": {
+              "christopher-nolan": 0.7
+            },
+            "actor-drama": {
+              "robert-pattinson": 0.6
+            },
             "actress-drama": {
-              "jeon-do-yeon": 0.4
+              "emily-blunt": 0.5
             },
             "actor-comedy": {
-              "ryan-gosling": 1.1
+              "tom-cruise": 0.8
             },
             "actress-comedy": {
-              "julianne-moore": 0.9
+              "inde-navarrette": 0.9,
+              "zendaya": 0.7
             }
           }
         },
         {
           "blocId": "BLOC_09",
-          "publicBuzz": "Indie triumphs like Possible Love and Julianne Moore's turn in The Debut highlight the real artistic peaks of the year.",
-          "privateSecretBallot": "John Turturro is the critical dark horse. We're ignoring the 'Bond' buzz for Pattinson and the 'Action' buzz for Damon to reward a real NY performance. Moore is our Comedy lock.",
+          "publicBuzz": "John Turturro's work in Pickpocket is an indie triumph that deserves serious awards consideration.",
+          "privateSecretBallot": "We are breaking away from the studio favorites to reward Turturro and Eisenberg. Real indie curation beats corporate hype every time.",
           "categoryDeltas": {
             "picture-drama": {
-              "possible-love": 0.7
+              "all-of-a-sudden": 0.7,
+              "club-kid": 0.6
             },
-            "picture-comedy": {},
+            "picture-comedy": {
+              "the-invite": 0.8,
+              "the-debut": 0.7
+            },
             "director": {
-              "jesse-eisenberg": 0.8
+              "jesse-eisenberg": 0.9,
+              "olivia-wilde-dir": 0.7
             },
             "actor-drama": {
-              "john-turturro": 1.2,
-              "matt-damon": -0.6
+              "john-turturro": 1.2
             },
-            "actress-drama": {},
-            "actor-comedy": {},
+            "actress-drama": {
+              "sandra-huller": 0.7
+            },
+            "actor-comedy": {
+              "john-malkovich": 0.7
+            },
             "actress-comedy": {
-              "julianne-moore": 1
+              "hannah-einbinder": 0.8
             }
           }
         }
       ],
       "categoryShares": {
         "picture-drama": {
-          "the-odyssey": 99.5,
-          "la-bola-negra": 0.5,
+          "the-odyssey": 38.5,
+          "la-bola-negra": 56.5,
           "possible-love": 0,
-          "all-of-a-sudden": 0,
-          "fjord": 0,
+          "all-of-a-sudden": 3,
+          "fjord": 2,
           "club-kid": 0
         },
         "picture-comedy": {
-          "the-invite": 15.5,
-          "wild-horse-nine": 45,
-          "project-hail-mary": 33,
-          "i-play-rocky": 0.5,
-          "the-debut": 3,
-          "obsession": 3
+          "the-invite": 21,
+          "wild-horse-nine": 9,
+          "project-hail-mary": 51,
+          "i-play-rocky": 15,
+          "the-debut": 0,
+          "obsession": 4
         },
         "director": {
-          "christopher-nolan": 45,
-          "ambrossi-calvo": 49.5,
-          "olivia-wilde-dir": 0,
+          "christopher-nolan": 45.5,
+          "ambrossi-calvo": 37.5,
+          "olivia-wilde-dir": 10.5,
           "alejandro-inarritu": 0,
-          "martin-mcdonagh": 3.5,
-          "jesse-eisenberg": 2
+          "martin-mcdonagh": 6.5,
+          "jesse-eisenberg": 0
         },
         "actor-drama": {
-          "andrew-scott": 61,
-          "matt-damon": 33,
-          "john-turturro": 2.5,
+          "andrew-scott": 55.5,
+          "matt-damon": 39.5,
+          "john-turturro": 3,
           "robert-pattinson": 1.5,
-          "sebastian-stan": 1.5,
+          "sebastian-stan": 0,
           "pedro-pascal": 0.5
         },
         "actress-drama": {
-          "jeon-do-yeon": 66.5,
-          "sandra-huller": 16.5,
-          "virginie-efira": 1,
-          "renate-reinsve": 0,
-          "lea-seydoux": 1,
-          "emily-blunt": 15
+          "jeon-do-yeon": 63.5,
+          "sandra-huller": 14,
+          "virginie-efira": 11.5,
+          "renate-reinsve": 4,
+          "lea-seydoux": 1.5,
+          "emily-blunt": 5.5
         },
         "actor-comedy": {
-          "john-malkovich": 80.5,
-          "anthony-ippolito": 10.5,
-          "tom-cruise": 0.5,
-          "ryan-gosling": 1.5,
+          "john-malkovich": 66.5,
+          "anthony-ippolito": 0.5,
+          "tom-cruise": 1,
+          "ryan-gosling": 30,
           "seth-rogen": 0,
-          "yura-borisov": 7
+          "yura-borisov": 2
         },
         "actress-comedy": {
-          "julianne-moore": 23,
-          "inde-navarrette": 59,
-          "zendaya": 6,
-          "olivia-wilde-act": 0.5,
-          "hannah-einbinder": 1.5,
-          "olivia-colman": 10
+          "julianne-moore": 38,
+          "inde-navarrette": 48.5,
+          "zendaya": 10,
+          "olivia-wilde-act": 1,
+          "hannah-einbinder": 0.5,
+          "olivia-colman": 2
         }
       }
     }
   ],
   "finalWinners": {
-    "picture-drama": "the-odyssey",
-    "picture-comedy": "wild-horse-nine",
-    "director": "ambrossi-calvo",
+    "picture-drama": "la-bola-negra",
+    "picture-comedy": "project-hail-mary",
+    "director": "christopher-nolan",
     "actor-drama": "andrew-scott",
     "actress-drama": "jeon-do-yeon",
     "actor-comedy": "john-malkovich",
@@ -1406,59 +1403,59 @@
   },
   "scenarioWinProbs": {
     "picture-drama": {
-      "the-odyssey": 40,
-      "la-bola-negra": 59.6,
-      "possible-love": 0.4,
+      "the-odyssey": 61.2,
+      "la-bola-negra": 38.8,
+      "possible-love": 0,
       "all-of-a-sudden": 0,
       "fjord": 0,
       "club-kid": 0
     },
     "picture-comedy": {
-      "the-invite": 31.2,
-      "wild-horse-nine": 54.4,
-      "project-hail-mary": 11.6,
-      "i-play-rocky": 0.8,
-      "the-debut": 0,
-      "obsession": 2
+      "the-invite": 36.4,
+      "wild-horse-nine": 32,
+      "project-hail-mary": 29.6,
+      "i-play-rocky": 0,
+      "the-debut": 0.4,
+      "obsession": 1.6
     },
     "director": {
-      "christopher-nolan": 69.2,
-      "ambrossi-calvo": 30.8,
+      "christopher-nolan": 82.8,
+      "ambrossi-calvo": 17.2,
       "olivia-wilde-dir": 0,
       "alejandro-inarritu": 0,
       "martin-mcdonagh": 0,
       "jesse-eisenberg": 0
     },
     "actor-drama": {
-      "andrew-scott": 65.6,
-      "matt-damon": 31.6,
-      "john-turturro": 2.4,
-      "robert-pattinson": 0,
+      "andrew-scott": 70,
+      "matt-damon": 25.6,
+      "john-turturro": 3.2,
+      "robert-pattinson": 0.4,
       "sebastian-stan": 0.4,
-      "pedro-pascal": 0
+      "pedro-pascal": 0.4
     },
     "actress-drama": {
-      "jeon-do-yeon": 94,
-      "sandra-huller": 5.6,
-      "virginie-efira": 0.4,
+      "jeon-do-yeon": 95.2,
+      "sandra-huller": 3.6,
+      "virginie-efira": 0.8,
       "renate-reinsve": 0,
       "lea-seydoux": 0,
-      "emily-blunt": 0
+      "emily-blunt": 0.4
     },
     "actor-comedy": {
-      "john-malkovich": 94.8,
-      "anthony-ippolito": 4.8,
-      "tom-cruise": 0,
-      "ryan-gosling": 0.4,
+      "john-malkovich": 90,
+      "anthony-ippolito": 6.4,
+      "tom-cruise": 0.4,
+      "ryan-gosling": 3.2,
       "seth-rogen": 0,
       "yura-borisov": 0
     },
     "actress-comedy": {
-      "julianne-moore": 69.6,
-      "inde-navarrette": 28.8,
-      "zendaya": 1.2,
-      "olivia-wilde-act": 0.4,
-      "hannah-einbinder": 0,
+      "julianne-moore": 67.6,
+      "inde-navarrette": 30.4,
+      "zendaya": 0.8,
+      "olivia-wilde-act": 0.8,
+      "hannah-einbinder": 0.4,
       "olivia-colman": 0
     }
   }

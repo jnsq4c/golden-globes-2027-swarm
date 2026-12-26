@@ -1,10 +1,11 @@
 #!/usr/bin/env node
 /**
- * Pre-baked Frontier Replay Generator (Pattern 3 of scaffold-swarm-sim)
+ * Pre-baked Frontier Replay Generator — v1.1.0 ("Discourse, Politics & Backlash Layer")
  *
  * Pre-bakes deterministic $0.00 Demo Replay JSON seeds for all 4 scenario toggles
- * into data/replays/<scenarioId>.json using a stronger Gemini reasoning model,
- * falling back cleanly to gemini-3-flash-preview if a higher-tier model hits quota.
+ * into data/replays/<scenarioId>.json using gemini-3.5-flash -> gemini-3-flash-preview fallback,
+ * grounding private ballot confessions in theatrical-vs-streaming, political polarization,
+ * Queer Cinema Wave, and anti-stunt institutional discourse.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -28,23 +29,26 @@ const ROOT = path.resolve(__dirname, '..');
 const DATASET_PATH = path.join(ROOT, 'data', 'globes2027.json');
 const REPLAY_DIR = path.join(ROOT, 'data', 'replays');
 
-// Stronger frontier model with clean fallback to gemini-3-flash-preview
-const FRONTIER_MODEL_CHAIN = ['gemini-3.5-flash', 'gemini-3-flash-preview'];
+const FRONTIER_MODEL_CHAIN = [
+  'gemini-3.5-flash',
+  'gemini-3-flash-preview',
+  'gemini-3.5-flash-lite',
+];
 
 const SCENARIO_SEEDS = {
-  'baseline-consensus': 8401,
-  'heavy-precursor-momentum': 8402,
-  'international-bloc-split': 8403,
-  'star-power-fyc-surge': 8404,
+  'baseline-consensus': 8501,
+  'heavy-precursor-momentum': 8502,
+  'international-bloc-split': 8503,
+  'star-power-fyc-surge': 8504,
 };
 
 async function generateScenarioReplay(ai, dataset, scenario) {
-  const seed = SCENARIO_SEEDS[scenario.id] || 8400;
+  const seed = SCENARIO_SEEDS[scenario.id] || 8500;
   const voters = generateSyntheticVoters(dataset, seed);
 
   const rounds = [];
   let priorPublicBuzzOnly = [];
-  let cumulativeDeltas = {};
+  const cumulativeDeltas = {};
   let totalInputTokens = 0;
   let totalOutputTokens = 0;
   let totalCostUsd = 0;
@@ -58,11 +62,13 @@ async function generateScenarioReplay(ai, dataset, scenario) {
       scenario,
       roundDef,
       priorPublicBuzzOnly,
+      enableDiscourseLayer: true,
+      newsShock: 'NONE',
     });
     const promptHash = hashString(prompt);
 
     console.log(
-      `[replays] ${scenario.id} | Round ${roundDef.roundNumber}/4 (${roundDef.phaseName})...`
+      `[replays v1.1] ${scenario.id} | Round ${roundDef.roundNumber}/4 (${roundDef.phaseName})...`
     );
 
     const res = await generateStructuredJson({
@@ -84,7 +90,6 @@ async function generateScenarioReplay(ai, dataset, scenario) {
       roundDef.defaultHeadline
     );
 
-    // Accumulate deltas smoothly across rounds (0.35 carry-over + 0.65 new shift)
     for (const snap of blocSnapshots) {
       if (!cumulativeDeltas[snap.blocId]) cumulativeDeltas[snap.blocId] = {};
       for (const [catId, nomDeltas] of Object.entries(snap.categoryDeltas)) {
@@ -105,6 +110,8 @@ async function generateScenarioReplay(ai, dataset, scenario) {
       llmBlocDeltas: cumulativeDeltas,
       seed,
       roundIndex: rIdx,
+      enableDiscourseLayer: true,
+      newsShock: 'NONE',
     });
 
     rounds.push({
@@ -118,20 +125,24 @@ async function generateScenarioReplay(ai, dataset, scenario) {
       categoryShares: evalRes.categoryShares,
     });
 
-    // STRICT INFORMATION ASYMMETRY: pass ONLY publicBuzz forward, never privateSecretBallot
+    // STRICT INFORMATION ASYMMETRY: pass ONLY publicBuzz forward
     priorPublicBuzzOnly = blocSnapshots.map((s) => ({
       blocId: s.blocId,
       publicBuzz: s.publicBuzz,
     }));
+
+    // Polite 4s pause between rounds to stay smoothly within Free Tier RPM
+    await new Promise((r) => setTimeout(r, 4000));
   }
 
-  // Calibrated win probabilities for this scenario across 250 correlated bloc-shock seeds
   const scenarioWinProbs = computeScenarioWinProbs({
     dataset,
     scenarioParams: scenario.params,
     llmBlocDeltas: cumulativeDeltas,
     baseSeed: seed * 10,
     trials: 250,
+    enableDiscourseLayer: true,
+    newsShock: 'NONE',
   });
 
   const finalRound = rounds[rounds.length - 1];
@@ -151,6 +162,9 @@ async function generateScenarioReplay(ai, dataset, scenario) {
 
   return {
     schemaVersion: '2.0.0',
+    simVersion: '1.1.0',
+    enableDiscourseLayer: true,
+    newsShock: 'NONE',
     scenarioId: scenario.id,
     generatedAt: new Date().toISOString(),
     model: activeModel,
@@ -174,19 +188,20 @@ async function main() {
   const ai = createGeminiClient();
 
   console.log(
-    `Generating ${dataset.scenarios.length} pre-baked frontier replays (models: ${FRONTIER_MODEL_CHAIN.join(' -> ')})...`
+    `Generating ${dataset.scenarios.length} v1.1.0 pre-baked frontier replays (models: ${FRONTIER_MODEL_CHAIN.join(' -> ')})...`
   );
 
-  // Run all 4 scenarios in parallel (4 rounds sequential per scenario -> fast & clean)
-  const results = await Promise.all(
-    dataset.scenarios.map((scenario) => generateScenarioReplay(ai, dataset, scenario))
-  );
+  // Run sequentially with sticky fallback to stay cleanly under Free Tier RPM/RPD caps
+  const results = [];
+  for (const scenario of dataset.scenarios) {
+    results.push(await generateScenarioReplay(ai, dataset, scenario));
+  }
 
   let grandInput = 0;
   let grandOutput = 0;
   let grandCost = 0;
-
   const manifestEntries = [];
+
   for (const replay of results) {
     const outPath = path.join(REPLAY_DIR, `${replay.scenarioId}.json`);
     fs.writeFileSync(outPath, JSON.stringify(replay, null, 2) + '\n', 'utf8');
@@ -195,6 +210,7 @@ async function main() {
     grandCost += replay.tokenUsage.estimatedCostUsd;
     manifestEntries.push({
       scenarioId: replay.scenarioId,
+      simVersion: replay.simVersion,
       model: replay.model,
       fallbackUsed: replay.fallbackUsed,
       tokenUsage: replay.tokenUsage,
@@ -206,6 +222,7 @@ async function main() {
   }
 
   const manifest = {
+    simVersion: '1.1.0',
     generatedAt: new Date().toISOString(),
     totalInputTokens: grandInput,
     totalOutputTokens: grandOutput,
@@ -219,11 +236,11 @@ async function main() {
   );
 
   console.log(
-    `\nAll 4 frontier replays generated! Total tokens: ${grandInput.toLocaleString()} in + ${grandOutput.toLocaleString()} out = ${(grandInput + grandOutput).toLocaleString()} | Total est. cost: $${grandCost.toFixed(5)}`
+    `\nAll 4 v1.1.0 frontier replays generated! Total tokens: ${grandInput.toLocaleString()} in + ${grandOutput.toLocaleString()} out = ${(grandInput + grandOutput).toLocaleString()} | Total est. cost: $${grandCost.toFixed(5)}`
   );
 }
 
 main().catch((err) => {
-  console.error('Replay generation failed:', err);
+  console.error('v1.1 Replay generation failed:', err);
   process.exit(1);
 });

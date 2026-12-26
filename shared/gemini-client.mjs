@@ -129,9 +129,9 @@ export async function generateStructuredJson({
         };
       } catch (err) {
         lastError = err;
-        // If primary model hits quota and we have a fallback model, switch quickly after 1 retry
-        if (isQuotaOrRateError(err) && mIdx < modelList.length - 1 && attempt >= 2) {
-          console.warn(`[gemini-client] ${model} quota-limited, falling back to ${modelList[mIdx + 1]}`);
+        // If primary model hits quota/RPD and we have a fallback model, switch immediately
+        if (isQuotaOrRateError(err) && mIdx < modelList.length - 1) {
+          console.warn(`[gemini-client] ${model} quota-limited, falling back immediately to ${modelList[mIdx + 1]}`);
           break;
         }
         if (attempt < maxRetriesPerModel && isRetryableError(err)) {

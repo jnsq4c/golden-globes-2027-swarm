@@ -191,7 +191,7 @@ export const RightIntelColumn: React.FC<RightIntelColumnProps> = ({
         id: '__others__',
         label: 'Others',
         x: dims.width * 0.45,
-        y: dims.height * 0.79,
+        y: dims.height * 0.72,
         radius: rO,
         count: cOther,
         pct: pO,
@@ -209,6 +209,19 @@ export const RightIntelColumn: React.FC<RightIntelColumnProps> = ({
     return result;
   }, [voters, categoryId, topTwo, dims]);
 
+  // Close God's-Eye Voter/Bloc Inspector on Escape
+  useEffect(() => {
+    if (!selectedVoter && !activeBlocFilter) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setSelectedVoter(null);
+        setActiveBlocFilter(null);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [selectedVoter, activeBlocFilter]);
+
   // 60fps Obsidian Gala Swarm Canvas Loop (Warm Gold Dot Grid + Glowing Rings + Curved Arcs)
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -221,6 +234,10 @@ export const RightIntelColumn: React.FC<RightIntelColumnProps> = ({
     canvas.height = dims.height * dpr;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
+    const prefersReducedMotion =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
     const cFirst = clusters[0];
     const cSecond = clusters[1];
     const cOthers = clusters[2] ?? cSecond;
@@ -228,7 +245,14 @@ export const RightIntelColumn: React.FC<RightIntelColumnProps> = ({
     let rafId = 0;
 
     const render = () => {
-      frame += 1;
+      if (document.hidden) {
+        rafId = window.requestAnimationFrame(render);
+        return;
+      }
+
+      if (!prefersReducedMotion) {
+        frame += 1;
+      }
       const W = dims.width;
       const H = dims.height;
 
@@ -260,7 +284,7 @@ export const RightIntelColumn: React.FC<RightIntelColumnProps> = ({
 
       // 3. Soft radial outer cluster halos
       for (const cl of clusters) {
-        const pulse = Math.sin(frame * 0.025 + cl.x * 0.01) * 3;
+        const pulse = prefersReducedMotion ? 0 : Math.sin(frame * 0.025 + cl.x * 0.01) * 3;
         const haloR = cl.radius * 2.05 + pulse;
         const halo = ctx.createRadialGradient(cl.x, cl.y, cl.radius * 0.35, cl.x, cl.y, haloR);
         halo.addColorStop(0, cl.glowInner);
@@ -274,24 +298,42 @@ export const RightIntelColumn: React.FC<RightIntelColumnProps> = ({
 
       // 4. Update voter physics in luminous orbital constellations around clusters
       const list = votersRef.current;
+      const edgePad = 14;
       for (let i = 0; i < list.length; i++) {
         const v = list[i];
         const pick = v.currentBallot[categoryId];
         const cl =
           pick === cFirst.id ? cFirst : pick === cSecond.id ? cSecond : cOthers;
 
-        // Place voters in an expressive outer constellation band so cluster titles remain crystal-clear
+        // Place voters in an expressive outer constellation band scaled to available ray distance
         const dir = i % 2 === 0 ? 1 : -1;
-        const goldenAngle = i * 2.39996 + frame * 0.0022 * dir;
+        const goldenAngle = i * 2.39996 + (prefersReducedMotion ? 0 : frame * 0.0022 * dir);
+        const cosA = Math.cos(goldenAngle);
+        const sinA = Math.sin(goldenAngle);
         const bandT = ((i * 37) % 100) / 100;
-        const orbitR = cl.radius + 16 + bandT * Math.min(82, Math.max(44, cl.radius * 1.48));
-        const tx = Math.max(14, Math.min(W - 14, cl.x + Math.cos(goldenAngle) * orbitR));
-        const ty = Math.max(14, Math.min(H - 14, cl.y + Math.sin(goldenAngle) * orbitR));
 
-        v.vx = (v.vx + (tx - v.x) * 0.045) * 0.82;
-        v.vy = (v.vy + (ty - v.y) * 0.045) * 0.82;
-        v.x += v.vx;
-        v.y += v.vy;
+        // Compute exact ray distance to canvas boundary along this angle so particles never flatten into shelves
+        const maxRayX = cosA > 0.001 ? (W - edgePad - cl.x) / cosA : cosA < -0.001 ? (edgePad - cl.x) / cosA : 9999;
+        const maxRayY = sinA > 0.001 ? (H - edgePad - cl.y) / sinA : sinA < -0.001 ? (edgePad - cl.y) / sinA : 9999;
+        const maxSafeR = Math.max(cl.radius + 10, Math.min(maxRayX, maxRayY));
+        const desiredMaxR = Math.min(maxSafeR, cl.radius + 16 + Math.min(82, Math.max(44, cl.radius * 1.48)));
+        const minOrbitR = Math.min(cl.radius + 12, desiredMaxR);
+        const orbitR = minOrbitR + bandT * Math.max(0, desiredMaxR - minOrbitR);
+
+        const tx = cl.x + cosA * orbitR;
+        const ty = cl.y + sinA * orbitR;
+
+        if (prefersReducedMotion) {
+          v.x = tx;
+          v.y = ty;
+          v.vx = 0;
+          v.vy = 0;
+        } else {
+          v.vx = (v.vx + (tx - v.x) * 0.045) * 0.82;
+          v.vy = (v.vy + (ty - v.y) * 0.045) * 0.82;
+          v.x += v.vx;
+          v.y += v.vy;
+        }
       }
 
       // 5. Curved luminous golden/burgundy flow arcs streaming from voters into cluster rings
@@ -431,7 +473,9 @@ export const RightIntelColumn: React.FC<RightIntelColumnProps> = ({
         }
       }
 
-      rafId = window.requestAnimationFrame(render);
+      if (!prefersReducedMotion) {
+        rafId = window.requestAnimationFrame(render);
+      }
     };
 
     rafId = window.requestAnimationFrame(render);
@@ -681,11 +725,13 @@ export const RightIntelColumn: React.FC<RightIntelColumnProps> = ({
       </section>
 
       {/* BOTTOM CARD: TABBED INTELLIGENCE PANEL (Live Ballot Wire | v1.0 -> v1.2 Diff) */}
-      <section className="m3e-gala-card flex min-h-[360px] max-h-[430px] flex-1 flex-col overflow-hidden">
+      <section className="m3e-gala-card flex min-h-[360px] max-h-[456px] flex-1 flex-col overflow-hidden">
         <div className="flex shrink-0 items-center justify-between gap-2 border-b border-[rgba(212,175,55,0.14)] px-5 pt-3">
-          <div className="flex items-center gap-6">
+          <div className="flex items-center gap-6" role="tablist" aria-label="Intelligence views">
             <button
               id="tab-live-ballot-wire"
+              role="tab"
+              aria-selected={intelTab === 'wire'}
               type="button"
               onClick={() => setIntelTab('wire')}
               className={`relative pb-2.5 text-[13px] transition cursor-pointer ${
@@ -701,6 +747,8 @@ export const RightIntelColumn: React.FC<RightIntelColumnProps> = ({
             </button>
             <button
               id="tab-v10-v12-diff"
+              role="tab"
+              aria-selected={intelTab === 'diff'}
               type="button"
               onClick={() => setIntelTab('diff')}
               className={`relative pb-2.5 text-[13px] transition cursor-pointer ${
@@ -717,9 +765,12 @@ export const RightIntelColumn: React.FC<RightIntelColumnProps> = ({
           </div>
 
           {/* Gleaming Gold-Trimmed Brier Seal Badge */}
-          <span className="mb-2 inline-flex items-center gap-1.5 rounded-full border border-[#E5B94E]/45 bg-gradient-to-b from-[#2E2414] to-[#1E170C] px-3 py-0.5 font-mono-tabular text-[11px] font-semibold text-[#F6D87A] shadow-[0_0_12px_rgba(229,185,78,0.14)]">
+          <span
+            className="mb-2 inline-flex items-center gap-1.5 rounded-full border border-[#E5B94E]/45 bg-gradient-to-b from-[#2E2414] to-[#1E170C] px-3 py-0.5 font-mono-tabular text-[11px] font-semibold text-[#F6D87A] shadow-[0_0_12px_rgba(229,185,78,0.14)]"
+            title="Overall Brier distance vs. Kalshi across all 7 categories in the v1.2 N=100 Baseline Monte Carlo sweep"
+          >
             <span className="h-2 w-2 rounded-full bg-gradient-to-br from-[#FFF2C2] to-[#B88420]" />
-            Brier {brierVal.toFixed(4)}
+            v1.2 Brier {brierVal.toFixed(4)}
           </span>
         </div>
 

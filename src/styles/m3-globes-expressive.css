@@ -221,3 +221,17 @@
 .m3e-wavy-path {
   animation: m3e-wave-shift 2.8s linear infinite;
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .m3e-wavy-path,
+  .m3e-burst-animate,
+  .m3e-shock-pulse,
+  .animate-pulse {
+    animation: none !important;
+  }
+
+  .m3e-morph-pill,
+  .m3e-gala-quote-card {
+    transition-duration: 0.01ms !important;
+  }
+}

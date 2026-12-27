@@ -68,6 +68,13 @@ export const ElectionDeskHeader: React.FC<ElectionDeskHeaderProps> = ({
     mode === 'live'
       ? `$${(replay.tokenUsage?.estimatedCostUsd ?? 0).toFixed(4)}`
       : '$0.00';
+  const voterCount = replay.voterCount || 200;
+  const trialCount =
+    newsShock !== 'NONE'
+      ? 140
+      : scenarioId === 'baseline-consensus' && mode === 'replay'
+      ? 100
+      : 200;
 
   useEffect(() => {
     if (!shockMenuOpen) return;
@@ -94,11 +101,11 @@ export const ElectionDeskHeader: React.FC<ElectionDeskHeaderProps> = ({
         {/* Left: GoldenGlobesMasthead + SWARM FORECAST + Beverly Hilton Pill */}
         <div className="flex items-center gap-3 min-w-0">
           <GoldenGlobesMasthead />
-          <span className="text-[#E5B94E]/60 text-sm font-bold select-none">·</span>
+          <span className="text-[#E5B94E]/75 text-sm font-bold select-none" aria-hidden="true">·</span>
           <span className="font-eyebrow text-[12px] font-semibold text-[#C8B9A3] whitespace-nowrap">
             SWARM FORECAST
           </span>
-          <span className="hidden xl:inline-flex items-center rounded-full border border-[rgba(212,175,55,0.22)] bg-[#211B16] px-3 py-1 font-eyebrow text-[10px] font-semibold text-[#D6C5AE] whitespace-nowrap">
+          <span className="hidden 2xl:inline-flex items-center rounded-full border border-[rgba(212,175,55,0.22)] bg-[#211B16] px-3 py-1 font-eyebrow text-[10px] font-semibold text-[#D6C5AE] whitespace-nowrap">
             BEVERLY HILTON · JAN 10, 2027
           </span>
         </div>
@@ -172,6 +179,7 @@ export const ElectionDeskHeader: React.FC<ElectionDeskHeaderProps> = ({
                 type="button"
                 onClick={onTriggerLiveRerun}
                 disabled={isLiveLoading}
+                aria-label="Run fresh live Gemini seed"
                 title="Run fresh live Gemini seed"
                 className="flex h-6 w-6 items-center justify-center rounded-full text-[#C8B9A3] hover:bg-[#2C241D] hover:text-[#FFF2C2] transition cursor-pointer disabled:opacity-40"
               >
@@ -180,10 +188,10 @@ export const ElectionDeskHeader: React.FC<ElectionDeskHeaderProps> = ({
             )}
           </div>
 
-          {/* Gold-Trimmed Tonal Runtime HUD Pill (Model · Voters · Round · Cost) */}
+          {/* Gold-Trimmed Tonal Runtime HUD Pill (Model · Voters · Trials · Round · Cost) */}
           <div
             className="flex items-center gap-1.5 rounded-full border border-[#E5B94E]/45 bg-gradient-to-b from-[#261E14] to-[#1A140D] px-3.5 py-1 font-mono-tabular text-[11px] font-semibold text-[#F5DF9F] shadow-[0_0_16px_rgba(229,185,78,0.10)]"
-            title={`Model: ${replay.model} · Estimated API Cost: ${mode === 'live' ? costText : '$0.0000'}`}
+            title={`Model: ${replay.model} · Voters: ${voterCount} · Monte Carlo Trials: N=${trialCount} · Estimated API Cost: ${mode === 'live' ? costText : '$0.0000'}`}
           >
             {/* Tiny Gold Laurel Crest */}
             <svg viewBox="0 0 16 14" className="h-3.5 w-3.5 shrink-0 text-[#E5B94E]" aria-hidden="true">
@@ -196,14 +204,14 @@ export const ElectionDeskHeader: React.FC<ElectionDeskHeaderProps> = ({
               />
               <circle cx="8" cy="6.5" r="2.2" fill="currentColor" />
             </svg>
-            <span>200 Voters</span>
-            <span className="text-[#E5B94E]/45">·</span>
-            <span>N=100</span>
-            <span className="text-[#E5B94E]/45">·</span>
-            <span className="text-[#D4C3A8]">R{currentRound.roundNumber}/4</span>
-            <span className="hidden 2xl:inline text-[#E5B94E]/45">·</span>
-            <span className="hidden 2xl:inline text-[#B8AA98]">{replay.model}</span>
-            <span className="text-[#E5B94E]/45">·</span>
+            <span>{voterCount} Voters</span>
+            <span className="text-[#E5B94E]/70" aria-hidden="true">·</span>
+            <span>N={trialCount}</span>
+            <span className="text-[#E5B94E]/70" aria-hidden="true">·</span>
+            <span className="text-[#D4C3A8]">R{currentRound.roundNumber}/{replay.rounds.length}</span>
+            <span className="hidden xl:inline text-[#E5B94E]/70" aria-hidden="true">·</span>
+            <span className="hidden xl:inline text-[#C8B9A3]">{replay.model}</span>
+            <span className="text-[#E5B94E]/70" aria-hidden="true">·</span>
             <span className="font-bold text-[#F6D87A]">{costText}</span>
           </div>
         </div>

@@ -20,6 +20,16 @@
     min-height: 100%;
     width: 100%;
   }
+
+  button:focus-visible,
+  a:focus-visible,
+  [role='tab']:focus-visible,
+  [role='button']:focus-visible,
+  [role='option']:focus-visible,
+  canvas:focus-visible {
+    outline: 2px solid #e5b94e;
+    outline-offset: 2px;
+  }
 }
 
 /* Subtle obsidian-gold M3E scrollbars */

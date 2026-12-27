@@ -132,7 +132,7 @@ const ScallopedHeroBurst: React.FC<{
         <span className="font-hero-numeral mt-0.5 text-[36px] leading-none text-[#1A140B]">
           {probability.toFixed(1)}%
         </span>
-        <span className="mt-1.5 text-[9.5px] font-semibold tracking-[0.02em] text-[#3F2C0D]">
+        <span className="mt-1.5 text-[9.5px] font-semibold tracking-[0.02em] text-[#261906]">
           Forecast Probability
         </span>
       </div>
@@ -469,9 +469,17 @@ export const MainDeskColumn: React.FC<MainDeskColumnProps> = ({
       {/* CARD 2: PROBABILITY TRAJECTORY · KALSHI MARKET BENCHMARK OVERLAP */}
       <section className="m3e-gala-card shrink-0 px-6 py-3.5">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-[14px] font-semibold tracking-[-0.01em] text-[#F5EFE6]">
-            Probability Trajectory · Kalshi Market Benchmark Overlap
-          </h2>
+          <div className="flex items-baseline gap-2 min-w-0">
+            <h2 className="text-[14px] font-semibold tracking-[-0.01em] text-[#F5EFE6]">
+              Probability Trajectory · Kalshi Market Benchmark Overlap
+            </h2>
+            <span
+              className="hidden 2xl:inline text-[10.5px] text-[#9E8F7D]"
+              title="Rounds 1–3 blend single-run ballot momentum (65%) with Monte Carlo win probability (35%), converging to full Monte Carlo win probability at Round 4."
+            >
+              R1–R3 Momentum → R4 Win Prob
+            </span>
+          </div>
 
           <div className="flex flex-wrap items-center gap-1.5 text-[10.5px]">
             <span className="flex items-center gap-1.5 rounded-full border border-[rgba(229,185,78,0.28)] bg-[#211B16] px-2.5 py-0.5 text-[#F5EFE6]">
@@ -543,6 +551,7 @@ export const MainDeskColumn: React.FC<MainDeskColumnProps> = ({
                     fill="#8C7E6E"
                     fontSize="10"
                     fontFamily="JetBrains Mono, ui-monospace, monospace"
+                    style={{ fontVariantNumeric: 'tabular-nums' }}
                   >
                     {val}%
                   </text>
@@ -591,16 +600,47 @@ export const MainDeskColumn: React.FC<MainDeskColumnProps> = ({
               />
             )}
 
-            {/* Non-overlapping Kalshi Reference Labels placed cleanly between Round 2 and Round 3 */}
+            {/* Curve-aware non-overlapping Kalshi Reference Labels */}
             {(() => {
-              const labelX = xForIdx(1.52);
-              const k1IsHigher = !runnerUp || kalshiY1 <= kalshiY2;
-              const yLabel1 = k1IsHigher
-                ? Math.max(padT + 9, kalshiY1 - 5)
-                : Math.min(padT + plotH - 4, kalshiY1 + 11);
-              const yLabel2 = k1IsHigher
-                ? Math.min(padT + plotH - 4, kalshiY2 + 11)
-                : Math.max(padT + 9, kalshiY2 - 5);
+              const labelX = xForIdx(1.5);
+              const r1 = trajectoryData.rounds[1];
+              const r2 = trajectoryData.rounds[2];
+              const midCurveY1 =
+                r1 && r2
+                  ? (yForVal(r1.vals[leader.id] ?? 0) + yForVal(r2.vals[leader.id] ?? 0)) / 2
+                  : yForVal(leaderSwarmPct);
+              const midCurveY2 =
+                runnerUp && r1 && r2
+                  ? (yForVal(r1.vals[runnerUp.id] ?? 0) + yForVal(r2.vals[runnerUp.id] ?? 0)) / 2
+                  : -999;
+
+              const topMostCurveY = runnerUp ? Math.min(midCurveY1, midCurveY2) : midCurveY1;
+              const bottomMostCurveY = runnerUp ? Math.max(midCurveY1, midCurveY2) : midCurveY1;
+
+              const avoidCurves = (baseY: number, preferAbove: boolean) => {
+                const candidate = preferAbove ? baseY - 6 : baseY + 11;
+                const hitsC1 = Math.abs(candidate - midCurveY1) < 13;
+                const hitsC2 = runnerUp ? Math.abs(candidate - midCurveY2) < 13 : false;
+                if (!hitsC1 && !hitsC2) {
+                  return Math.max(padT + 9, Math.min(padT + plotH - 4, candidate));
+                }
+                const safeAbove = Math.max(padT + 9, Math.min(baseY, topMostCurveY) - 10);
+                if (
+                  Math.abs(safeAbove - midCurveY1) >= 12 &&
+                  (!runnerUp || Math.abs(safeAbove - midCurveY2) >= 12)
+                ) {
+                  return safeAbove;
+                }
+                return Math.min(padT + plotH - 4, Math.max(baseY, bottomMostCurveY) + 14);
+              };
+
+              const k1IsHigher = !runnerUp || !showSecondKalshiLabel || kalshiY1 <= kalshiY2;
+              const yLabel1 = avoidCurves(kalshiY1, k1IsHigher);
+              let yLabel2 = runnerUp ? avoidCurves(kalshiY2, !k1IsHigher) : -100;
+              if (runnerUp && showSecondKalshiLabel && Math.abs(yLabel1 - yLabel2) < 14) {
+                yLabel2 = Math.min(padT + plotH - 4, yLabel1 + 15);
+              }
+
               return (
                 <>
                   <text
@@ -613,11 +653,12 @@ export const MainDeskColumn: React.FC<MainDeskColumnProps> = ({
                     paintOrder="stroke"
                     fontSize="9.5"
                     fontFamily="JetBrains Mono, ui-monospace, monospace"
+                    style={{ fontVariantNumeric: 'tabular-nums' }}
                     opacity="0.92"
                   >
                     Kalshi Market Reference: {leader.kalshi.toFixed(1)}%
                   </text>
-                  {runnerUp && showSecondKalshiLabel && (
+                  {runnerUp && showSecondKalshiLabel && Math.abs(yLabel2 - midCurveY1) >= 10 && Math.abs(yLabel2 - midCurveY2) >= 10 && (
                     <text
                       x={labelX}
                       y={yLabel2}
@@ -628,6 +669,7 @@ export const MainDeskColumn: React.FC<MainDeskColumnProps> = ({
                       paintOrder="stroke"
                       fontSize="9.5"
                       fontFamily="JetBrains Mono, ui-monospace, monospace"
+                      style={{ fontVariantNumeric: 'tabular-nums' }}
                       opacity="0.92"
                     >
                       Kalshi Market Reference: {runnerUp.kalshi.toFixed(1)}%
@@ -661,7 +703,7 @@ export const MainDeskColumn: React.FC<MainDeskColumnProps> = ({
               strokeLinejoin="round"
             />
 
-            {/* Interactive Round points & X labels (crossing-aware non-overlapping labels) */}
+            {/* Interactive Round points & X labels (crossing-aware non-overlapping labels + keyboard accessible) */}
             {trajectoryData.rounds.map((r, i) => {
               const cx = xForIdx(i);
               const isCur = i === roundIndex;
@@ -678,7 +720,21 @@ export const MainDeskColumn: React.FC<MainDeskColumnProps> = ({
                 : Math.max(padT + 9, y2 - 9);
 
               return (
-                <g key={r.roundNumber} onClick={() => onRoundChange(i)} className="cursor-pointer">
+                <g
+                  key={r.roundNumber}
+                  role="button"
+                  tabIndex={0}
+                  aria-label={`Jump to Round ${r.roundNumber}: ${leader.name} ${v1.toFixed(0)}%${runnerUp ? `, ${runnerUp.name} ${v2.toFixed(0)}%` : ''}`}
+                  aria-pressed={isCur}
+                  onClick={() => onRoundChange(i)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      onRoundChange(i);
+                    }
+                  }}
+                  className="cursor-pointer"
+                >
                   <rect x={cx - 48} y={padT} width={96} height={plotH + padB} fill="transparent" />
                   {runnerUp && (
                     <>
@@ -702,6 +758,7 @@ export const MainDeskColumn: React.FC<MainDeskColumnProps> = ({
                           fontSize="9.5"
                           fontWeight="600"
                           fontFamily="JetBrains Mono, ui-monospace, monospace"
+                          style={{ fontVariantNumeric: 'tabular-nums' }}
                         >
                           {v2.toFixed(0)}%
                         </text>
@@ -728,6 +785,7 @@ export const MainDeskColumn: React.FC<MainDeskColumnProps> = ({
                       fontSize="9.5"
                       fontWeight="700"
                       fontFamily="JetBrains Mono, ui-monospace, monospace"
+                      style={{ fontVariantNumeric: 'tabular-nums' }}
                     >
                       {v1.toFixed(0)}%
                     </text>
@@ -771,6 +829,7 @@ export const MainDeskColumn: React.FC<MainDeskColumnProps> = ({
                     fontSize="12"
                     fontWeight="700"
                     fontFamily="JetBrains Mono, ui-monospace, monospace"
+                    style={{ fontVariantNumeric: 'tabular-nums' }}
                   >
                     {leaderSwarmPct.toFixed(1)}%
                   </text>
@@ -783,6 +842,7 @@ export const MainDeskColumn: React.FC<MainDeskColumnProps> = ({
                       fontSize="12"
                       fontWeight="700"
                       fontFamily="JetBrains Mono, ui-monospace, monospace"
+                      style={{ fontVariantNumeric: 'tabular-nums' }}
                     >
                       {runnerUpSwarmPct.toFixed(1)}%
                     </text>
@@ -798,13 +858,15 @@ export const MainDeskColumn: React.FC<MainDeskColumnProps> = ({
       <section className="m3e-gala-card flex min-h-[344px] flex-1 flex-col px-6 py-4">
         <div className="mb-2.5 flex items-baseline justify-between gap-2 shrink-0">
           <div className="flex items-baseline gap-2.5 min-w-0">
-            <h2 className="text-[14px] font-semibold tracking-[-0.01em] text-[#F5EFE6] whitespace-nowrap">
-              Election Results &amp; Market Pricing Matrix · N=200 Voters
+            <h2 className="text-[14px] font-semibold tracking-[-0.01em] text-[#F5EFE6] whitespace-nowrap tabular-nums">
+              Election Results &amp; Market Pricing Matrix · N={replay.voterCount || 200} Voters
             </h2>
-            <span className="hidden xl:inline truncate text-[11px] text-[#9E8F7D]">
+            <span className="hidden xl:inline truncate text-[11px] text-[#9E8F7D] tabular-nums">
               {scenarioId === 'baseline-consensus' && newsShock === 'NONE'
                 ? 'N=100 Monte Carlo Lock'
-                : 'Live Scenario Rollout'}{' '}
+                : newsShock !== 'NONE'
+                ? 'N=140 Shock Rollout'
+                : 'N=200 Scenario Rollout'}{' '}
               · Kalshi Vol {category.kalshiVolume}
             </span>
           </div>

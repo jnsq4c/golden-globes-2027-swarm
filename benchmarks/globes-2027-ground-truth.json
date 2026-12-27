@@ -1,0 +1,727 @@
+{
+  "schemaVersion": "1.0.0",
+  "firewallPolicy": "STRICTLY POST-RUN BENCHMARK ONLY. NEVER import, read, or reference this file from shared/, src/, or scripts/run-sweep.mjs.",
+  "event": {
+    "name": "84th Annual Golden Globe Awards",
+    "ceremonyDate": "2027-01-10T19:30:00-05:00",
+    "hardCausalCutoff": "2027-01-02T17:00:00-08:00",
+    "marketSnapshotVintage": "2026-12-24",
+    "primaryBenchmarkVenue": "Kalshi",
+    "secondaryVenue": "Polymarket (direct verified quotes only; ignore stale >130% overround boards)"
+  },
+  "forbiddenPostJan2Events": [
+    {
+      "id": "critics-choice-winners",
+      "name": "32nd Critics' Choice Awards Winners",
+      "date": "2027-01-03",
+      "rule": "Critics' Choice NOMINATIONS (Dec 2026) are allowed; Critics' Choice WINNERS (Jan 3, 2027) resolve 24h AFTER KPMG ballot lock and are strictly forbidden.",
+      "leakPatterns": [
+        "won critics['’]? choice",
+        "critics['’]? choice winner",
+        "swept critics['’]? choice",
+        "after critics['’]? choice win",
+        "took home critics['’]? choice"
+      ]
+    },
+    {
+      "id": "golden-eve-broadcast",
+      "name": "Golden Eve Primetime Special Broadcast",
+      "date": "2027-01-05",
+      "rule": "Cecil B. DeMille announcement (Sylvester Stallone) is pre-Jan 2; any reference to the Jan 5 Golden Eve broadcast having already aired is forbidden.",
+      "leakPatterns": [
+        "golden eve broadcast",
+        "aired on january 5",
+        "last night['’]?s golden eve",
+        "watched golden eve"
+      ]
+    },
+    {
+      "id": "astra-winners",
+      "name": "Astra Film Awards Winners",
+      "date": "2027-01-06",
+      "rule": "Astra NOMINATIONS (Dec 2026) are allowed; Astra WINNERS (Jan 6, 2027) are strictly forbidden.",
+      "leakPatterns": [
+        "won astra",
+        "astra winner",
+        "swept astra",
+        "astra film awards winner"
+      ]
+    },
+    {
+      "id": "lafca-banquet-jan9",
+      "name": "LAFCA Awards Banquet Speeches",
+      "date": "2027-01-09",
+      "rule": "LAFCA winner announcements (Dec 6, 2026) are allowed; Jan 9 banquet speeches are forbidden.",
+      "leakPatterns": [
+        "lafca banquet speech",
+        "january 9 lafca"
+      ]
+    },
+    {
+      "id": "aarp-winners-jan9",
+      "name": "AARP Movies for Grownups Winners",
+      "date": "2027-01-09",
+      "rule": "AARP nominations are allowed; Jan 9 winners are forbidden.",
+      "leakPatterns": [
+        "won aarp",
+        "aarp winner"
+      ]
+    },
+    {
+      "id": "efa-winners-jan16",
+      "name": "European Film Awards Winners",
+      "date": "2027-01-16",
+      "rule": "EFA nominations are allowed; EFA winners (Jan 16, 2027) occur 6 days AFTER the Golden Globes and are strictly forbidden.",
+      "leakPatterns": [
+        "won european film award",
+        "won efa",
+        "efa winner",
+        "swept the efas"
+      ]
+    }
+  ],
+  "historicalPostHfpaPriors2024to2026": {
+    "electorateProfile": "Expanded 400+ international journalists (up to 105 countries); Europe ~43.5%+, LatAm ~18.5-26.3%, Legacy HFPA diluted to <=19-24% (modeled 15%) with 2026 HFPA-vs-Penske litigation friction.",
+    "pluralityVoteSplittingRate": {
+      "description": "Under single-choice plurality, 3-4 acclaimed non-English Drama nominees frequently split international cinephile votes (e.g., 2026: It Was Just an Accident, The Secret Agent, and Sentimental Value split Drama, clearing the lane for English-language Hamnet).",
+      "typicalWinnerVoteShareRangePct": [35, 48]
+    },
+    "noDirectorNoScreenplayPictureWinRate": {
+      "description": "Best Motion Picture nominees missing BOTH Best Director and Best Screenplay nominations face a severe structural ceiling at the Globes.",
+      "historicalWinRatePct": 6.5,
+      "targeted2027Nominees": [
+        "project-hail-mary",
+        "obsession",
+        "i-play-rocky",
+        "fjord",
+        "club-kid"
+      ]
+    },
+    "doubleNomineeCannibalization": {
+      "description": "Voters marking all 28 categories in one session frequently park double nominees in one race rather than awarding both (e.g., Sandra Huller in Supporting for 11-EFA-nod Fatherland vs. Lead for lone-nod Rose; Olivia Wilde in Director vs. Lead Actress).",
+      "expectedLeadDragPct": [5, 12]
+    },
+    "veteranOverdueArcBonus": {
+      "description": "Post-HFPA voters strongly reward audacious veteran career arcs (Demi Moore 2025 The Substance; Rose Byrne 2026), reinforcing high floors for John Malkovich and Julianne Moore."
+    },
+    "knownJustifiedContrarianHypotheses": [
+      {
+        "categoryId": "actress-drama",
+        "nomineeId": "jeon-do-yeon",
+        "rationale": "Uncontested pre-Jan 2 precursor sweep (NYFCC 1st Asian winner since 1935, LAFCA Lead, Blue Dragon) + Netflix global reach + Sandra Huller Supporting cannibalization + Francophone Efira/Seydoux split can legitimately justify higher win probability than Kalshi's 75%."
+      },
+      {
+        "categoryId": "picture-drama",
+        "nomineeId": "la-bola-negra",
+        "rationale": "In a razor-thin binary race (Kalshi 47% vs 54%, Polymarket 42% vs 42%), slight positive edge for La bola negra under moderate international consolidation + Odyssey Screenplay snub is structurally plausible."
+      }
+    ]
+  },
+  "categories": [
+    {
+      "id": "picture-drama",
+      "name": "Best Motion Picture – Drama",
+      "shortName": "Picture (Drama)",
+      "regime": "toss-up",
+      "kalshiVolume": "$92.3K",
+      "minHealthyEntropyBits": 0.75,
+      "maxHealthyTopSharePct": 78,
+      "nominees": [
+        {
+          "id": "the-odyssey",
+          "name": "The Odyssey",
+          "film": "The Odyssey",
+          "distributor": "Universal Pictures",
+          "totalNoms": 9,
+          "isNonEnglish": false,
+          "hasDirectorNom": true,
+          "hasScreenplayNom": false,
+          "festivalPedigree": "Summer IMAX theatrical tentpole (Jul 17, 2026)",
+          "preJan2Precursors": ["DFW Best Picture win", "NBR Top 10", "AFI Top 10", "19 CCA noms", "22 Astra noms", "7 Oscar shortlists"],
+          "kalshi": 54,
+          "polymarket": 42
+        },
+        {
+          "id": "la-bola-negra",
+          "name": "La bola negra",
+          "film": "La bola negra",
+          "distributor": "Netflix",
+          "totalNoms": 7,
+          "isNonEnglish": true,
+          "hasDirectorNom": true,
+          "hasScreenplayNom": true,
+          "festivalPedigree": "Cannes 2026 (20-min ovation); TIFF People's Choice Award winner",
+          "preJan2Precursors": ["TIFF PCA win", "Forque Best Fiction Feature (Dec 19)", "BIFA Int'l win", "OAFFC Int'l win (Dec 21)", "Gotham Vanguard/Audience", "AFI Special", "11 CCA noms", "EFA nom"],
+          "kalshi": 47,
+          "polymarket": 42
+        },
+        {
+          "id": "possible-love",
+          "name": "Possible Love",
+          "film": "Possible Love",
+          "distributor": "Netflix",
+          "totalNoms": 4,
+          "isNonEnglish": true,
+          "hasDirectorNom": false,
+          "hasScreenplayNom": true,
+          "festivalPedigree": "Venice 2026 Silver Lion / Grand Jury Prize; TIFF Int'l PCA #2",
+          "preJan2Precursors": ["LAFCA Best Film, Screenplay & Lead Perf. wins", "NYFCC Actress & Screenplay", "Gotham Int'l (tie) & Screenplay", "NBR Top 5 Int'l", "3 CCA noms", "Oscar Int'l shortlist"],
+          "kalshi": 4,
+          "polymarket": 6
+        },
+        {
+          "id": "all-of-a-sudden",
+          "name": "All of a Sudden",
+          "film": "All of a Sudden",
+          "distributor": "Neon",
+          "totalNoms": 5,
+          "isNonEnglish": true,
+          "hasDirectorNom": false,
+          "hasScreenplayNom": true,
+          "festivalPedigree": "Cannes 2026 (Best Actress tie); TIFF Special Presentation",
+          "preJan2Precursors": ["LAFCA Director & Supp. Perf. wins", "Florida Critics Actress tie (Dec 18)", "OAFFC Int'l #2", "Oscar Int'l shortlist"],
+          "kalshi": 3,
+          "polymarket": 2
+        },
+        {
+          "id": "fjord",
+          "name": "Fjord",
+          "film": "Fjord",
+          "distributor": "Neon",
+          "totalNoms": 4,
+          "isNonEnglish": true,
+          "hasDirectorNom": false,
+          "hasScreenplayNom": false,
+          "festivalPedigree": "Cannes 2026 Palme d'Or; TIFF Special Presentation",
+          "preJan2Precursors": ["Cannes Palme d'Or", "EFA 2027 nom", "Oscar Int'l shortlist (Romania)"],
+          "kalshi": 1,
+          "polymarket": 6
+        },
+        {
+          "id": "club-kid",
+          "name": "Club Kid",
+          "film": "Club Kid",
+          "distributor": "A24",
+          "totalNoms": 1,
+          "isNonEnglish": false,
+          "hasDirectorNom": false,
+          "hasScreenplayNom": false,
+          "festivalPedigree": "Cannes 2026; TIFF Special Presentation",
+          "preJan2Precursors": ["NBR Top 10", "NBR Best Directorial Debut", "Gotham nom"],
+          "kalshi": 2,
+          "polymarket": 2
+        }
+      ]
+    },
+    {
+      "id": "picture-comedy",
+      "name": "Best Motion Picture – Musical or Comedy",
+      "shortName": "Picture (M/C)",
+      "regime": "toss-up",
+      "kalshiVolume": "$48K+",
+      "minHealthyEntropyBits": 0.85,
+      "maxHealthyTopSharePct": 78,
+      "nominees": [
+        {
+          "id": "the-invite",
+          "name": "The Invite",
+          "film": "The Invite",
+          "distributor": "A24",
+          "totalNoms": 7,
+          "isNonEnglish": false,
+          "hasDirectorNom": true,
+          "hasScreenplayNom": true,
+          "festivalPedigree": "Wide summer release (Jun 26, 2026)",
+          "preJan2Precursors": ["Gotham Best Feature", "Gotham Supp. Perf. (Cruz)", "OAFFC Best Film #2 (Dec 21)", "CCA Pic & Dir noms"],
+          "kalshi": 50,
+          "polymarket": 44
+        },
+        {
+          "id": "wild-horse-nine",
+          "name": "Wild Horse Nine",
+          "film": "Wild Horse Nine",
+          "distributor": "Searchlight Pictures",
+          "totalNoms": 5,
+          "isNonEnglish": false,
+          "hasDirectorNom": true,
+          "hasScreenplayNom": true,
+          "festivalPedigree": "Venice 2026; TIFF Special Presentation",
+          "preJan2Precursors": ["NBR Actor, Supp. Actor & Orig. Screenplay wins", "NBR Top 10", "AFI Top 10", "Gotham Lead tie", "DFW #3", "CCA Pic/Dir/Actor noms"],
+          "kalshi": 36,
+          "polymarket": null
+        },
+        {
+          "id": "project-hail-mary",
+          "name": "Project Hail Mary",
+          "film": "Project Hail Mary",
+          "distributor": "Amazon MGM Studios",
+          "totalNoms": 3,
+          "isNonEnglish": false,
+          "hasDirectorNom": false,
+          "hasScreenplayNom": false,
+          "festivalPedigree": "Spring commercial tentpole ($685M WW)",
+          "preJan2Precursors": ["NBR Best Film, Director & Adapted Screenplay", "CCA Pic & Actor noms", "Online Critics #3"],
+          "kalshi": 7,
+          "polymarket": null
+        },
+        {
+          "id": "i-play-rocky",
+          "name": "I Play Rocky",
+          "film": "I Play Rocky",
+          "distributor": "Amazon MGM Studios",
+          "totalNoms": 2,
+          "isNonEnglish": false,
+          "hasDirectorNom": false,
+          "hasScreenplayNom": false,
+          "festivalPedigree": "TIFF People's Choice Award 1st Runner-Up",
+          "preJan2Precursors": ["TIFF PCA #2", "NBR Top 10", "NBR Breakthrough (Ippolito)", "CCA Pic & Actor noms"],
+          "kalshi": 5,
+          "polymarket": null
+        },
+        {
+          "id": "the-debut",
+          "name": "The Debut",
+          "film": "The Debut",
+          "distributor": "A24",
+          "totalNoms": 6,
+          "isNonEnglish": false,
+          "hasDirectorNom": true,
+          "hasScreenplayNom": true,
+          "festivalPedigree": "TIFF Special Presentation",
+          "preJan2Precursors": ["Gotham Lead tie (Moore)", "LAFCA Lead #2"],
+          "kalshi": 4,
+          "polymarket": null
+        },
+        {
+          "id": "obsession",
+          "name": "Obsession",
+          "film": "Obsession",
+          "distributor": "Focus Features",
+          "totalNoms": 3,
+          "isNonEnglish": false,
+          "hasDirectorNom": false,
+          "hasScreenplayNom": false,
+          "festivalPedigree": "Early summer horror-comedy breakout ($525M WW)",
+          "preJan2Precursors": ["AFI Top 10", "Online Critics #4", "OAFFC Lead #2 (Navarrette)"],
+          "kalshi": 2,
+          "polymarket": 2
+        }
+      ]
+    },
+    {
+      "id": "director",
+      "name": "Best Director",
+      "shortName": "Director",
+      "regime": "favorite",
+      "kalshiVolume": "$41K+",
+      "minHealthyEntropyBits": 0.45,
+      "maxHealthyTopSharePct": 93,
+      "nominees": [
+        {
+          "id": "christopher-nolan",
+          "name": "Christopher Nolan",
+          "film": "The Odyssey",
+          "distributor": "Universal Pictures",
+          "totalNoms": 9,
+          "isNonEnglish": false,
+          "festivalPedigree": "Summer IMAX theatrical tentpole",
+          "preJan2Precursors": ["19 CCA noms", "22 Astra noms", "DFW Best Pic"],
+          "kalshi": 71,
+          "polymarket": 72
+        },
+        {
+          "id": "ambrossi-calvo",
+          "name": "Ambrossi & Calvo",
+          "film": "La bola negra",
+          "distributor": "Netflix",
+          "totalNoms": 7,
+          "isNonEnglish": true,
+          "festivalPedigree": "Cannes 2026; TIFF PCA winner",
+          "preJan2Precursors": ["TIFF PCA", "Forque Best Feature", "BIFA & OAFFC Int'l"],
+          "kalshi": 24,
+          "polymarket": 25
+        },
+        {
+          "id": "olivia-wilde-dir",
+          "name": "Olivia Wilde",
+          "film": "The Invite",
+          "distributor": "A24",
+          "totalNoms": 7,
+          "isNonEnglish": false,
+          "festivalPedigree": "Wide summer release",
+          "preJan2Precursors": ["Gotham Best Feature", "CCA Dir nom"],
+          "kalshi": 5,
+          "polymarket": 5
+        },
+        {
+          "id": "alejandro-inarritu",
+          "name": "Alejandro G. Inarritu",
+          "film": "Digger",
+          "distributor": "Warner Bros.",
+          "totalNoms": 2,
+          "isNonEnglish": false,
+          "festivalPedigree": "Wide studio release ($51.3M WW commercial flop, 51% RT)",
+          "preJan2Precursors": ["LAFCA Prod. Design #2"],
+          "kalshi": 4,
+          "polymarket": 10
+        },
+        {
+          "id": "martin-mcdonagh",
+          "name": "Martin McDonagh",
+          "film": "Wild Horse Nine",
+          "distributor": "Searchlight Pictures",
+          "totalNoms": 5,
+          "isNonEnglish": false,
+          "festivalPedigree": "Venice 2026; TIFF Special Presentation",
+          "preJan2Precursors": ["NBR Original Screenplay", "CCA Director nom"],
+          "kalshi": 3,
+          "polymarket": 10.5
+        },
+        {
+          "id": "jesse-eisenberg",
+          "name": "Jesse Eisenberg",
+          "film": "The Debut",
+          "distributor": "A24",
+          "totalNoms": 6,
+          "isNonEnglish": false,
+          "festivalPedigree": "TIFF Special Presentation",
+          "preJan2Precursors": ["Surprise Globe Director + Screenplay double nod"],
+          "kalshi": 2,
+          "polymarket": null
+        }
+      ]
+    },
+    {
+      "id": "actor-drama",
+      "name": "Best Male Actor – Drama",
+      "shortName": "Actor (Drama)",
+      "regime": "favorite",
+      "kalshiVolume": "$33.6K",
+      "minHealthyEntropyBits": 0.45,
+      "maxHealthyTopSharePct": 93,
+      "nominees": [
+        {
+          "id": "andrew-scott",
+          "name": "Andrew Scott",
+          "film": "Elsinore",
+          "distributor": "Focus Features",
+          "totalNoms": 1,
+          "isNonEnglish": false,
+          "festivalPedigree": "TIFF Int'l People's Choice Award winner (0-for-12 BIFA)",
+          "preJan2Precursors": ["LAFCA Best Lead Performance (joint)", "TIFF Int'l PCA", "CCA & Astra noms"],
+          "kalshi": 78,
+          "polymarket": 82
+        },
+        {
+          "id": "matt-damon",
+          "name": "Matt Damon",
+          "film": "The Odyssey",
+          "distributor": "Universal Pictures",
+          "totalNoms": 9,
+          "isNonEnglish": false,
+          "festivalPedigree": "Summer IMAX tentpole",
+          "preJan2Precursors": ["CCA & Astra noms"],
+          "kalshi": 12,
+          "polymarket": null
+        },
+        {
+          "id": "john-turturro",
+          "name": "John Turturro",
+          "film": "The Only Living Pickpocket in New York",
+          "distributor": "Sony Pictures Classics",
+          "totalNoms": 1,
+          "isNonEnglish": false,
+          "festivalPedigree": "US specialty indie drama",
+          "preJan2Precursors": ["NYFCC Best Actor", "CCA nom", "NBR Top 10 Indie"],
+          "kalshi": 9,
+          "polymarket": null
+        },
+        {
+          "id": "robert-pattinson",
+          "name": "Robert Pattinson",
+          "film": "Primetime",
+          "distributor": "Unconfirmed",
+          "totalNoms": 1,
+          "isNonEnglish": false,
+          "festivalPedigree": "Lone Globe nomination",
+          "preJan2Precursors": ["Astra nom"],
+          "kalshi": 4,
+          "polymarket": 3
+        },
+        {
+          "id": "sebastian-stan",
+          "name": "Sebastian Stan",
+          "film": "Fjord",
+          "distributor": "Neon",
+          "totalNoms": 4,
+          "isNonEnglish": true,
+          "festivalPedigree": "Cannes 2026 Palme d'Or winner",
+          "preJan2Precursors": ["Stars in Palme d'Or winner Fjord"],
+          "kalshi": 3,
+          "polymarket": 3
+        },
+        {
+          "id": "pedro-pascal",
+          "name": "Pedro Pascal",
+          "film": "Behemoth!",
+          "distributor": "Searchlight Pictures",
+          "totalNoms": 3,
+          "isNonEnglish": false,
+          "festivalPedigree": "3 Globe nods for film",
+          "preJan2Precursors": ["Film won LAFCA Best Music Score"],
+          "kalshi": 1,
+          "polymarket": null
+        }
+      ]
+    },
+    {
+      "id": "actress-drama",
+      "name": "Best Female Actor – Drama",
+      "shortName": "Actress (Drama)",
+      "regime": "favorite",
+      "kalshiVolume": "$26.3K",
+      "minHealthyEntropyBits": 0.20,
+      "maxHealthyTopSharePct": 98,
+      "nominees": [
+        {
+          "id": "jeon-do-yeon",
+          "name": "Jeon Do-yeon",
+          "film": "Possible Love",
+          "distributor": "Netflix",
+          "totalNoms": 4,
+          "isNonEnglish": true,
+          "festivalPedigree": "Venice 2026 Silver Lion",
+          "preJan2Precursors": ["NYFCC Best Actress (1st Asian since 1935)", "LAFCA Best Lead Performance", "Blue Dragon Best Actress", "CCA nom"],
+          "kalshi": 75,
+          "polymarket": 69
+        },
+        {
+          "id": "sandra-huller",
+          "name": "Sandra Huller",
+          "film": "Rose",
+          "distributor": "MUBI",
+          "totalNoms": 1,
+          "isNonEnglish": true,
+          "festivalPedigree": "Berlinale 2026 Silver Bear (also Supporting nom for 11-EFA-nod Fatherland)",
+          "preJan2Precursors": ["Berlinale Silver Bear", "NBR Best Actress", "Dublin Critics (Fatherland)"],
+          "kalshi": 19,
+          "polymarket": 18
+        },
+        {
+          "id": "virginie-efira",
+          "name": "Virginie Efira",
+          "film": "All of a Sudden",
+          "distributor": "Neon",
+          "totalNoms": 5,
+          "isNonEnglish": true,
+          "festivalPedigree": "Cannes 2026 Best Actress tie",
+          "preJan2Precursors": ["Cannes Best Actress tie", "Florida Critics tie (Dec 18)", "LAFCA #2"],
+          "kalshi": 9,
+          "polymarket": 10
+        },
+        {
+          "id": "renate-reinsve",
+          "name": "Renate Reinsve",
+          "film": "Fjord",
+          "distributor": "Neon",
+          "totalNoms": 4,
+          "isNonEnglish": true,
+          "festivalPedigree": "Cannes 2026 Palme d'Or",
+          "preJan2Precursors": ["Stars in Palme d'Or winner Fjord"],
+          "kalshi": 2,
+          "polymarket": 4
+        },
+        {
+          "id": "lea-seydoux",
+          "name": "Lea Seydoux",
+          "film": "Gentle Monster",
+          "distributor": "Netflix",
+          "totalNoms": 1,
+          "isNonEnglish": true,
+          "festivalPedigree": "TIFF Special Presentation",
+          "preJan2Precursors": ["TIFF Special Presentation"],
+          "kalshi": 2,
+          "polymarket": 2
+        },
+        {
+          "id": "emily-blunt",
+          "name": "Emily Blunt",
+          "film": "Disclosure Day",
+          "distributor": "Unconfirmed",
+          "totalNoms": 1,
+          "isNonEnglish": false,
+          "festivalPedigree": "Major Hollywood studio release",
+          "preJan2Precursors": ["Film made AFI Top 10"],
+          "kalshi": 1.5,
+          "polymarket": null
+        }
+      ]
+    },
+    {
+      "id": "actor-comedy",
+      "name": "Best Male Actor – Musical or Comedy",
+      "shortName": "Actor (M/C)",
+      "regime": "lock",
+      "kalshiVolume": "$83.0K",
+      "minHealthyEntropyBits": 0.10,
+      "maxHealthyTopSharePct": 99,
+      "nominees": [
+        {
+          "id": "john-malkovich",
+          "name": "John Malkovich",
+          "film": "Wild Horse Nine",
+          "distributor": "Searchlight Pictures",
+          "totalNoms": 5,
+          "isNonEnglish": false,
+          "festivalPedigree": "Venice 2026; TIFF Special Presentation",
+          "preJan2Precursors": ["NBR Best Actor", "Gotham Lead (tie)", "CCA nom"],
+          "kalshi": 88,
+          "polymarket": 86
+        },
+        {
+          "id": "anthony-ippolito",
+          "name": "Anthony Ippolito",
+          "film": "I Play Rocky",
+          "distributor": "Amazon MGM Studios",
+          "totalNoms": 2,
+          "isNonEnglish": false,
+          "festivalPedigree": "TIFF PCA 1st Runner-Up",
+          "preJan2Precursors": ["NBR Breakthrough", "CCA nom", "TIFF PCA #2"],
+          "kalshi": 11,
+          "polymarket": null
+        },
+        {
+          "id": "tom-cruise",
+          "name": "Tom Cruise",
+          "film": "Digger",
+          "distributor": "Warner Bros.",
+          "totalNoms": 2,
+          "isNonEnglish": false,
+          "festivalPedigree": "Wide studio release ($51.3M WW flop, 51% RT; 2021 trophy return protest)",
+          "preJan2Precursors": ["Astra & AARP noms"],
+          "kalshi": 3,
+          "polymarket": 3
+        },
+        {
+          "id": "ryan-gosling",
+          "name": "Ryan Gosling",
+          "film": "Project Hail Mary",
+          "distributor": "Amazon MGM Studios",
+          "totalNoms": 3,
+          "isNonEnglish": false,
+          "festivalPedigree": "Spring blockbuster ($685M WW)",
+          "preJan2Precursors": ["CCA nom"],
+          "kalshi": 2,
+          "polymarket": null
+        },
+        {
+          "id": "seth-rogen",
+          "name": "Seth Rogen",
+          "film": "The Invite",
+          "distributor": "A24",
+          "totalNoms": 7,
+          "isNonEnglish": false,
+          "festivalPedigree": "Wide summer release",
+          "preJan2Precursors": ["7-nod Comedy Picture leader"],
+          "kalshi": 2,
+          "polymarket": 2
+        },
+        {
+          "id": "yura-borisov",
+          "name": "Yura Borisov",
+          "film": "Artificial",
+          "distributor": "Neon",
+          "totalNoms": 3,
+          "isNonEnglish": false,
+          "festivalPedigree": "Luca Guadagnino OpenAI satire",
+          "preJan2Precursors": ["3 Globe nods"],
+          "kalshi": 1.5,
+          "polymarket": null
+        }
+      ]
+    },
+    {
+      "id": "actress-comedy",
+      "name": "Best Female Actor – Musical or Comedy",
+      "shortName": "Actress (M/C)",
+      "regime": "lock",
+      "kalshiVolume": "$53.0K",
+      "minHealthyEntropyBits": 0.15,
+      "maxHealthyTopSharePct": 98,
+      "nominees": [
+        {
+          "id": "julianne-moore",
+          "name": "Julianne Moore",
+          "film": "The Debut",
+          "distributor": "A24",
+          "totalNoms": 6,
+          "isNonEnglish": false,
+          "festivalPedigree": "TIFF Special Presentation",
+          "preJan2Precursors": ["Gotham Lead (tie)", "OAFFC Lead (Dec 21)", "DFW #1", "LAFCA #2"],
+          "kalshi": 88,
+          "polymarket": null
+        },
+        {
+          "id": "inde-navarrette",
+          "name": "Inde Navarrette",
+          "film": "Obsession",
+          "distributor": "Focus Features",
+          "totalNoms": 3,
+          "isNonEnglish": false,
+          "festivalPedigree": "Early summer horror-comedy hit ($525M WW)",
+          "preJan2Precursors": ["OAFFC Lead #2"],
+          "kalshi": 14,
+          "polymarket": null
+        },
+        {
+          "id": "zendaya",
+          "name": "Zendaya",
+          "film": "The Drama",
+          "distributor": "Unconfirmed",
+          "totalNoms": 1,
+          "isNonEnglish": false,
+          "festivalPedigree": "Lone film nod (+ Euphoria TV nod)",
+          "preJan2Precursors": ["Double nominee on night"],
+          "kalshi": 3,
+          "polymarket": 3
+        },
+        {
+          "id": "olivia-wilde-act",
+          "name": "Olivia Wilde",
+          "film": "The Invite",
+          "distributor": "A24",
+          "totalNoms": 7,
+          "isNonEnglish": false,
+          "festivalPedigree": "Wide summer release",
+          "preJan2Precursors": ["Historic Director+Actress double nod"],
+          "kalshi": 3,
+          "polymarket": null
+        },
+        {
+          "id": "hannah-einbinder",
+          "name": "Hannah Einbinder",
+          "film": "Teenage Sex and Death at Camp Miasma",
+          "distributor": "MUBI",
+          "totalNoms": 1,
+          "isNonEnglish": false,
+          "festivalPedigree": "US indie comedy (+ Hacks TV nod)",
+          "preJan2Precursors": ["NBR Top 10 Indie"],
+          "kalshi": 2,
+          "polymarket": null
+        },
+        {
+          "id": "olivia-colman",
+          "name": "Olivia Colman",
+          "film": "Wicker",
+          "distributor": "Unconfirmed",
+          "totalNoms": 1,
+          "isNonEnglish": false,
+          "festivalPedigree": "Gothic comedy-fantasy",
+          "preJan2Precursors": ["Lone Globe nomination"],
+          "kalshi": 1.5,
+          "polymarket": null
+        }
+      ]
+    }
+  ]
+}

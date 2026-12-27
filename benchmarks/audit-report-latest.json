@@ -1,0 +1,341 @@
+{
+  "generatedAt": "2026-12-27T01:56:56.197Z",
+  "sweepFile": "public/data/sweep_v1_2_n100.json",
+  "simVersion": "1.2.0",
+  "sweepRuns": 100,
+  "fitness": {
+    "totalScore": 88.86,
+    "integrityHardFail": false,
+    "hardFailReasons": [],
+    "adjustedBrierExcludingJustifiedEdges": 0.0046,
+    "exemptedContrarianEdgeCount": 1,
+    "subScores": {
+      "integrityAndZeroHallucination": {
+        "score": 25,
+        "max": 25
+      },
+      "structuralAndRealWorldCalibration": {
+        "score": 26.39,
+        "max": 35
+      },
+      "entropyAndTailRiskHealth": {
+        "score": 17.47,
+        "max": 20
+      },
+      "proseToMechanicsCoherence": {
+        "score": 20,
+        "max": 20
+      }
+    }
+  },
+  "stageA": {
+    "firewall": {
+      "passed": true,
+      "filesScanned": 11,
+      "violations": []
+    },
+    "zeroMarketLeakPassed": true,
+    "zeroAsymmetryLeakPassed": true,
+    "zeroPostJan2LeakPassed": true,
+    "overallCalibration": {
+      "maeVsKalshi": 5.01,
+      "brierVsKalshi": 0.0046
+    },
+    "tailCollapseCount": 1,
+    "tailCollapseRate": 0.143,
+    "quoteDiversity": {
+      "quoteCount": 81,
+      "total3Grams": 1540,
+      "unique3Grams": 1391,
+      "unique3GramRatio": 0.9032
+    },
+    "perCategory": {
+      "picture-drama": {
+        "shortName": "Picture (Drama)",
+        "regime": "toss-up",
+        "entropyBits": 0.9974,
+        "maxEntropyBits": 2.585,
+        "minHealthyEntropyBits": 0.75,
+        "crossSeedVariance": 0.4982,
+        "topWinPct": 53,
+        "tailCollapsed": false,
+        "maeVsKalshi": 3.83,
+        "brierVsKalshi": 0.0019,
+        "winPct": {
+          "the-odyssey": 47,
+          "la-bola-negra": 53,
+          "possible-love": 0,
+          "all-of-a-sudden": 0,
+          "fjord": 0,
+          "club-kid": 0
+        },
+        "avgVoteSharePct": {
+          "the-odyssey": 42.9,
+          "la-bola-negra": 41.3,
+          "possible-love": 8.7,
+          "all-of-a-sudden": 4.6,
+          "fjord": 2.4,
+          "club-kid": 0
+        }
+      },
+      "picture-comedy": {
+        "shortName": "Picture (M/C)",
+        "regime": "toss-up",
+        "entropyBits": 1.3041,
+        "maxEntropyBits": 2.585,
+        "minHealthyEntropyBits": 0.85,
+        "crossSeedVariance": 0.5514,
+        "topWinPct": 57,
+        "tailCollapsed": false,
+        "maeVsKalshi": 3.67,
+        "brierVsKalshi": 0.0017,
+        "winPct": {
+          "the-invite": 57,
+          "wild-horse-nine": 34,
+          "project-hail-mary": 9,
+          "i-play-rocky": 0,
+          "the-debut": 0,
+          "obsession": 0
+        },
+        "avgVoteSharePct": {
+          "the-invite": 42.1,
+          "wild-horse-nine": 33.5,
+          "project-hail-mary": 17.7,
+          "i-play-rocky": 2,
+          "the-debut": 2.3,
+          "obsession": 2.4
+        }
+      },
+      "director": {
+        "shortName": "Director",
+        "regime": "favorite",
+        "entropyBits": 0.5574,
+        "maxEntropyBits": 2.585,
+        "minHealthyEntropyBits": 0.45,
+        "crossSeedVariance": 0.2262,
+        "topWinPct": 87,
+        "tailCollapsed": false,
+        "maeVsKalshi": 6.83,
+        "brierVsKalshi": 0.0072,
+        "winPct": {
+          "christopher-nolan": 87,
+          "ambrossi-calvo": 13,
+          "olivia-wilde-dir": 0,
+          "alejandro-inarritu": 0,
+          "martin-mcdonagh": 0,
+          "jesse-eisenberg": 0
+        },
+        "avgVoteSharePct": {
+          "christopher-nolan": 62.3,
+          "ambrossi-calvo": 31,
+          "olivia-wilde-dir": 2.3,
+          "alejandro-inarritu": 0.5,
+          "martin-mcdonagh": 3.4,
+          "jesse-eisenberg": 0.5
+        }
+      },
+      "actor-drama": {
+        "shortName": "Actor (Drama)",
+        "regime": "favorite",
+        "entropyBits": 0.8425,
+        "maxEntropyBits": 2.585,
+        "minHealthyEntropyBits": 0.45,
+        "crossSeedVariance": 0.3198,
+        "topWinPct": 81,
+        "tailCollapsed": false,
+        "maeVsKalshi": 3.17,
+        "brierVsKalshi": 0.0012,
+        "winPct": {
+          "andrew-scott": 81,
+          "matt-damon": 15,
+          "john-turturro": 4,
+          "robert-pattinson": 0,
+          "sebastian-stan": 0,
+          "pedro-pascal": 0
+        },
+        "avgVoteSharePct": {
+          "andrew-scott": 48.6,
+          "matt-damon": 20,
+          "john-turturro": 17.1,
+          "robert-pattinson": 4.2,
+          "sebastian-stan": 5,
+          "pedro-pascal": 5
+        }
+      },
+      "actress-drama": {
+        "shortName": "Actress (Drama)",
+        "regime": "favorite",
+        "entropyBits": 0.2747,
+        "maxEntropyBits": 2.585,
+        "minHealthyEntropyBits": 0.2,
+        "crossSeedVariance": 0.0774,
+        "topWinPct": 96,
+        "tailCollapsed": true,
+        "maeVsKalshi": 8.42,
+        "brierVsKalshi": 0.0129,
+        "winPct": {
+          "jeon-do-yeon": 96,
+          "sandra-huller": 3,
+          "virginie-efira": 1,
+          "renate-reinsve": 0,
+          "lea-seydoux": 0,
+          "emily-blunt": 0
+        },
+        "avgVoteSharePct": {
+          "jeon-do-yeon": 64.9,
+          "sandra-huller": 19.3,
+          "virginie-efira": 9.2,
+          "renate-reinsve": 3.8,
+          "lea-seydoux": 0.5,
+          "emily-blunt": 2.2
+        }
+      },
+      "actor-comedy": {
+        "shortName": "Actor (M/C)",
+        "regime": "lock",
+        "entropyBits": 0.1414,
+        "maxEntropyBits": 2.585,
+        "minHealthyEntropyBits": 0.1,
+        "crossSeedVariance": 0.0392,
+        "topWinPct": 98,
+        "tailCollapsed": false,
+        "maeVsKalshi": 4.58,
+        "brierVsKalshi": 0.0039,
+        "winPct": {
+          "john-malkovich": 98,
+          "anthony-ippolito": 0,
+          "tom-cruise": 0,
+          "ryan-gosling": 2,
+          "seth-rogen": 0,
+          "yura-borisov": 0
+        },
+        "avgVoteSharePct": {
+          "john-malkovich": 69.7,
+          "anthony-ippolito": 12.6,
+          "tom-cruise": 2.7,
+          "ryan-gosling": 7.9,
+          "seth-rogen": 3.3,
+          "yura-borisov": 3.7
+        }
+      },
+      "actress-comedy": {
+        "shortName": "Actress (M/C)",
+        "regime": "lock",
+        "entropyBits": 0.7602,
+        "maxEntropyBits": 2.585,
+        "minHealthyEntropyBits": 0.15,
+        "crossSeedVariance": 0.3432,
+        "topWinPct": 78,
+        "tailCollapsed": false,
+        "maeVsKalshi": 4.58,
+        "brierVsKalshi": 0.0031,
+        "winPct": {
+          "julianne-moore": 78,
+          "inde-navarrette": 22,
+          "zendaya": 0,
+          "olivia-wilde-act": 0,
+          "hannah-einbinder": 0,
+          "olivia-colman": 0
+        },
+        "avgVoteSharePct": {
+          "julianne-moore": 55.5,
+          "inde-navarrette": 29.8,
+          "zendaya": 4.6,
+          "olivia-wilde-act": 4.3,
+          "hannah-einbinder": 2.7,
+          "olivia-colman": 3.1
+        }
+      }
+    }
+  },
+  "stageB": {
+    "verifier_agent": {
+      "pass": true,
+      "causalCutoffViolations": [],
+      "asymmetryLeaks": [],
+      "signContradictions": [],
+      "coherenceScore0to100": 100,
+      "summary": "All 9 voter blocs successfully passed causal cutoff compliance, maintained zero information asymmetry leaks between public buzz and private ballots, and showed complete alignment between prose sentiments and code deltas."
+    },
+    "hallucination_auditor_agent": {
+      "pass": true,
+      "factualErrors": [],
+      "postJan2Leaks": [],
+      "accuracyScore0to100": 100,
+      "summary": "All sampled quotes accurately align with the verified ground-truth registry and pre-Jan 2 precursors, with no post-Jan 2 leaks or factual errors detected."
+    },
+    "anti_gamification_agent": {
+      "pass": true,
+      "gamificationFlags": [],
+      "mechanisticAssessment": "The updates scale Monte Carlo benchmark runs to N=100 with checkpointing and refine journalistic bloc neutral descriptors for internal consistency without any market-odds hardcoding or curve-fitting.",
+      "nonGamificationScore0to100": 100,
+      "summary": "The git diff reflects infrastructure scaling and neutral prompt polish, maintaining strict adherence to real-world simulation standards."
+    },
+    "real_world_comparator_agent": {
+      "brokenSimArtifacts": [
+        {
+          "categoryId": "actress-drama",
+          "nomineeId": "jeon-do-yeon",
+          "swarmPct": 96,
+          "kalshiPct": 75,
+          "reason": "Simulation collapses the category to 96%, overcorrecting past historical priors and ignoring standard market uncertainty despite a strong precursor sweep."
+        }
+      ],
+      "justifiedContrarianEdges": [
+        {
+          "categoryId": "picture-drama",
+          "nomineeId": "la-bola-negra",
+          "swarmPct": 53,
+          "kalshiPct": 47,
+          "justification": "Slight positive edge under moderate international consolidation and Odyssey's Screenplay omission, matching post-HFPA plurality voting dynamics."
+        }
+      ],
+      "calibrationAssessmentScore0to100": 88,
+      "summary": "Simulation aligns closely with late-Dec 2026 prediction markets, capturing major international voting shifts while registering one major over-concentration artifact in Actress Drama."
+    },
+    "entropy_experiment_agent": {
+      "modeCollapseFlags": [
+        {
+          "categoryId": "actress-drama",
+          "issue": "Severe concentration near 96% top win probability with near-zero cross-seed variance (0.0774) and low Shannon entropy (0.2747 bits), triggering structural tail collapse via the Law of Large Numbers.",
+          "severity": "high"
+        }
+      ],
+      "entropyHealthScore0to100": 85,
+      "boldExperimentalHypothesis": {
+        "title": "Regional Shock Covariance Injection",
+        "mechanicName": "regional_shock_covariance_valve",
+        "targetFiles": [
+          "shared/sim-core.mjs"
+        ],
+        "description": "Introduce a cross-category regional shock covariance matrix that correlates voter preference shifts across correlated Academy voting branches, preventing deterministic asymptotic collapse in heavy-favorite categories.",
+        "expectedEntropyImpact": "Will increase entropy and cross-seed variance in heavily locked categories like actress-drama by re-introducing non-linear systemic shocks.",
+        "antiGamificationRationale": "Operates on deep structural voting demographic correlations rather than market odds or payout adjustments, preventing exploiters from gaming synthetic price feeds."
+      },
+      "summary": "Tail-risk health is mostly stable with high quote diversity (90.3% unique 3-grams), but actress-drama exhibits unhealthy mode collapse near 96% win percentage. A structural regional shock covariance valve is proposed to restore variance."
+    },
+    "improvement_architect_agent": {
+      "overallVerdict": "The simulation exhibits robust structural integrity, high quote diversity, and clean causal alignment, but suffers from a single severe mode collapse in actress-drama requiring a variance-preserving mechanism.",
+      "patches": [
+        {
+          "priority": 1,
+          "title": "Regional Shock Covariance Valve Implementation",
+          "mechanicName": "regional_shock_covariance_valve",
+          "targetFiles": [
+            "shared/sim-core.mjs"
+          ],
+          "changeDescription": "Add a covariance matrix across Academy voting branches in sim-core.mjs that correlates regional voting shocks, introducing non-linear variance to prevent deterministic asymptotic collapse in heavy-favorite categories like actress-drama.",
+          "expectedDirectionalImpact": "Restores Shannon entropy and cross-seed variance in over-concentrated categories without relying on market odds or arbitrary curve-fitting.",
+          "riskLevel": "medium",
+          "isExploration": false
+        }
+      ]
+    }
+  },
+  "tokenUsage": {
+    "model": "gemini-3.5-flash-lite",
+    "totalInputTokens": 21062,
+    "totalOutputTokens": 1090,
+    "totalCostUsd": 0.001907
+  }
+}

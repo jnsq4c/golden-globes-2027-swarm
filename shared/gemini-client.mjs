@@ -84,9 +84,21 @@ function parseRetryDelayMs(err) {
   return null;
 }
 
+function isTimeoutError(err) {
+  const name = String(err?.name || '');
+  const msg = String(err?.message || err || '');
+  return (
+    name === 'TimeoutError' ||
+    name === 'AbortError' ||
+    msg.includes('TimeoutError') ||
+    msg.includes('aborted due to timeout') ||
+    msg.includes('REQUEST_TIMEOUT')
+  );
+}
+
 /**
- * Calls Gemini with structured JSON output, exponential retry/backoff, and
- * clean fallback to secondary model on quota/RPD exhaustion.
+ * Calls Gemini with structured JSON output, exponential retry/backoff, per-request
+ * AbortSignal.timeout, and clean fallback to secondary model on timeout or 429/quota.
  */
 export async function generateStructuredJson({
   ai,
@@ -94,6 +106,7 @@ export async function generateStructuredJson({
   prompt,
   temperature = 0.7,
   maxRetriesPerModel = 5,
+  timeoutMs = 0,
 }) {
   let lastError = null;
   const modelList = Array.isArray(models) ? models : [models];
@@ -102,14 +115,34 @@ export async function generateStructuredJson({
     const model = modelList[mIdx];
     for (let attempt = 1; attempt <= maxRetriesPerModel; attempt++) {
       try {
-        const response = await ai.models.generateContent({
+        const config = {
+          temperature,
+          responseMimeType: 'application/json',
+        };
+        let timeoutSignal = null;
+        if (timeoutMs > 0 && typeof AbortSignal?.timeout === 'function') {
+          timeoutSignal = AbortSignal.timeout(timeoutMs);
+          config.abortSignal = timeoutSignal;
+        }
+
+        const reqPromise = ai.models.generateContent({
           model,
           contents: prompt,
-          config: {
-            temperature,
-            responseMimeType: 'application/json',
-          },
+          config,
         });
+
+        const response = timeoutSignal
+          ? await Promise.race([
+              reqPromise,
+              new Promise((_, reject) => {
+                timeoutSignal.addEventListener(
+                  'abort',
+                  () => reject(new Error(`REQUEST_TIMEOUT after ${timeoutMs}ms`)),
+                  { once: true }
+                );
+              }),
+            ])
+          : await reqPromise;
 
         const text = response.text;
         const parsed = parseJsonResponse(text);
@@ -129,12 +162,15 @@ export async function generateStructuredJson({
         };
       } catch (err) {
         lastError = err;
-        // If primary model hits quota/RPD and we have a fallback model, switch immediately
-        if (isQuotaOrRateError(err) && mIdx < modelList.length - 1) {
-          console.warn(`[gemini-client] ${model} quota-limited, falling back immediately to ${modelList[mIdx + 1]}`);
+        // If primary model hits timeout or quota/429 and we have a fallback model, switch immediately
+        if ((isTimeoutError(err) || isQuotaOrRateError(err)) && mIdx < modelList.length - 1) {
+          const reason = isTimeoutError(err) ? `timed out (${timeoutMs}ms)` : 'rate/quota-limited (429)';
+          console.warn(
+            `[gemini-client] ${model} ${reason}, falling back immediately to ${modelList[mIdx + 1]}`
+          );
           break;
         }
-        if (attempt < maxRetriesPerModel && isRetryableError(err)) {
+        if (attempt < maxRetriesPerModel && (isRetryableError(err) || isTimeoutError(err))) {
           const hintedMs = parseRetryDelayMs(err);
           const delayMs = hintedMs
             ? Math.min(70000, hintedMs + Math.random() * 1500)
@@ -148,7 +184,9 @@ export async function generateStructuredJson({
           continue;
         }
         if (mIdx < modelList.length - 1) {
-          console.warn(`[gemini-client] ${model} failed (${String(err?.message || err).slice(0, 120)}), trying ${modelList[mIdx + 1]}`);
+          console.warn(
+            `[gemini-client] ${model} failed (${String(err?.message || err).slice(0, 120)}), trying ${modelList[mIdx + 1]}`
+          );
           break;
         }
       }

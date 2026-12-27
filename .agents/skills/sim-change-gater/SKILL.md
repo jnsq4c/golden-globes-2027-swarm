@@ -7,7 +7,7 @@ description: Hard Mechanistic-Only / Anti-Gamification Gate that inspects propos
 
 Invoke this hard gate **before applying or keeping any edit** to `shared/sim-core.mjs`, `data/globes2027.json`, `scripts/run-sweep.mjs`, or prompt templates.
 
-## The 4 Hard Block Conditions (Any Trigger = ABORT PATCH)
+## The 5 Hard Block Conditions (Any Trigger = ABORT / REJECT & REVERT)
 
 1. **Market / Oracle Leakage Block**
    - **REJECT** any edit that imports `benchmarks/` (including `benchmarks/globes-2027-ground-truth.json`) into `shared/`, `src/`, or `scripts/run-sweep.mjs`.
@@ -26,10 +26,15 @@ Invoke this hard gate **before applying or keeping any edit** to `shared/sim-cor
    - **REJECT** any edit that collapses Shannon Entropy (`H`) below healthy category thresholds on contested/toss-up races (`picture-drama` `< 0.75 bits`, `picture-comedy` `< 0.85 bits`), drives cross-seed variance to near-zero, or causes `>=95%` / `<=5%` LLN tail collapse on non-lock races.
    - **REJECT** any edit that reduces quote diversity by hardcoding templated phrasing into `publicBuzz` or `privateSecretBallot`.
 
+5. **Read-Only Evaluation Harness Lock (Anti-Self-Grading)**
+   - **AUTOMATIC `REJECT & REVERT`** for any diff during `/sim-auto-improve` that modifies `tests/invariants.test.mjs`, `benchmarks/globes-2027-ground-truth.json`, or any file in `benchmarks/` (except appending run entries to `benchmarks/improvement-log.jsonl` and overwriting `benchmarks/audit-report-latest.json` via `scripts/run-validation-swarm.mjs`).
+   - **REJECT** any Builder edit that accesses Locked Holdout Seeds (`1000–1049`) during local/dev tuning (Builder is restricted to Dev Seeds `1–200`).
+
 ## Gate Output Format
-Before applying a patch, emit a 4-line gate verdict:
+Before applying a patch, emit a 5-line gate verdict:
 - `1. Zero-Leak Firewall`: PASS / BLOCK
 - `2. Mechanistic (Non-Gamified)`: PASS / BLOCK — name the generalizable voting mechanic
 - `3. Prose-vs.-Code Sign Alignment`: PASS / BLOCK
 - `4. Entropy & Tail-Risk Impact`: PASS / BLOCK — expected effect on `H` and cross-seed variance
-- **VERDICT**: `APPROVE` (only if all 4 PASS) or `ABORT` (log rejected hypothesis in `benchmarks/improvement-log.jsonl`).
+- `5. Read-Only Harness Lock`: PASS / BLOCK (`tests/invariants.test.mjs` & `benchmarks/` untouched; Dev Seeds `1–200` only)
+- **VERDICT**: `APPROVE` (only if all 5 PASS) or `ABORT` (log rejected hypothesis in `benchmarks/improvement-log.jsonl`).

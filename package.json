@@ -13,7 +13,8 @@
     "generate-replays": "node scripts/generate-replays.mjs",
     "validate-replays": "node scripts/validate-replays.mjs",
     "sweep": "node scripts/run-sweep.mjs",
-    "audit:swarm": "node scripts/run-validation-swarm.mjs"
+    "audit:swarm": "node scripts/run-validation-swarm.mjs",
+    "test:invariants": "node --test tests/invariants.test.mjs"
   },
   "dependencies": {
     "@google/genai": "^1.35.0",

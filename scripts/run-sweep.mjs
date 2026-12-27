@@ -31,9 +31,15 @@ const DATASET_PATH = path.join(ROOT, 'data', 'globes2027.json');
 const PUBLIC_DATA_DIR = path.join(ROOT, 'public', 'data');
 const BENCH_DIR = path.join(ROOT, 'benchmarks');
 
+export const DEV_SEED_RANGE = Object.freeze({ start: 1, end: 200 });
+export const HOLDOUT_SEED_RANGE = Object.freeze({ start: 1000, end: 1049 });
+
 function parseCliArgs(argv) {
   let runs = 100;
   let concurrency = 3;
+  let seedSplit = 'dev';
+  let allowHoldoutEval = false;
+  let outPath = null;
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
     if (arg === '--runs' && argv[i + 1]) {
@@ -46,14 +52,47 @@ function parseCliArgs(argv) {
       i++;
     } else if (arg.startsWith('--concurrency=')) {
       concurrency = Math.max(1, parseInt(arg.split('=')[1], 10) || 3);
+    } else if (arg === '--seed-split' && argv[i + 1]) {
+      seedSplit = String(argv[i + 1]).toLowerCase();
+      i++;
+    } else if (arg.startsWith('--seed-split=')) {
+      seedSplit = String(arg.split('=')[1]).toLowerCase();
+    } else if (arg === '--allow-holdout-eval') {
+      allowHoldoutEval = true;
+    } else if (arg === '--out' && argv[i + 1]) {
+      outPath = path.resolve(ROOT, argv[i + 1]);
+      i++;
+    } else if (arg.startsWith('--out=')) {
+      outPath = path.resolve(ROOT, arg.split('=')[1]);
     }
   }
-  return { runs, concurrency };
+  if (seedSplit !== 'dev' && seedSplit !== 'holdout') {
+    throw new Error(`Invalid --seed-split "${seedSplit}". Must be "dev" or "holdout".`);
+  }
+  if (seedSplit === 'holdout' && !allowHoldoutEval) {
+    throw new Error(
+      'HOLDOUT_SEED_LOCK: Locked Holdout Seeds (1000-1049) are reserved strictly for post-patch evaluation via scripts/run-validation-swarm.mjs.'
+    );
+  }
+  const range = seedSplit === 'holdout' ? HOLDOUT_SEED_RANGE : DEV_SEED_RANGE;
+  const maxAllowed = range.end - range.start + 1;
+  if (runs > maxAllowed) {
+    throw new Error(
+      `Requested --runs ${runs} exceeds ${seedSplit} seed split capacity (${range.start}-${range.end}, max=${maxAllowed}).`
+    );
+  }
+  return { runs, concurrency, seedSplit, range, outPath };
 }
 
-const { runs: NUM_RUNS, concurrency: CONCURRENCY } = parseCliArgs(process.argv.slice(2));
+const {
+  runs: NUM_RUNS,
+  concurrency: CONCURRENCY,
+  seedSplit: SEED_SPLIT,
+  range: SEED_RANGE,
+  outPath: CLI_OUT_PATH,
+} = parseCliArgs(process.argv.slice(2));
 const SWEEP_MODEL = 'gemini-3.5-flash-lite';
-const CHECKPOINT_PATH = `/tmp/sweep_v1_2_n${NUM_RUNS}_checkpoint.jsonl`;
+const CHECKPOINT_PATH = `/tmp/sweep_v1_2_${SEED_SPLIT}_n${NUM_RUNS}_checkpoint.jsonl`;
 
 function loadCheckpoint() {
   const map = new Map();
@@ -139,7 +178,7 @@ async function runSingleSeed(ai, dataset, baselineScenario, seedIndex, checkpoin
   if (checkpointMap.has(seedIndex)) {
     return checkpointMap.get(seedIndex);
   }
-  const seed = 10200 + seedIndex * 47;
+  const seed = SEED_RANGE.start + seedIndex;
   const consolidationSweep = [0.25, 0.5, 0.75];
   const consolidationRate = consolidationSweep[seedIndex % consolidationSweep.length];
   const seedScenarioParams = {
@@ -313,6 +352,8 @@ async function main() {
   const benchmark = {
     generatedAt: new Date().toISOString(),
     simVersion: '1.2.0',
+    seedSplit: SEED_SPLIT,
+    seedRange: [SEED_RANGE.start, SEED_RANGE.start + NUM_RUNS - 1],
     enableDiscourseLayer: true,
     model: SWEEP_MODEL,
     runs: NUM_RUNS,
@@ -331,10 +372,19 @@ async function main() {
   fs.mkdirSync(PUBLIC_DATA_DIR, { recursive: true });
   fs.mkdirSync(BENCH_DIR, { recursive: true });
 
-  const v12PublicPath = path.join(PUBLIC_DATA_DIR, `sweep_v1_2_n${NUM_RUNS}.json`);
+  const v12PublicPath =
+    CLI_OUT_PATH ||
+    path.join(
+      PUBLIC_DATA_DIR,
+      SEED_SPLIT === 'holdout'
+        ? `sweep_holdout_n${NUM_RUNS}.json`
+        : `sweep_v1_2_dev_n${NUM_RUNS}.json`
+    );
   const benchPath = path.join(BENCH_DIR, 'sweep-results.json');
   fs.writeFileSync(v12PublicPath, JSON.stringify(benchmark, null, 2) + '\n', 'utf8');
-  fs.writeFileSync(benchPath, JSON.stringify(benchmark, null, 2) + '\n', 'utf8');
+  if (SEED_SPLIT === 'dev') {
+    fs.writeFileSync(benchPath, JSON.stringify(benchmark, null, 2) + '\n', 'utf8');
+  }
   if (fs.existsSync(CHECKPOINT_PATH)) {
     fs.unlinkSync(CHECKPOINT_PATH);
   }

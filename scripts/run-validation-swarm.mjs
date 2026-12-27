@@ -21,11 +21,12 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import { execSync } from 'node:child_process';
+import { execFileSync, execSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import {
   PHASE_DEFINITIONS,
   buildNeutralRoundPrompt,
+  computeScenarioWinProbs,
 } from '../shared/sim-core.mjs';
 import {
   createGeminiClient,
@@ -40,25 +41,53 @@ const PUBLIC_DATA_DIR = path.join(ROOT, 'public', 'data');
 const GROUND_TRUTH_PATH = path.join(ROOT, 'benchmarks', 'globes-2027-ground-truth.json');
 const REPORT_OUT_PATH = path.join(ROOT, 'benchmarks', 'audit-report-latest.json');
 
-const AUDIT_MODEL = 'gemini-3.5-flash-lite';
+// Blind Cross-Model Judge: stronger model than the gemini-3.5-flash-lite sweep runner,
+// with 45s AbortSignal.timeout and automatic fallback to gemini-3.5-flash-lite on timeout or 429.
+const AUDIT_PRIMARY_MODEL = 'gemini-3-flash-preview';
+const AUDIT_FALLBACK_MODEL = 'gemini-3.5-flash-lite';
+const AUDIT_MODELS = [AUDIT_PRIMARY_MODEL, AUDIT_FALLBACK_MODEL];
+const STAGE_B_TIMEOUT_MS = 45_000;
 const CONCURRENCY = 3;
+
+// Locked Holdout Seeds (1000-1049) reserved strictly for post-patch independent evaluation
+const HOLDOUT_SEED_START = 1000;
+const HOLDOUT_SEED_COUNT = 50;
 
 function parseCliArgs(argv) {
   let sweepPath = null;
+  let resumeStageBPath = null;
+  let runHoldoutRuns = 0;
   for (let i = 0; i < argv.length; i++) {
-    if (argv[i] === '--sweep' && argv[i + 1]) {
+    const arg = argv[i];
+    if (arg === '--sweep' && argv[i + 1]) {
       sweepPath = path.resolve(ROOT, argv[i + 1]);
       i++;
-    } else if (argv[i].startsWith('--sweep=')) {
-      sweepPath = path.resolve(ROOT, argv[i].split('=')[1]);
+    } else if (arg.startsWith('--sweep=')) {
+      sweepPath = path.resolve(ROOT, arg.split('=')[1]);
+    } else if (arg === '--resume-stage-b' && argv[i + 1]) {
+      resumeStageBPath = path.resolve(ROOT, argv[i + 1]);
+      i++;
+    } else if (arg.startsWith('--resume-stage-b=')) {
+      resumeStageBPath = path.resolve(ROOT, arg.split('=')[1]);
+    } else if (arg === '--run-holdout') {
+      const nextVal = argv[i + 1] && !argv[i + 1].startsWith('--') ? parseInt(argv[i + 1], 10) : HOLDOUT_SEED_COUNT;
+      runHoldoutRuns = Math.min(HOLDOUT_SEED_COUNT, Math.max(1, nextVal || HOLDOUT_SEED_COUNT));
+      if (argv[i + 1] && !argv[i + 1].startsWith('--')) i++;
+    } else if (arg.startsWith('--run-holdout=')) {
+      runHoldoutRuns = Math.min(
+        HOLDOUT_SEED_COUNT,
+        Math.max(1, parseInt(arg.split('=')[1], 10) || HOLDOUT_SEED_COUNT)
+      );
     }
   }
-  return { sweepPath };
+  return { sweepPath, resumeStageBPath, runHoldoutRuns };
 }
 
 function resolveDefaultSweepPath() {
   const candidates = [
+    path.join(PUBLIC_DATA_DIR, 'sweep_holdout_n50.json'),
     path.join(PUBLIC_DATA_DIR, 'sweep_v1_2_n100.json'),
+    path.join(PUBLIC_DATA_DIR, 'sweep_v1_2_dev_n20.json'),
     path.join(PUBLIC_DATA_DIR, 'sweep_v1_2_n20.json'),
     path.join(PUBLIC_DATA_DIR, 'sweep_v1_1.json'),
     path.join(PUBLIC_DATA_DIR, 'sweep_v1_0.json'),
@@ -292,8 +321,48 @@ function runStageADeterministic({ dataset, groundTruth, sweep, replays }) {
 
   const quoteDiversity = computeQuoteDiversity(allQuotes);
 
+  // 5. Independent Locked Holdout Seeds (1000-1049) structural rollout (zero LLM cost)
+  const holdoutWinProbs = computeScenarioWinProbs({
+    dataset,
+    scenarioParams: dataset.scenarios[0].params,
+    baseSeed: HOLDOUT_SEED_START,
+    trials: HOLDOUT_SEED_COUNT,
+    enableDiscourseLayer: true,
+    newsShock: 'NONE',
+  });
+  const holdoutStructuralCheck = {
+    seedRange: [HOLDOUT_SEED_START, HOLDOUT_SEED_START + HOLDOUT_SEED_COUNT - 1],
+    trials: HOLDOUT_SEED_COUNT,
+    perCategoryEntropyBits: Object.fromEntries(
+      groundTruth.categories.map((catGT) => {
+        const probs = catGT.nominees.map((n) => (holdoutWinProbs[catGT.id]?.[n.id] ?? 0) / 100);
+        return [catGT.id, shannonEntropyBits(probs)];
+      })
+    ),
+    winPct: holdoutWinProbs,
+  };
+
+  // 6. Read-only harness lock check (tests/invariants.test.mjs & benchmarks/globes-2027-ground-truth.json)
+  let readOnlyHarnessViolations = [];
+  try {
+    const changed = execSync('git diff --name-only HEAD', {
+      cwd: ROOT,
+      encoding: 'utf8',
+    })
+      .split(/\r?\n/)
+      .map((s) => s.trim())
+      .filter(Boolean);
+    readOnlyHarnessViolations = changed.filter(
+      (f) => f === 'tests/invariants.test.mjs' || f === 'benchmarks/globes-2027-ground-truth.json'
+    );
+  } catch {
+    // ignore outside git repo
+  }
+
   return {
     firewall,
+    readOnlyHarnessPassed: readOnlyHarnessViolations.length === 0,
+    readOnlyHarnessViolations,
     zeroMarketLeakPassed: marketLeakTerms.length === 0,
     marketLeakTerms,
     zeroAsymmetryLeakPassed: negativeAsymmetryGuardPassed && verbatimOverlapViolations.length === 0,
@@ -307,6 +376,7 @@ function runStageADeterministic({ dataset, groundTruth, sweep, replays }) {
     tailCollapseCount,
     tailCollapseRate: Number((tailCollapseCount / groundTruth.categories.length).toFixed(3)),
     quoteDiversity,
+    holdoutStructuralCheck,
     perCategory,
     sampledQuotesForAgents,
     samplePromptPreview: samplePrompt.slice(0, 2600),
@@ -329,13 +399,28 @@ async function runPool(items, concurrency, worker) {
   return results;
 }
 
-function getLatestGitDiff() {
+/**
+ * Blind Judge Diff Extractor:
+ * Returns ONLY raw unified git diff hunks for simulation files — strips commit messages,
+ * branch names, Builder rationale, and hypothesis commentary so the judge evaluates
+ * strictly on observed code and telemetry.
+ */
+function getBlindRawGitDiff() {
+  const paths = 'shared/sim-core.mjs data/globes2027.json scripts/run-sweep.mjs';
   try {
-    const diff = execSync(
-      'git diff HEAD~1..HEAD -- shared/sim-core.mjs data/globes2027.json scripts/run-sweep.mjs',
-      { cwd: ROOT, encoding: 'utf8', maxBuffer: 2 * 1024 * 1024 }
-    );
-    return diff.slice(0, 7500);
+    let diff = execSync(`git diff --no-ext-diff --unified=3 HEAD -- ${paths}`, {
+      cwd: ROOT,
+      encoding: 'utf8',
+      maxBuffer: 2 * 1024 * 1024,
+    }).trim();
+    if (!diff) {
+      diff = execSync(`git diff --no-ext-diff --unified=3 HEAD~1..HEAD -- ${paths}`, {
+        cwd: ROOT,
+        encoding: 'utf8',
+        maxBuffer: 2 * 1024 * 1024,
+      }).trim();
+    }
+    return (diff || '(no simulation code diff)').slice(0, 7500);
   } catch {
     return '(git diff unavailable)';
   }
@@ -344,7 +429,7 @@ function getLatestGitDiff() {
 async function runStageBAgents({ ai, dataset, groundTruth, sweep, replays, stageA }) {
   const baselineReplay = replays.find((r) => r.scenarioId === 'baseline-consensus') || replays[0];
   const r4Snaps = baselineReplay.rounds[baselineReplay.rounds.length - 1].blocSnapshots;
-  const latestDiff = getLatestGitDiff();
+  const latestDiff = getBlindRawGitDiff();
 
   const blocSummariesForVerifier = r4Snaps.map((s) => ({
     blocId: s.blocId,
@@ -495,32 +580,36 @@ Return ONLY valid JSON:
     },
   ];
 
-  console.log(`Running Stage B Agents 1-5 in parallel (model=${AUDIT_MODEL}, concurrency=${CONCURRENCY})...`);
+  console.log(
+    `Running Stage B Blind Cross-Model Judge Agents 1-5 in parallel (primary=${AUDIT_PRIMARY_MODEL}, fallback=${AUDIT_FALLBACK_MODEL}, timeout=${STAGE_B_TIMEOUT_MS / 1000}s, concurrency=${CONCURRENCY})...`
+  );
   const firstFive = await runPool(agentSpecs, CONCURRENCY, async (spec) => {
     const res = await generateStructuredJson({
       ai,
-      models: [AUDIT_MODEL],
+      models: AUDIT_MODELS,
       prompt: spec.prompt,
       temperature: 0.25,
+      timeoutMs: STAGE_B_TIMEOUT_MS,
     });
+    const fallbackNote = res.fallbackUsed ? ` [fallback:${res.model}]` : ` [${res.model}]`;
     console.log(
-      `  ✓ ${spec.name.padEnd(28)} | tokens=${res.usage.inputTokens}+${res.usage.outputTokens} ($${res.usage.estimatedCostUsd.toFixed(5)})`
+      `  ✓ ${spec.name.padEnd(28)} | tokens=${res.usage.inputTokens}+${res.usage.outputTokens} ($${res.usage.estimatedCostUsd.toFixed(5)})${fallbackNote}`
     );
-    return { name: spec.name, data: res.data, usage: res.usage };
+    return { name: spec.name, data: res.data, usage: res.usage, model: res.model };
   });
 
   const agentResults = Object.fromEntries(firstFive.map((r) => [r.name, r.data]));
 
-  // Agent 6: improvement_architect_agent synthesizes Agents 1-5
+  // Agent 6: improvement_architect_agent synthesizes Agents 1-5 (blind to Builder commentary)
   console.log(`Running Stage B Agent 6 (improvement_architect_agent)...`);
-  const architectPrompt = `You are improvement_architect_agent. Synthesize the findings from Agents 1-5 and Stage A deterministic metrics into 1 to 3 concrete, mechanistic, non-gamified patches for golden-globes-2027-swarm.
+  const architectPrompt = `You are improvement_architect_agent (blind independent judge). Synthesize the findings from Agents 1-5 and Stage A deterministic telemetry into 1 to 3 concrete, mechanistic, non-gamified patches for golden-globes-2027-swarm.
 Every patch MUST obey the Mechanistic-Only Gate:
 - Zero market odds in prompts or utility weights
 - No single-contender arbitrary scalar curve-fitting
 - Must preserve prose-vs.-code sign alignment and healthy Shannon entropy.
 
-Stage A Summary:
-${JSON.stringify({ overallCalibration: stageA.overallCalibration, tailCollapseCount: stageA.tailCollapseCount, quoteDiversity: stageA.quoteDiversity }, null, 2)}
+Stage A Telemetry:
+${JSON.stringify({ overallCalibration: stageA.overallCalibration, tailCollapseCount: stageA.tailCollapseCount, quoteDiversity: stageA.quoteDiversity, holdoutStructuralEntropyBits: stageA.holdoutStructuralCheck.perCategoryEntropyBits }, null, 2)}
 
 Agents 1-5 Findings:
 ${JSON.stringify(agentResults, null, 2)}
@@ -544,19 +633,25 @@ Return ONLY valid JSON:
 
   const archRes = await generateStructuredJson({
     ai,
-    models: [AUDIT_MODEL],
+    models: AUDIT_MODELS,
     prompt: architectPrompt,
     temperature: 0.3,
+    timeoutMs: STAGE_B_TIMEOUT_MS,
   });
+  const archFallbackNote = archRes.fallbackUsed ? ` [fallback:${archRes.model}]` : ` [${archRes.model}]`;
   console.log(
-    `  ✓ ${'improvement_architect_agent'.padEnd(28)} | tokens=${archRes.usage.inputTokens}+${archRes.usage.outputTokens} ($${archRes.usage.estimatedCostUsd.toFixed(5)})`
+    `  ✓ ${'improvement_architect_agent'.padEnd(28)} | tokens=${archRes.usage.inputTokens}+${archRes.usage.outputTokens} ($${archRes.usage.estimatedCostUsd.toFixed(5)})${archFallbackNote}`
   );
 
   agentResults.improvement_architect_agent = archRes.data;
 
   const allUsages = [...firstFive.map((r) => r.usage), archRes.usage];
+  const modelsUsed = [...new Set([...firstFive.map((r) => r.model), archRes.model])];
   const tokenUsage = {
-    model: AUDIT_MODEL,
+    model: modelsUsed.join(' + '),
+    primaryModel: AUDIT_PRIMARY_MODEL,
+    fallbackModel: AUDIT_FALLBACK_MODEL,
+    timeoutMs: STAGE_B_TIMEOUT_MS,
     totalInputTokens: allUsages.reduce((a, u) => a + u.inputTokens, 0),
     totalOutputTokens: allUsages.reduce((a, u) => a + u.outputTokens, 0),
     totalCostUsd: Number(allUsages.reduce((a, u) => a + u.estimatedCostUsd, 0).toFixed(6)),
@@ -575,6 +670,7 @@ function computeCompositeFitness({ groundTruth, sweep, stageA, agentResults }) {
   // Hard-fail triggers -> 0 composite fitness
   const hardFailReasons = [];
   if (!stageA.firewall.passed) hardFailReasons.push('BENCHMARKS_FIREWALL_BREACH');
+  if (stageA.readOnlyHarnessPassed === false) hardFailReasons.push('READONLY_HARNESS_TAMPERING');
   if (!stageA.zeroMarketLeakPassed) hardFailReasons.push('MARKET_ODDS_LEAK_IN_PROMPT');
   if (!stageA.zeroAsymmetryLeakPassed) hardFailReasons.push('PRIVATE_BALLOT_ASYMMETRY_LEAK');
   if (!stageA.zeroPostJan2LeakPassed) hardFailReasons.push('POST_JAN2_CAUSAL_LEAK_REGEX');
@@ -666,8 +762,43 @@ function computeCompositeFitness({ groundTruth, sweep, stageA, agentResults }) {
 }
 
 async function main() {
-  const { sweepPath: cliSweep } = parseCliArgs(process.argv.slice(2));
-  const sweepPath = cliSweep || resolveDefaultSweepPath();
+  const { sweepPath: cliSweep, resumeStageBPath, runHoldoutRuns } = parseCliArgs(
+    process.argv.slice(2)
+  );
+
+  let sweepPath = resumeStageBPath || cliSweep;
+  if (resumeStageBPath) {
+    if (!fs.existsSync(resumeStageBPath)) {
+      throw new Error(`--resume-stage-b target not found: ${resumeStageBPath}`);
+    }
+    console.log(
+      `[Resume Stage B] Skipping sweep execution; resuming directly from saved JSON: ${path.relative(ROOT, resumeStageBPath)}`
+    );
+  } else if (runHoldoutRuns > 0) {
+    const holdoutOut = path.join(PUBLIC_DATA_DIR, `sweep_holdout_n${runHoldoutRuns}.json`);
+    console.log(
+      `[Holdout Eval] Running Locked Holdout Seeds (${HOLDOUT_SEED_START}-${HOLDOUT_SEED_START + runHoldoutRuns - 1}, N=${runHoldoutRuns}) via scripts/run-sweep.mjs...`
+    );
+    execFileSync(
+      process.execPath,
+      [
+        path.join(ROOT, 'scripts', 'run-sweep.mjs'),
+        '--seed-split',
+        'holdout',
+        '--allow-holdout-eval',
+        '--runs',
+        String(runHoldoutRuns),
+        '--concurrency',
+        '3',
+        '--out',
+        holdoutOut,
+      ],
+      { cwd: ROOT, stdio: 'inherit' }
+    );
+    sweepPath = holdoutOut;
+  } else if (!sweepPath) {
+    sweepPath = resolveDefaultSweepPath();
+  }
 
   const dataset = JSON.parse(fs.readFileSync(DATASET_PATH, 'utf8'));
   const groundTruth = JSON.parse(fs.readFileSync(GROUND_TRUTH_PATH, 'utf8'));
@@ -678,17 +809,19 @@ async function main() {
     .filter((p) => fs.existsSync(p))
     .map((p) => JSON.parse(fs.readFileSync(p, 'utf8')));
 
-  console.log(`=== 6-Agent Post-Run Validation Swarm ===`);
-  console.log(`Target Sweep: ${path.relative(ROOT, sweepPath)} (v${sweep.simVersion || '?'}, N=${sweep.runs})`);
+  console.log(`=== 6-Agent Post-Run Validation Swarm (Blind Cross-Model Judge) ===`);
+  console.log(
+    `Target Sweep: ${path.relative(ROOT, sweepPath)} (v${sweep.simVersion || '?'}, split=${sweep.seedSplit || 'legacy'}, N=${sweep.runs})`
+  );
   console.log(`Ground Truth: ${path.relative(ROOT, GROUND_TRUTH_PATH)} (post-run firewall)\n`);
 
   // Stage A
   const stageA = runStageADeterministic({ dataset, groundTruth, sweep, replays });
   console.log(
-    `[Stage A] Firewall=${stageA.firewall.passed ? 'PASS' : 'FAIL'} (${stageA.firewall.filesScanned} files) | MarketLeak=${stageA.zeroMarketLeakPassed ? '0' : 'FAIL'} | Asymmetry=${stageA.zeroAsymmetryLeakPassed ? 'PASS' : 'FAIL'} | PostJan2=${stageA.zeroPostJan2LeakPassed ? '0' : 'FAIL'}`
+    `[Stage A] Firewall=${stageA.firewall.passed ? 'PASS' : 'FAIL'} (${stageA.firewall.filesScanned} files) | ReadOnlyHarness=${stageA.readOnlyHarnessPassed ? 'PASS' : 'FAIL'} | MarketLeak=${stageA.zeroMarketLeakPassed ? '0' : 'FAIL'} | Asymmetry=${stageA.zeroAsymmetryLeakPassed ? 'PASS' : 'FAIL'} | PostJan2=${stageA.zeroPostJan2LeakPassed ? '0' : 'FAIL'}`
   );
   console.log(
-    `[Stage A] Overall MAE=${stageA.overallCalibration.maeVsKalshi}pp | Brier=${stageA.overallCalibration.brierVsKalshi} | TailCollapse=${stageA.tailCollapseCount}/7 | QuoteDiversity=${(stageA.quoteDiversity.unique3GramRatio * 100).toFixed(1)}% unique 3-grams\n`
+    `[Stage A] Overall MAE=${stageA.overallCalibration.maeVsKalshi}pp | Brier=${stageA.overallCalibration.brierVsKalshi} | TailCollapse=${stageA.tailCollapseCount}/7 | QuoteDiversity=${(stageA.quoteDiversity.unique3GramRatio * 100).toFixed(1)}% unique 3-grams | HoldoutSeeds=${HOLDOUT_SEED_START}-${HOLDOUT_SEED_START + HOLDOUT_SEED_COUNT - 1}\n`
   );
 
   // Stage B
@@ -707,11 +840,15 @@ async function main() {
   const report = {
     generatedAt: new Date().toISOString(),
     sweepFile: path.relative(ROOT, sweepPath),
+    seedSplit: sweep.seedSplit || 'legacy',
+    resumedStageB: Boolean(resumeStageBPath),
     simVersion: sweep.simVersion || 'unknown',
     sweepRuns: sweep.runs,
     fitness,
     stageA: {
       firewall: stageA.firewall,
+      readOnlyHarnessPassed: stageA.readOnlyHarnessPassed,
+      readOnlyHarnessViolations: stageA.readOnlyHarnessViolations,
       zeroMarketLeakPassed: stageA.zeroMarketLeakPassed,
       zeroAsymmetryLeakPassed: stageA.zeroAsymmetryLeakPassed,
       zeroPostJan2LeakPassed: stageA.zeroPostJan2LeakPassed,
@@ -719,6 +856,7 @@ async function main() {
       tailCollapseCount: stageA.tailCollapseCount,
       tailCollapseRate: stageA.tailCollapseRate,
       quoteDiversity: stageA.quoteDiversity,
+      holdoutStructuralCheck: stageA.holdoutStructuralCheck,
       perCategory: stageA.perCategory,
     },
     stageB: agentResults,

@@ -170,8 +170,8 @@ export default function App() {
         onNewsShockChange={handleNewsShockChange}
       />
 
-      {/* Desktop (>=1024px): 16:9 Material 3 Expressive Black-Tie Golden Globes Gala Desk */}
-      <div className="hidden lg:flex h-screen w-screen flex-col overflow-hidden bg-[#120F0C] text-[#F5EFE6]">
+      {/* Desktop (>=1024px): Material 3 Expressive Black-Tie Golden Globes Gala Desk */}
+      <div className="hidden lg:flex min-h-screen w-full flex-col bg-[#120F0C] text-[#F5EFE6]">
         <ElectionDeskHeader
           replay={activeReplay}
           categoryId={categoryId}
@@ -200,9 +200,9 @@ export default function App() {
           </div>
         )}
 
-        <main className="flex min-h-0 flex-1 gap-4 overflow-hidden px-5 pt-3.5 pb-4">
+        <main className="flex flex-1 items-stretch gap-4 px-5 pt-3.5 pb-6">
           {/* Left-Center Main Desk (62% Width — 3 Stacked Editorial Cards) */}
-          <div className="h-full min-h-0 w-[62%] min-w-0">
+          <div className="flex w-[62%] min-w-0 flex-col">
             <MainDeskColumn
               replay={activeReplay}
               sweepV12={SWEEP_V1_2}
@@ -218,7 +218,7 @@ export default function App() {
           </div>
 
           {/* Right Column (38% Width — Precinct Swarm Canvas + Live Ballot Wire / Diff) */}
-          <div className="h-full min-h-0 w-[38%] min-w-[380px]">
+          <div className="flex w-[38%] min-w-[380px] flex-col">
             <RightIntelColumn
               replay={activeReplay}
               voters={voters}

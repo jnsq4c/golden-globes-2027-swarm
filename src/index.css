@@ -3,18 +3,22 @@
 
 @layer base {
   html,
-  body,
-  #root {
-    height: 100%;
+  body {
+    min-height: 100%;
     width: 100%;
     margin: 0;
     padding: 0;
-    overflow: hidden;
+    overflow-x: clip;
     background-color: var(--md-sys-color-surface);
     color: var(--md-sys-color-on-surface);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+  }
+
+  #root {
+    min-height: 100%;
+    width: 100%;
   }
 }
 

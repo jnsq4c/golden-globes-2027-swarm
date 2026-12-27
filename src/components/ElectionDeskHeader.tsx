@@ -88,7 +88,7 @@ export const ElectionDeskHeader: React.FC<ElectionDeskHeaderProps> = ({
   }, [shockMenuOpen]);
 
   return (
-    <header className="relative z-50 shrink-0 bg-[#120F0C]/95 backdrop-blur-md border-b border-[rgba(212,175,55,0.14)]">
+    <header className="sticky top-0 z-50 shrink-0 bg-[#120F0C]/95 backdrop-blur-md border-b border-[rgba(212,175,55,0.14)]">
       {/* ROW 1: Chiseled Masthead + Beverly Hilton Pill | REPLAY $0/LIVE API + Playback + Runtime Pill */}
       <div className="flex h-[50px] items-center justify-between gap-4 px-5">
         {/* Left: GoldenGlobesMasthead + SWARM FORECAST + Beverly Hilton Pill */}

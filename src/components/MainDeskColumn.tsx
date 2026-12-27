@@ -296,7 +296,7 @@ export const MainDeskColumn: React.FC<MainDeskColumnProps> = ({
   const showSecondKalshiLabel = Boolean(runnerUp && Math.abs(kalshiY1 - kalshiY2) > 16);
 
   return (
-    <div className="flex h-full min-h-0 flex-col gap-3.5">
+    <div className="flex flex-1 flex-col gap-3.5">
       {/* CARD 1: HERO MOMENT CARD (Active Race Headline, Scalloped Metallic Seal & Probability Split) */}
       <section className="m3e-gala-hero-card shrink-0 px-6 py-4">
         <div className="flex items-start justify-between gap-3">
@@ -795,8 +795,8 @@ export const MainDeskColumn: React.FC<MainDeskColumnProps> = ({
       </section>
 
       {/* CARD 3: ELECTION RESULTS & MARKET PRICING MATRIX */}
-      <section className="m3e-gala-card flex min-h-0 flex-1 flex-col overflow-hidden px-6 py-3.5">
-        <div className="mb-2 flex items-baseline justify-between gap-2 shrink-0">
+      <section className="m3e-gala-card flex min-h-[344px] flex-1 flex-col px-6 py-4">
+        <div className="mb-2.5 flex items-baseline justify-between gap-2 shrink-0">
           <div className="flex items-baseline gap-2.5 min-w-0">
             <h2 className="text-[14px] font-semibold tracking-[-0.01em] text-[#F5EFE6] whitespace-nowrap">
               Election Results &amp; Market Pricing Matrix · N=200 Voters
@@ -813,7 +813,7 @@ export const MainDeskColumn: React.FC<MainDeskColumnProps> = ({
           </span>
         </div>
 
-        <div className="min-h-0 flex-1 overflow-y-auto">
+        <div className="max-h-[420px] flex-1 overflow-y-auto pr-0.5">
           {/* Elevated Table Header */}
           <div className="grid grid-cols-[1fr_92px_92px_108px_124px] items-center rounded-xl bg-[#211B16] px-3.5 py-2 font-eyebrow text-[10px] font-semibold text-[#9E8F7D]">
             <span>Nominee</span>

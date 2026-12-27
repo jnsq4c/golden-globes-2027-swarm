@@ -7,9 +7,10 @@
   "scripts": {
     "dev": "vite",
     "dev:server": "node server.mjs",
-    "build": "tsc && vite build",
+    "build": "node scripts/check-ui-layout.mjs && tsc && vite build",
     "preview": "vite preview",
     "start": "node server.mjs",
+    "check:ui": "node scripts/check-ui-layout.mjs",
     "generate-replays": "node scripts/generate-replays.mjs",
     "validate-replays": "node scripts/validate-replays.mjs",
     "sweep": "node scripts/run-sweep.mjs",

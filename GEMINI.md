@@ -3,6 +3,7 @@
 ## Theme & Presentation
 - **Theme**: Visual, runnable AI builds designed for high-signal interactive exploration and 16:9 horizontal (`1920x1080`) X screen recording.
 - **Frame 1 Rule**: Every app opens directly into active motion and interactive state on Frame 1 — no landing page, splash screen, marketing hero, or login wall.
+- **Desktop Scroll & Viewport Resilience**: Never hard-lock desktop `html/body/#root` or `<main>` to `h-screen overflow-hidden`. Keep desktop pages vertically scrollable (`min-h-screen`, sticky top toolbar, explicit `min-h` on stacked tables/feeds alongside internal block scrolling) and verify layouts at both standard laptop height (`1440x820`) and `1920x1080`.
 
 ## Mandatory Live HUD
 - Always render a clean, unobtrusive corner HUD showing:

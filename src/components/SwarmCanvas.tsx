@@ -270,14 +270,14 @@ export const SwarmCanvas: React.FC<SwarmCanvasProps> = ({
         ctx.textAlign = 'center';
 
         // Percentage badge inside cluster core
-        ctx.font = '600 13px "IBM Plex Mono", monospace';
+        ctx.font = '600 13px ui-monospace, SFMono-Regular, Menlo, monospace';
         ctx.fillStyle = c.isLeader ? '#F2D57E' : '#F2EDE4';
         ctx.fillText(`${c.sharePct.toFixed(0)}%`, c.x, c.y + 4);
 
         // Nominee title pill below cluster
         ctx.font = c.isLeader
-          ? '700 13px "Plus Jakarta Sans", sans-serif'
-          : '600 12px "Plus Jakarta Sans", sans-serif';
+          ? '700 13px Inter, -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif'
+          : '600 12px Inter, -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif';
         const titleText = c.name.length > 24 ? c.name.slice(0, 22) + '…' : c.name;
         const textW = ctx.measureText(titleText).width;
         const pillW = Math.max(textW + 18, 96);
@@ -297,7 +297,7 @@ export const SwarmCanvas: React.FC<SwarmCanvasProps> = ({
         ctx.fillText(titleText, c.x, labelY + 2);
 
         // Subtitle: Kalshi benchmark
-        ctx.font = '500 10px "IBM Plex Mono", monospace';
+        ctx.font = '500 10px ui-monospace, SFMono-Regular, Menlo, monospace';
         ctx.fillStyle = '#939AA8';
         const sub =
           c.polymarketPct !== null

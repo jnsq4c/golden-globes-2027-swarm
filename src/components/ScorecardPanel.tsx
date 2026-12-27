@@ -175,12 +175,13 @@ export const ScorecardPanel: React.FC<ScorecardPanelProps> = ({
       {/* HEADER */}
       <div className="shrink-0">
         <div className="flex items-center justify-between gap-2">
-          <span className="font-mono-tabular text-[10px] font-semibold uppercase tracking-[0.16em] text-[#D4AF37]">
-            84th Golden Globes · v1.2 N=100 Lock
+          <span className="flex items-center gap-1.5 font-mono-tabular text-[10px] font-semibold uppercase tracking-[0.12em] text-[#D4AF37]">
+            <span className="inline-block h-1.5 w-1.5 rounded-full bg-[#E56B6F]" />
+            84th Golden Globes · Election Desk (200/200 Reporting)
           </span>
 
           <div className="flex items-center gap-1.5">
-            {/* Compact Scorecard Mode Switcher: Live Odds | v1.0 → v1.2 Diff */}
+            {/* Compact Scorecard Mode Switcher: Live Results | v1.0 → v1.2 Diff */}
             <div className="flex rounded-md border border-[#F2EDE4]/12 bg-[#141720] p-0.5">
               <button
                 id="tab-live-odds"
@@ -192,7 +193,7 @@ export const ScorecardPanel: React.FC<ScorecardPanelProps> = ({
                     : 'text-[#939AA8] hover:text-[#F2EDE4]'
                 }`}
               >
-                Live Odds
+                Live Results
               </button>
               <button
                 id="tab-v10-v12-diff"
@@ -216,11 +217,56 @@ export const ScorecardPanel: React.FC<ScorecardPanelProps> = ({
           </div>
         </div>
 
-        <h1 className="font-editorial mt-0.5 text-[24px] font-bold leading-tight tracking-tight text-[#F2EDE4]">
-          {panelTab === 'odds'
-            ? 'Voter Swarm vs. Prediction Markets'
-            : 'v1.0 → v1.1 → v1.2 (N=100) vs. Kalshi'}
-        </h1>
+        <div className="mt-1 flex items-center justify-between gap-2">
+          <h1 className="font-editorial text-[21px] font-bold leading-tight tracking-tight text-[#F2EDE4]">
+            {panelTab === 'odds'
+              ? category.name
+              : 'v1.0 → v1.1 → v1.2 (N=100) vs. Kalshi'}
+          </h1>
+          {panelTab === 'odds' && (() => {
+            const topP = activeWinProbs[sortedNominees[0]?.id] ?? 0;
+            const call =
+              topP >= 85
+                ? { text: 'SOLID', cls: 'border-[#3EC996]/50 bg-[#3EC996]/15 text-[#6EE7B7]' }
+                : topP >= 60
+                ? { text: 'LIKELY', cls: 'border-[#D4AF37]/50 bg-[#D4AF37]/15 text-[#F8E7B2]' }
+                : { text: 'TOSS-UP', cls: 'border-[#E56B6F]/50 bg-[#E56B6F]/15 text-[#FCA5A5]' };
+            return (
+              <span
+                className={`shrink-0 rounded border px-1.5 py-0.5 font-mono-tabular text-[9.5px] font-bold ${call.cls}`}
+              >
+                {call.text}
+              </span>
+            );
+          })()}
+        </div>
+
+        {panelTab === 'odds' && sortedNominees.length >= 2 && (() => {
+          const p1 = activeWinProbs[sortedNominees[0].id] ?? 0;
+          const p2 = activeWinProbs[sortedNominees[1].id] ?? 0;
+          const rest = Math.max(0, 100 - p1 - p2);
+          const margin = Number((p1 - p2).toFixed(1));
+          return (
+            <div className="mt-2">
+              <div className="mb-1 flex items-center justify-between font-mono-tabular text-[10px]">
+                <span className="truncate font-semibold text-[#F8E7B2]">
+                  {sortedNominees[0].name} {p1.toFixed(1)}% (+{margin.toFixed(1)} pts)
+                </span>
+                <span className="truncate font-semibold text-[#5CA8D6]">
+                  {sortedNominees[1].name} {p2.toFixed(1)}%
+                </span>
+              </div>
+              <div className="relative h-2.5 w-full overflow-hidden rounded-xs bg-[#1A1E29]">
+                <div className="flex h-full w-full">
+                  <div className="h-full bg-[#D4AF37]" style={{ width: `${Math.min(100, p1)}%` }} />
+                  <div className="h-full bg-[#5CA8D6]" style={{ width: `${Math.min(100 - p1, p2)}%` }} />
+                  {rest > 0 && <div className="h-full bg-[#4B5263]" style={{ width: `${rest}%` }} />}
+                </div>
+                <div className="pointer-events-none absolute top-0 bottom-0 left-1/2 w-[1.5px] -translate-x-1/2 bg-[#F2EDE4]/90" />
+              </div>
+            </div>
+          );
+        })()}
 
         {panelTab === 'odds' && (
           <div

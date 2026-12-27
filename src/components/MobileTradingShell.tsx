@@ -1,8 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Activity,
-  ArrowDownRight,
-  ArrowUpRight,
+  CheckCircle2,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
@@ -17,8 +16,8 @@ import {
   Radio,
   ShieldCheck,
   Sliders,
-  Sparkles,
-  TrendingUp,
+  Users,
+  Vote,
   X,
   Zap,
 } from 'lucide-react';
@@ -26,7 +25,6 @@ import { GLOBES_DATA, getBloc, getCategory } from '../data/globes2027';
 import {
   NEWS_SHOCK_OPTIONS,
   computeClusterLayout,
-  computeContrarianEdge,
 } from '../sim/engine';
 import type {
   BlocId,
@@ -38,7 +36,46 @@ import type {
   SyntheticVoter,
 } from '../sim/types';
 
-type MobileTab = 'markets' | 'swarm' | 'tape' | 'diff';
+type MobileTab = 'results' | 'swarm' | 'precincts' | 'diff';
+
+const CANDIDATE_COLORS = [
+  '#D4AF37', // #1 Projected Leader (Amber Gold)
+  '#5CA8D6', // #2 Challenger (Steel Blue)
+  '#3EC996', // #3 Contender (Emerald)
+  '#9D8DF1', // #4 (Muted Violet)
+  '#D98A6C', // #5 (Terracotta)
+  '#7E8594', // #6 (Neutral Slate)
+];
+
+function getRaceCall(topPct: number): {
+  label: string;
+  shortLabel: string;
+  projected: boolean;
+  badgeClass: string;
+} {
+  if (topPct >= 85) {
+    return {
+      label: 'PROJECTED WINNER',
+      shortLabel: 'SOLID',
+      projected: true,
+      badgeClass: 'border-[#3EC996]/50 bg-[#3EC996]/15 text-[#6EE7B7]',
+    };
+  }
+  if (topPct >= 60) {
+    return {
+      label: 'LIKELY LEADER',
+      shortLabel: 'LIKELY',
+      projected: false,
+      badgeClass: 'border-[#D4AF37]/50 bg-[#D4AF37]/15 text-[#F8E7B2]',
+    };
+  }
+  return {
+    label: 'TOSS-UP · TOO CLOSE TO CALL',
+    shortLabel: 'TOSS-UP',
+    projected: false,
+    badgeClass: 'border-[#E56B6F]/50 bg-[#E56B6F]/15 text-[#FCA5A5]',
+  };
+}
 
 interface MobileTradingShellProps {
   replay: ReplaySeed;
@@ -64,7 +101,7 @@ interface MobileTradingShellProps {
   onNewsShockChange: (shock: NewsShockId) => void;
 }
 
-/** Lightweight 60fps animated 200-voter swarm canvas sized cleanly for mobile cards & full-screen tab */
+/** Lightweight 60fps animated 200-voter precinct swarm canvas */
 const MobileSwarmViewport: React.FC<{
   voters: SyntheticVoter[];
   categoryId: CategoryId;
@@ -76,7 +113,7 @@ const MobileSwarmViewport: React.FC<{
   const containerRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const votersRef = useRef<SyntheticVoter[]>(voters);
-  const [dims, setDims] = useState({ width: 360, height: compact ? 156 : 360 });
+  const [dims, setDims] = useState({ width: 360, height: compact ? 148 : 340 });
 
   useEffect(() => {
     const prevById = new Map(votersRef.current.map((v) => [v.id, v]));
@@ -92,7 +129,7 @@ const MobileSwarmViewport: React.FC<{
     const ro = new ResizeObserver((entries) => {
       for (const entry of entries) {
         const w = Math.max(260, Math.floor(entry.contentRect.width));
-        const h = Math.max(compact ? 140 : 280, Math.floor(entry.contentRect.height));
+        const h = Math.max(compact ? 136 : 240, Math.floor(entry.contentRect.height));
         setDims({ width: w, height: h });
       }
     });
@@ -122,7 +159,6 @@ const MobileSwarmViewport: React.FC<{
     const tick = () => {
       ctx.clearRect(0, 0, dims.width, dims.height);
 
-      // Subtle radial depth glow
       const bg = ctx.createRadialGradient(
         dims.width * 0.5,
         dims.height * 0.48,
@@ -131,12 +167,11 @@ const MobileSwarmViewport: React.FC<{
         dims.height * 0.48,
         Math.max(dims.width, dims.height) * 0.65
       );
-      bg.addColorStop(0, 'rgba(212, 175, 55, 0.05)');
+      bg.addColorStop(0, 'rgba(212, 175, 55, 0.045)');
       bg.addColorStop(1, 'rgba(11, 12, 15, 0)');
       ctx.fillStyle = bg;
       ctx.fillRect(0, 0, dims.width, dims.height);
 
-      // Draw contender cluster rings & compact labels
       for (const cl of clusters) {
         const radius = compact
           ? Math.max(16, cl.targetRadius * 0.44)
@@ -154,19 +189,18 @@ const MobileSwarmViewport: React.FC<{
         ctx.textAlign = 'center';
         ctx.fillStyle = cl.isLeader ? '#F8E7B2' : '#B7BDCB';
         ctx.font = compact
-          ? '600 9.5px "Plus Jakarta Sans", system-ui, sans-serif'
-          : '600 11px "Plus Jakarta Sans", system-ui, sans-serif';
+          ? '600 9.5px Inter, -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif'
+          : '600 11px Inter, -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif';
         const shortLabel = cl.name.length > 14 ? cl.name.slice(0, 13) + '…' : cl.name;
         ctx.fillText(shortLabel, cl.x, cl.y - radius - 5);
 
         ctx.fillStyle = cl.isLeader ? '#D4AF37' : '#858C9B';
         ctx.font = compact
-          ? '600 9px "IBM Plex Mono", monospace'
-          : '600 10px "IBM Plex Mono", monospace';
+          ? '600 9px ui-monospace, SFMono-Regular, Menlo, monospace'
+          : '600 10px ui-monospace, SFMono-Regular, Menlo, monospace';
         ctx.fillText(`${cl.sharePct.toFixed(0)}%`, cl.x, cl.y + radius + 11);
       }
 
-      // Update & draw 200 voter particles
       const list = votersRef.current;
       for (let i = 0; i < list.length; i++) {
         const v = list[i];
@@ -256,10 +290,10 @@ export const MobileTradingShell: React.FC<MobileTradingShellProps> = ({
   newsShock,
   onNewsShockChange,
 }) => {
-  const [activeTab, setActiveTab] = useState<MobileTab>('markets');
+  const [activeTab, setActiveTab] = useState<MobileTab>('results');
   const [expandedNomId, setExpandedNomId] = useState<string | null>(null);
   const [selectedBlocId, setSelectedBlocId] = useState<BlocId>('BLOC_01');
-  const [isMarketPickerOpen, setIsMarketPickerOpen] = useState<boolean>(false);
+  const [isRaceDrawerOpen, setIsRaceDrawerOpen] = useState<boolean>(false);
 
   const category = getCategory(categoryId);
   const catIdx = GLOBES_DATA.categories.findIndex((c) => c.id === categoryId);
@@ -292,12 +326,12 @@ export const MobileTradingShell: React.FC<MobileTradingShellProps> = ({
   }, [category, activeWinProbs]);
 
   const leader = sortedNominees[0];
-  const leaderSwarm = activeWinProbs[leader.id] ?? 0;
-  const leaderEdge = Number((leaderSwarm - leader.kalshi).toFixed(1));
-  const contrarianEdge = useMemo(
-    () => computeContrarianEdge(categoryId, activeWinProbs),
-    [categoryId, activeWinProbs]
-  );
+  const runnerUp = sortedNominees[1];
+  const leaderPct = activeWinProbs[leader.id] ?? 0;
+  const runnerUpPct = runnerUp ? activeWinProbs[runnerUp.id] ?? 0 : 0;
+  const othersPct = Math.max(0, Number((100 - leaderPct - runnerUpPct).toFixed(1)));
+  const leadMargin = Number((leaderPct - runnerUpPct).toFixed(1));
+  const raceCall = getRaceCall(leaderPct);
 
   const apiCostLabel =
     mode === 'live'
@@ -349,21 +383,21 @@ export const MobileTradingShell: React.FC<MobileTradingShellProps> = ({
 
   return (
     <div className="relative flex h-[100dvh] w-full flex-col bg-[#0B0C0F] text-[#F2EDE4] lg:hidden">
-      {/* TOP STICKY TRADING APP HUD BAR */}
+      {/* TOP ELECTION DESK LIVE BANNER */}
       <header className="shrink-0 border-b border-[#F2EDE4]/10 bg-[#0E1016]/95 px-3.5 pt-2.5 pb-2 backdrop-blur-md">
         <div className="flex items-center justify-between gap-2">
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-1.5">
-              <span className="inline-block h-2 w-2 shrink-0 rounded-full bg-[#3EC996] shadow-[0_0_8px_#3EC996]" />
-              <span className="font-mono-tabular text-[10px] font-bold uppercase tracking-[0.12em] text-[#D4AF37]">
-                GLOBES 2027 · v1.2
+              <span className="inline-block h-2 w-2 shrink-0 rounded-full bg-[#E56B6F] shadow-[0_0_8px_#E56B6F]" />
+              <span className="text-[10.5px] font-bold uppercase tracking-[0.1em] text-[#F2EDE4]">
+                84th Globes · Live Results
               </span>
               <span className="rounded bg-[#171B24] px-1.5 py-0.5 font-mono-tabular text-[9px] text-[#9AA1B0]">
                 R{currentRound.roundNumber}/4
               </span>
             </div>
             <div className="mt-0.5 whitespace-nowrap font-mono-tabular text-[9.5px] text-[#8E95A4]">
-              200v · {replay.model.replace('gemini-', '')} · {apiCostLabel}
+              200/200 reporting · {replay.model.replace('gemini-', '')} · {apiCostLabel}
             </div>
           </div>
 
@@ -371,10 +405,10 @@ export const MobileTradingShell: React.FC<MobileTradingShellProps> = ({
             type="button"
             onClick={onToggleMode}
             disabled={isLiveLoading}
-            className={`shrink-0 flex items-center gap-1.5 rounded-full border px-2.5 py-1 font-mono-tabular text-[10px] font-bold transition ${
+            className={`shrink-0 flex items-center gap-1.5 rounded-md border px-2.5 py-1 font-mono-tabular text-[10px] font-bold transition ${
               mode === 'live'
                 ? 'border-[#3EC996]/60 bg-[#3EC996]/18 text-[#6EE7B7]'
-                : 'border-[#D4AF37]/45 bg-[#D4AF37]/12 text-[#F8E7B2]'
+                : 'border-[#F2EDE4]/20 bg-[#171B24] text-[#E6E8EE]'
             }`}
           >
             <Radio className="h-3 w-3" />
@@ -382,25 +416,25 @@ export const MobileTradingShell: React.FC<MobileTradingShellProps> = ({
           </button>
         </div>
 
-        {/* TRADING-APP MARKET SWITCHER BAR (Prev / Watchlist Sheet Trigger / Next) */}
+        {/* ELECTION RACE SWITCHER BAR (Prev / All 7 Races Drawer / Next) */}
         <div className="mt-2 flex items-center gap-1.5">
           <button
             type="button"
             onClick={() => handleStepCategory(-1)}
-            aria-label="Previous market"
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#F2EDE4]/10 bg-[#141720] text-[#B8BECB] active:bg-[#1D2230]"
+            aria-label="Previous race"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-[#F2EDE4]/10 bg-[#141720] text-[#B8BECB] active:bg-[#1D2230]"
           >
             <ChevronLeft className="h-4 w-4" />
           </button>
 
           <button
             type="button"
-            onClick={() => setIsMarketPickerOpen(true)}
-            className="flex h-8 min-w-0 flex-1 items-center justify-between gap-2 rounded-lg border border-[#D4AF37]/45 bg-[#151822] px-2.5 text-left active:bg-[#1C202E]"
+            onClick={() => setIsRaceDrawerOpen(true)}
+            className="flex h-8 min-w-0 flex-1 items-center justify-between gap-2 rounded-md border border-[#F2EDE4]/16 bg-[#151822] px-2.5 text-left active:bg-[#1C202E]"
           >
             <div className="flex items-center gap-1.5 min-w-0">
               <LayoutGrid className="h-3.5 w-3.5 shrink-0 text-[#D4AF37]" />
-              <span className="truncate text-[11.5px] font-bold text-[#F2EDE4]">
+              <span className="truncate text-[12px] font-semibold text-[#F2EDE4]">
                 {category.shortName}
               </span>
               <span className="font-mono-tabular text-[10px] text-[#7E8594]">
@@ -408,16 +442,10 @@ export const MobileTradingShell: React.FC<MobileTradingShellProps> = ({
               </span>
             </div>
             <div className="flex shrink-0 items-center gap-1.5">
-              <span className="font-mono-tabular text-[11px] font-bold text-[#F8E7B2]">
-                {leaderSwarm.toFixed(0)}¢
-              </span>
               <span
-                className={`font-mono-tabular text-[10px] font-bold ${
-                  leaderEdge >= 0 ? 'text-[#3EC996]' : 'text-[#E56B6F]'
-                }`}
+                className={`rounded border px-1.5 py-0.5 font-mono-tabular text-[9px] font-bold ${raceCall.badgeClass}`}
               >
-                {leaderEdge >= 0 ? '+' : ''}
-                {leaderEdge.toFixed(0)}pp
+                {raceCall.shortLabel}
               </span>
               <ChevronDown className="h-3.5 w-3.5 text-[#9AA1B0]" />
             </div>
@@ -426,8 +454,8 @@ export const MobileTradingShell: React.FC<MobileTradingShellProps> = ({
           <button
             type="button"
             onClick={() => handleStepCategory(1)}
-            aria-label="Next market"
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#F2EDE4]/10 bg-[#141720] text-[#B8BECB] active:bg-[#1D2230]"
+            aria-label="Next race"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-[#F2EDE4]/10 bg-[#141720] text-[#B8BECB] active:bg-[#1D2230]"
           >
             <ChevronRight className="h-4 w-4" />
           </button>
@@ -442,88 +470,108 @@ export const MobileTradingShell: React.FC<MobileTradingShellProps> = ({
 
       {/* SCROLLABLE MAIN TAB VIEWPORT */}
       <div className="min-h-0 flex-1 overflow-y-auto px-3.5 py-3">
-        {/* === TAB 1: MARKETS (TRADING APP ORDER BOOK + LIVE MINI SWARM) === */}
-        {activeTab === 'markets' && (
+        {/* === TAB 1: ELECTION RESULTS PAGE === */}
+        {activeTab === 'results' && (
           <div className="space-y-3 pb-4">
-            {/* HERO CONTRACT CARD + FRAME-1 LIVING SWARM STRIP */}
-            <section className="overflow-hidden rounded-2xl border border-[#F2EDE4]/12 bg-gradient-to-b from-[#151822] to-[#101218]">
-              <div className="px-3.5 pt-3 pb-2">
-                <div className="flex items-start justify-between gap-2">
-                  <div>
-                    <div className="flex items-center gap-1.5">
-                      <span className="font-mono-tabular text-[10px] font-semibold uppercase tracking-[0.12em] text-[#9AA1B0]">
-                        {category.name}
-                      </span>
-                      {newsShock !== 'NONE' && (
-                        <span className="rounded bg-[#E56B6F]/20 px-1.5 py-0.5 font-mono-tabular text-[9px] font-bold text-[#F49A9D]">
-                          SHOCK ON
-                        </span>
-                      )}
-                    </div>
-                    <h1 className="font-editorial mt-0.5 text-[22px] font-bold leading-tight text-[#F2EDE4]">
-                      {leader.name}
-                    </h1>
-                    <p className="text-[11px] text-[#8E95A4]">
-                      {leader.film} · {leader.distributor}
-                    </p>
-                  </div>
-
-                  <div className="text-right">
-                    <div className="font-mono-tabular text-[26px] font-bold leading-none text-[#F8E7B2]">
-                      {leaderSwarm.toFixed(1)}
-                      <span className="text-[14px] text-[#D4AF37]">%</span>
-                    </div>
-                    <div
-                      className={`mt-1 inline-flex items-center gap-0.5 rounded-full px-2 py-0.5 font-mono-tabular text-[10px] font-bold ${
-                        leaderEdge >= 0
-                          ? 'bg-[#3EC996]/15 text-[#3EC996]'
-                          : 'bg-[#E56B6F]/15 text-[#E56B6F]'
-                      }`}
-                    >
-                      {leaderEdge >= 0 ? (
-                        <ArrowUpRight className="h-3 w-3" />
-                      ) : (
-                        <ArrowDownRight className="h-3 w-3" />
-                      )}
-                      {leaderEdge >= 0 ? '+' : ''}
-                      {leaderEdge.toFixed(1)}pp vs Kalshi
-                    </div>
-                  </div>
+            {/* RACE CALL + HEAD-TO-HEAD MARGIN BAR + MINI PRECINCT SWARM */}
+            <section className="overflow-hidden rounded-xl border border-[#F2EDE4]/12 bg-[#11141C]">
+              <div className="px-3.5 pt-3 pb-2.5">
+                {/* Race Rating Header */}
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#9AA1B0]">
+                    {category.name}
+                  </span>
+                  <span
+                    className={`inline-flex items-center gap-1 rounded border px-1.5 py-0.5 font-mono-tabular text-[9px] font-bold ${raceCall.badgeClass}`}
+                  >
+                    {raceCall.projected && <CheckCircle2 className="h-2.5 w-2.5" />}
+                    {raceCall.shortLabel}
+                  </span>
                 </div>
 
-                {/* Kalshi / Polymarket / Top Edge Strip */}
-                <div className="mt-2.5 grid grid-cols-3 gap-1.5">
-                  <div className="rounded-lg border border-[#F2EDE4]/8 bg-[#0D0F14]/80 px-2.5 py-1.5">
-                    <div className="font-mono-tabular text-[9px] uppercase text-[#7E8594]">
-                      Kalshi YES
+                {/* Head-to-Head Leader vs Runner-Up Callout */}
+                <div className="mt-2 flex items-end justify-between gap-2">
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-1.5">
+                      <span
+                        className="inline-block h-2.5 w-2.5 shrink-0 rounded-xs"
+                        style={{ backgroundColor: CANDIDATE_COLORS[0] }}
+                      />
+                      <span className="truncate text-[17px] font-bold tracking-tight text-[#F2EDE4]">
+                        {leader.name}
+                      </span>
                     </div>
-                    <div className="font-mono-tabular text-[13px] font-bold text-[#F2EDE4]">
-                      {leader.kalshi}¢
-                    </div>
-                  </div>
-                  <div className="rounded-lg border border-[#F2EDE4]/8 bg-[#0D0F14]/80 px-2.5 py-1.5">
-                    <div className="font-mono-tabular text-[9px] uppercase text-[#7E8594]">
-                      Polymarket
-                    </div>
-                    <div className="font-mono-tabular text-[13px] font-bold text-[#F2EDE4]">
-                      {leader.polymarket != null ? `${leader.polymarket}¢` : '—'}
-                    </div>
-                  </div>
-                  <div className="rounded-lg border border-[#D4AF37]/25 bg-[#D4AF37]/8 px-2.5 py-1.5">
-                    <div className="font-mono-tabular text-[9px] uppercase text-[#D4AF37]">
-                      Max Alpha
-                    </div>
-                    <div className="truncate font-mono-tabular text-[12px] font-bold text-[#F8E7B2]">
-                      {contrarianEdge.deltaVsKalshi >= 0 ? '+' : ''}
-                      {contrarianEdge.deltaVsKalshi.toFixed(1)}pp
+                    <div className="mt-0.5 font-mono-tabular text-[11px] font-semibold text-[#D4AF37]">
+                      {leaderPct.toFixed(1)}%
+                      <span className="ml-1.5 font-sans text-[10.5px] font-normal text-[#8E95A4]">
+                        (+{leadMargin.toFixed(1)} pts)
+                      </span>
                     </div>
                   </div>
+
+                  {runnerUp && (
+                    <div className="min-w-0 text-right">
+                      <div className="flex items-center justify-end gap-1.5">
+                        <span className="truncate text-[13px] font-semibold text-[#CBD1DC]">
+                          {runnerUp.name}
+                        </span>
+                        <span
+                          className="inline-block h-2.5 w-2.5 shrink-0 rounded-xs"
+                          style={{ backgroundColor: CANDIDATE_COLORS[1] }}
+                        />
+                      </div>
+                      <div className="mt-0.5 font-mono-tabular text-[11px] font-semibold text-[#5CA8D6]">
+                        {runnerUpPct.toFixed(1)}%
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                {/* Iconic AP / NYT Stacked Election Margin Bar with 50% Midpoint Line */}
+                <div className="relative mt-2.5 h-3 w-full overflow-hidden rounded-sm bg-[#1B1F2A]">
+                  <div className="flex h-full w-full">
+                    <div
+                      className="h-full transition-all duration-300"
+                      style={{
+                        width: `${Math.min(100, leaderPct)}%`,
+                        backgroundColor: CANDIDATE_COLORS[0],
+                      }}
+                    />
+                    <div
+                      className="h-full transition-all duration-300"
+                      style={{
+                        width: `${Math.min(100 - leaderPct, runnerUpPct)}%`,
+                        backgroundColor: CANDIDATE_COLORS[1],
+                      }}
+                    />
+                    {othersPct > 0 && (
+                      <div
+                        className="h-full bg-[#4B5263] transition-all duration-300"
+                        style={{ width: `${othersPct}%` }}
+                      />
+                    )}
+                  </div>
+                  {/* 50% Majority / Plurality Tick */}
+                  <div
+                    className="pointer-events-none absolute top-0 bottom-0 left-1/2 w-[1.5px] -translate-x-1/2 bg-[#F2EDE4]/90"
+                    title="50% threshold"
+                  />
+                </div>
+
+                <div className="mt-1.5 flex items-center justify-between font-mono-tabular text-[9.5px] text-[#8E95A4]">
+                  <span>
+                    {scenarioId === 'baseline-consensus' && newsShock === 'NONE'
+                      ? 'N=100 Monte Carlo Forecast'
+                      : `Scenario · ${newsShock !== 'NONE' ? newsShock : scenarioId}`}
+                  </span>
+                  <span>50% mark</span>
+                  <span>Kalshi Vol {category.kalshiVolume}</span>
                 </div>
               </div>
 
-              {/* Embedded Live 200-Voter Swarm Canvas Strip (Frame-1 Living Motion) */}
-              <div className="border-t border-[#F2EDE4]/8 bg-[#0B0C0F]/80">
-                <div className="h-[148px] w-full">
+              {/* Embedded Live 200-Voter Precinct Swarm Canvas Strip */}
+              <div className="border-t border-[#F2EDE4]/8 bg-[#0B0C0F]/85">
+                <div className="h-[144px] w-full">
                   <MobileSwarmViewport
                     voters={voters}
                     categoryId={categoryId}
@@ -531,30 +579,151 @@ export const MobileTradingShell: React.FC<MobileTradingShellProps> = ({
                     compact
                   />
                 </div>
-                <div className="flex items-center justify-between border-t border-[#F2EDE4]/6 bg-[#0E1016]/90 px-3 py-1.5">
-                  <span className="font-mono-tabular text-[9.5px] text-[#A2A9B8]">
+                <div className="flex items-center justify-between border-t border-[#F2EDE4]/8 bg-[#0E1016] px-3 py-1.5">
+                  <span className="font-mono-tabular text-[9.5px] text-[#9AA1B0]">
                     R{currentRound.roundNumber}/4 · {currentRound.phaseName} ({currentRound.dateLabel})
                   </span>
                   <button
                     type="button"
                     onClick={() => setActiveTab('swarm')}
-                    className="rounded-full border border-[#D4AF37]/40 bg-[#141720] px-2 py-0.5 font-mono-tabular text-[9.5px] font-semibold text-[#F8E7B2]"
+                    className="rounded border border-[#F2EDE4]/18 bg-[#151822] px-2 py-0.5 font-mono-tabular text-[9.5px] font-semibold text-[#F2EDE4]"
                   >
-                    Expand Swarm →
+                    Live Swarm →
                   </button>
                 </div>
               </div>
             </section>
 
-            {/* INJECT NEWS SHOCK 2-COLUMN GRID (No horizontal scrolling) */}
-            <section className="rounded-xl border border-[#F2EDE4]/10 bg-[#12151D] p-2.5">
+            {/* OFFICIAL CANDIDATE RESULTS TABLE (AP / NYT STYLE) */}
+            <section className="overflow-hidden rounded-xl border border-[#F2EDE4]/12 bg-[#11141C]">
+              <div className="grid grid-cols-[1fr_54px_50px_52px] items-center gap-1 border-b border-[#F2EDE4]/10 bg-[#161923] px-3 py-2 font-mono-tabular text-[9.5px] font-bold uppercase tracking-wider text-[#8E95A4]">
+                <span>Candidate</span>
+                <span className="text-right">Swarm</span>
+                <span className="text-right">Kalshi</span>
+                <span className="text-right">Diff</span>
+              </div>
+
+              <div className="divide-y divide-[#F2EDE4]/8">
+                {sortedNominees.map((nom, idx) => {
+                  const swarmPct = activeWinProbs[nom.id] ?? 0;
+                  const liveShare = roundShares[nom.id] ?? 0;
+                  const edge = Number((swarmPct - nom.kalshi).toFixed(1));
+                  const isExpanded = expandedNomId === nom.id;
+                  const accentColor = CANDIDATE_COLORS[idx] ?? '#7E8594';
+                  const isProjected = idx === 0 && raceCall.projected;
+
+                  return (
+                    <div key={nom.id} className="bg-[#11141C]">
+                      <button
+                        type="button"
+                        onClick={() => setExpandedNomId(isExpanded ? null : nom.id)}
+                        className="relative w-full px-3 py-2.5 text-left active:bg-[#171B26]"
+                      >
+                        {/* Left candidate party/rank color bar */}
+                        <span
+                          className="absolute top-2 bottom-2 left-0 w-[3px] rounded-r"
+                          style={{ backgroundColor: accentColor }}
+                        />
+
+                        <div className="grid grid-cols-[1fr_54px_50px_52px] items-center gap-1">
+                          <div className="min-w-0 pr-1">
+                            <div className="flex items-center gap-1">
+                              {isProjected && (
+                                <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[#3EC996]" />
+                              )}
+                              <span className="truncate text-[13px] font-bold text-[#F2EDE4]">
+                                {nom.name}
+                              </span>
+                              {isExpanded ? (
+                                <ChevronUp className="h-3 w-3 shrink-0 text-[#7E8594]" />
+                              ) : (
+                                <ChevronDown className="h-3 w-3 shrink-0 text-[#7E8594]" />
+                              )}
+                            </div>
+                            <div className="truncate text-[10.5px] text-[#8E95A4]">
+                              {nom.film} · {nom.distributor}
+                            </div>
+                          </div>
+
+                          <div className="text-right font-mono-tabular">
+                            <div className="text-[13px] font-bold text-[#F2EDE4]">
+                              {swarmPct.toFixed(1)}%
+                            </div>
+                            <div className="text-[9px] text-[#7E8594]">
+                              R{currentRound.roundNumber} {liveShare.toFixed(0)}%
+                            </div>
+                          </div>
+
+                          <div className="text-right font-mono-tabular">
+                            <div className="text-[12px] font-semibold text-[#B8BECB]">
+                              {nom.kalshi}%
+                            </div>
+                            <div className="text-[9px] text-[#7E8594]">
+                              {nom.polymarket != null ? `P ${nom.polymarket}%` : 'P —'}
+                            </div>
+                          </div>
+
+                          <div className="text-right font-mono-tabular">
+                            <span
+                              className={`inline-block rounded px-1.5 py-0.5 text-[10.5px] font-bold ${
+                                edge >= 0
+                                  ? 'bg-[#3EC996]/14 text-[#3EC996]'
+                                  : 'bg-[#E56B6F]/14 text-[#E56B6F]'
+                              }`}
+                            >
+                              {edge >= 0 ? '+' : ''}
+                              {edge.toFixed(1)}
+                            </span>
+                          </div>
+                        </div>
+
+                        {/* Horizontal Ballot Share Bar with Kalshi Marker */}
+                        <div className="relative mt-2 h-1.5 w-full overflow-hidden rounded-xs bg-[#1C202B]">
+                          <div
+                            className="h-full transition-all duration-300"
+                            style={{
+                              width: `${Math.min(100, Math.max(0.5, swarmPct))}%`,
+                              backgroundColor: accentColor,
+                            }}
+                          />
+                          <div
+                            className="absolute top-0 h-full w-0.5 bg-[#F2EDE4]/85"
+                            style={{ left: `${Math.min(99, Math.max(1, nom.kalshi))}%` }}
+                          />
+                        </div>
+                      </button>
+
+                      {isExpanded && (
+                        <div className="border-t border-[#F2EDE4]/8 bg-[#0D0F15] px-3.5 py-2.5 text-[11px] space-y-1.5">
+                          <div>
+                            <span className="font-mono-tabular text-[9.5px] font-bold uppercase text-[#D4AF37]">
+                              Pre-Jan 2 Precursors:{' '}
+                            </span>
+                            <span className="text-[#CBD1DC]">{nom.precursors}</span>
+                          </div>
+                          <div>
+                            <span className="font-mono-tabular text-[9.5px] font-bold uppercase text-[#5CA8D6]">
+                              Path to Victory:{' '}
+                            </span>
+                            <span className="text-[#A8AEBC]">{nom.winPath}</span>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </section>
+
+            {/* LATE-DEC NEWS SHOCKS (2-COLUMN GRID) */}
+            <section className="rounded-xl border border-[#F2EDE4]/10 bg-[#11141C] p-2.5">
               <div className="mb-1.5 flex items-center justify-between">
-                <span className="flex items-center gap-1 font-mono-tabular text-[10px] font-bold uppercase tracking-[0.12em] text-[#D4AF37]">
+                <span className="flex items-center gap-1 font-mono-tabular text-[10px] font-bold uppercase tracking-[0.08em] text-[#D4AF37]">
                   <Zap className="h-3 w-3" />
-                  Inject Late-Dec News Shock
+                  Breaking News Shocks (What-If)
                 </span>
                 <span className="font-mono-tabular text-[9.5px] text-[#7E8594]">
-                  Pre-Jan 2 Lock
+                  Pre-Jan 2 Cutoff
                 </span>
               </div>
               <div className="grid grid-cols-2 gap-1.5">
@@ -565,12 +734,12 @@ export const MobileTradingShell: React.FC<MobileTradingShellProps> = ({
                       key={opt.id}
                       type="button"
                       onClick={() => onNewsShockChange(opt.id)}
-                      className={`${idx === 0 ? 'col-span-2' : ''} rounded-lg border px-2.5 py-1.5 text-left font-mono-tabular text-[10.5px] font-semibold transition ${
+                      className={`${idx === 0 ? 'col-span-2' : ''} rounded-md border px-2.5 py-1.5 text-left text-[11px] font-semibold transition ${
                         active
                           ? opt.id === 'NONE'
-                            ? 'border-[#D4AF37]/60 bg-[#D4AF37]/20 text-[#F8E7B2]'
-                            : 'border-[#E56B6F]/70 bg-[#E56B6F]/20 text-[#FFD0D2]'
-                          : 'border-[#F2EDE4]/10 bg-[#171B24] text-[#9AA1B0]'
+                            ? 'border-[#D4AF37]/60 bg-[#D4AF37]/16 text-[#F8E7B2]'
+                            : 'border-[#E56B6F]/70 bg-[#E56B6F]/18 text-[#FFD0D2]'
+                          : 'border-[#F2EDE4]/10 bg-[#161A24] text-[#9AA1B0]'
                       }`}
                     >
                       {opt.shortLabel}
@@ -580,127 +749,11 @@ export const MobileTradingShell: React.FC<MobileTradingShellProps> = ({
               </div>
             </section>
 
-            {/* CONTRACT ORDER BOOK LIST */}
-            <section className="space-y-2">
-              <div className="flex items-center justify-between px-0.5">
-                <span className="font-mono-tabular text-[10px] font-bold uppercase tracking-[0.12em] text-[#9AA1B0]">
-                  Contracts · Swarm vs. Markets
-                </span>
-                <span className="font-mono-tabular text-[10px] text-[#7E8594]">
-                  Tap card for catalysts
-                </span>
-              </div>
-
-              {sortedNominees.map((nom, idx) => {
-                const swarmPct = activeWinProbs[nom.id] ?? 0;
-                const liveShare = roundShares[nom.id] ?? 0;
-                const edge = Number((swarmPct - nom.kalshi).toFixed(1));
-                const isExpanded = expandedNomId === nom.id;
-                const isLeader = idx === 0;
-
-                return (
-                  <div
-                    key={nom.id}
-                    className={`overflow-hidden rounded-xl border transition ${
-                      isLeader
-                        ? 'border-[#D4AF37]/40 bg-[#151822]'
-                        : 'border-[#F2EDE4]/10 bg-[#11141C]'
-                    }`}
-                  >
-                    <button
-                      type="button"
-                      onClick={() => setExpandedNomId(isExpanded ? null : nom.id)}
-                      className="w-full px-3 py-2.5 text-left"
-                    >
-                      <div className="flex items-center justify-between gap-2">
-                        <div className="min-w-0 flex-1">
-                          <div className="flex items-center gap-1.5">
-                            <span className="truncate text-[13.5px] font-bold text-[#F2EDE4]">
-                              {nom.name}
-                            </span>
-                            {isExpanded ? (
-                              <ChevronUp className="h-3.5 w-3.5 shrink-0 text-[#7E8594]" />
-                            ) : (
-                              <ChevronDown className="h-3.5 w-3.5 shrink-0 text-[#7E8594]" />
-                            )}
-                          </div>
-                          <div className="truncate text-[11px] text-[#8E95A4]">
-                            {nom.film} · {nom.distributor} · R{currentRound.roundNumber} share{' '}
-                            {liveShare.toFixed(0)}%
-                          </div>
-                        </div>
-
-                        {/* Trading YES Price Pill + Edge */}
-                        <div className="flex shrink-0 items-center gap-2">
-                          <div className="text-right">
-                            <div className="font-mono-tabular text-[10px] text-[#8E95A4]">
-                              K {nom.kalshi}¢
-                              {nom.polymarket != null ? ` · P ${nom.polymarket}¢` : ''}
-                            </div>
-                            <div
-                              className={`font-mono-tabular text-[10.5px] font-bold ${
-                                edge >= 0 ? 'text-[#3EC996]' : 'text-[#E56B6F]'
-                              }`}
-                            >
-                              {edge >= 0 ? '+' : ''}
-                              {edge.toFixed(1)}pp
-                            </div>
-                          </div>
-
-                          <div
-                            className={`min-w-[58px] rounded-lg border px-2 py-1.5 text-center font-mono-tabular text-[13px] font-bold ${
-                              isLeader
-                                ? 'border-[#D4AF37]/60 bg-[#D4AF37]/20 text-[#F8E7B2]'
-                                : 'border-[#3EC996]/30 bg-[#3EC996]/12 text-[#7CE5BC]'
-                            }`}
-                          >
-                            {swarmPct.toFixed(0)}¢
-                          </div>
-                        </div>
-                      </div>
-
-                      {/* Sleek Probability Bar (Swarm vs Kalshi tick) */}
-                      <div className="relative mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[#1C202B]">
-                        <div
-                          className={`h-full rounded-full transition-all duration-300 ${
-                            isLeader ? 'bg-[#D4AF37]' : 'bg-[#3EC996]/75'
-                          }`}
-                          style={{ width: `${Math.min(100, Math.max(1, swarmPct))}%` }}
-                        />
-                        <div
-                          className="absolute top-0 h-full w-0.5 bg-[#F2EDE4]/85"
-                          style={{ left: `${Math.min(99, Math.max(1, nom.kalshi))}%` }}
-                          title={`Kalshi ${nom.kalshi}%`}
-                        />
-                      </div>
-                    </button>
-
-                    {isExpanded && (
-                      <div className="border-t border-[#F2EDE4]/8 bg-[#0D0F15] px-3 py-2.5 text-[11px] space-y-1.5">
-                        <div>
-                          <span className="font-mono-tabular text-[9.5px] uppercase text-[#D4AF37]">
-                            Pre-Jan 2 Precursors:{' '}
-                          </span>
-                          <span className="text-[#CBD1DC]">{nom.precursors}</span>
-                        </div>
-                        <div>
-                          <span className="font-mono-tabular text-[9.5px] uppercase text-[#3EC996]">
-                            Win Path:{' '}
-                          </span>
-                          <span className="text-[#A8AEBC]">{nom.winPath}</span>
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
-            </section>
-
-            {/* SCENARIO STRESS TESTS */}
-            <section className="rounded-xl border border-[#F2EDE4]/10 bg-[#12151D] p-2.5">
-              <div className="mb-1.5 flex items-center gap-1 font-mono-tabular text-[10px] font-bold uppercase tracking-[0.12em] text-[#9AA1B0]">
-                <Sliders className="h-3 w-3 text-[#D4AF37]" />
-                Stress-Test Scenarios
+            {/* ELECTORATE SCENARIO MODELS (2-COLUMN GRID) */}
+            <section className="rounded-xl border border-[#F2EDE4]/10 bg-[#11141C] p-2.5">
+              <div className="mb-1.5 flex items-center gap-1 font-mono-tabular text-[10px] font-bold uppercase tracking-[0.08em] text-[#9AA1B0]">
+                <Sliders className="h-3 w-3 text-[#5CA8D6]" />
+                Turnout & Electorate Scenarios
               </div>
               <div className="grid grid-cols-2 gap-1.5">
                 {GLOBES_DATA.scenarios.map((sc) => {
@@ -710,9 +763,9 @@ export const MobileTradingShell: React.FC<MobileTradingShellProps> = ({
                       key={sc.id}
                       type="button"
                       onClick={() => onSelectScenario(sc.id)}
-                      className={`rounded-lg border px-2.5 py-2 text-left text-[11px] font-semibold transition ${
+                      className={`rounded-md border px-2.5 py-2 text-left text-[11px] font-semibold transition ${
                         active
-                          ? 'border-[#D4AF37]/60 bg-[#D4AF37]/16 text-[#F8E7B2]'
+                          ? 'border-[#5CA8D6]/65 bg-[#5CA8D6]/16 text-[#E2F1FA]'
                           : 'border-[#F2EDE4]/8 bg-[#161923] text-[#9AA1B0]'
                       }`}
                     >
@@ -725,17 +778,17 @@ export const MobileTradingShell: React.FC<MobileTradingShellProps> = ({
           </div>
         )}
 
-        {/* === TAB 2: FULL-SCREEN INTERACTIVE SWARM CANVAS === */}
+        {/* === TAB 2: LIVE SWARM CANVAS === */}
         {activeTab === 'swarm' && (
           <div className="flex h-full flex-col gap-2 pb-2">
             {/* Playback + Labeled 4-Round Voting Timeline (R1-R4) */}
-            <div className="rounded-xl border border-[#F2EDE4]/10 bg-[#12151D] p-2 space-y-1.5">
+            <div className="rounded-xl border border-[#F2EDE4]/10 bg-[#11141C] p-2 space-y-1.5">
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-1.5">
                   <button
                     type="button"
                     onClick={onTogglePlay}
-                    className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#D4AF37] text-[#0B0C0F]"
+                    className="flex h-7 w-7 items-center justify-center rounded-md bg-[#D4AF37] text-[#0B0C0F]"
                     aria-label={isPlaying ? 'Pause simulation' : 'Play simulation'}
                   >
                     {isPlaying ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
@@ -743,7 +796,7 @@ export const MobileTradingShell: React.FC<MobileTradingShellProps> = ({
                   <button
                     type="button"
                     onClick={onCycleSpeed}
-                    className="rounded-lg border border-[#F2EDE4]/12 bg-[#171B24] px-2 py-1 font-mono-tabular text-[10px] font-bold text-[#F2EDE4]"
+                    className="rounded-md border border-[#F2EDE4]/12 bg-[#171B24] px-2 py-1 font-mono-tabular text-[10px] font-bold text-[#F2EDE4]"
                   >
                     {playbackSpeed}x
                   </button>
@@ -779,7 +832,7 @@ export const MobileTradingShell: React.FC<MobileTradingShellProps> = ({
             </div>
 
             {/* Interactive 200-Voter Canvas */}
-            <div className="relative min-h-[240px] flex-1 overflow-hidden rounded-2xl border border-[#F2EDE4]/12 bg-[#0E1016]">
+            <div className="relative min-h-[240px] flex-1 overflow-hidden rounded-xl border border-[#F2EDE4]/12 bg-[#0E1016]">
               <MobileSwarmViewport
                 voters={voters}
                 categoryId={categoryId}
@@ -788,16 +841,16 @@ export const MobileTradingShell: React.FC<MobileTradingShellProps> = ({
                 onTapBloc={(blocId) => setSelectedBlocId(blocId)}
               />
               <div className="pointer-events-none absolute top-2 left-2.5 right-2.5 flex items-center justify-between">
-                <span className="rounded bg-[#0B0C0F]/85 px-2 py-0.5 font-mono-tabular text-[9.5px] text-[#F8E7B2]">
+                <span className="rounded bg-[#0B0C0F]/85 px-2 py-0.5 font-mono-tabular text-[9.5px] text-[#F2EDE4]">
                   {category.shortName}
                 </span>
                 <span className="rounded bg-[#0B0C0F]/85 px-2 py-0.5 font-mono-tabular text-[9px] text-[#8E95A4]">
-                  Tap bloc below to inspect
+                  Tap precinct below to inspect
                 </span>
               </div>
             </div>
 
-            {/* 3-Column 9-Bloc Grid (All 9 visible at once, no horizontal sliding) + God's-Eye Drawer */}
+            {/* 3x3 International Precincts Grid + KPMG Private Ballot Card */}
             <div className="shrink-0 space-y-2">
               <div className="grid grid-cols-3 gap-1">
                 {GLOBES_DATA.blocs.map((b) => {
@@ -807,7 +860,7 @@ export const MobileTradingShell: React.FC<MobileTradingShellProps> = ({
                       key={b.id}
                       type="button"
                       onClick={() => setSelectedBlocId(b.id)}
-                      className={`flex items-center justify-between gap-1 rounded-lg border px-1.5 py-1 text-left font-mono-tabular text-[9.5px] font-semibold transition ${
+                      className={`flex items-center justify-between gap-1 rounded-md border px-1.5 py-1 text-left font-mono-tabular text-[9.5px] font-semibold transition ${
                         active
                           ? 'border-[#D4AF37]/70 bg-[#D4AF37]/16 text-[#F8E7B2]'
                           : 'border-[#F2EDE4]/10 bg-[#141720] text-[#9AA1B0]'
@@ -827,14 +880,14 @@ export const MobileTradingShell: React.FC<MobileTradingShellProps> = ({
               </div>
 
               {selectedBlocSnap && (
-                <div className="rounded-xl border border-[#D4AF37]/30 bg-[#13161F] p-2.5 text-[11px]">
+                <div className="rounded-xl border border-[#F2EDE4]/14 bg-[#13161F] p-2.5 text-[11px]">
                   <div className="flex items-center justify-between">
-                    <span className="font-bold text-[#F8E7B2]">
+                    <span className="font-bold text-[#F2EDE4]">
                       {selectedBlocMeta.name} ({selectedBlocMeta.share}%)
                     </span>
-                    <span className="flex items-center gap-1 font-mono-tabular text-[9px] text-[#E56B6F]">
+                    <span className="flex items-center gap-1 font-mono-tabular text-[9px] text-[#D4AF37]">
                       <Lock className="h-2.5 w-2.5" />
-                      KPMG Private
+                      KPMG Ballot
                     </span>
                   </div>
                   <p className="mt-1 text-[#CBD1DC] leading-snug">
@@ -846,13 +899,13 @@ export const MobileTradingShell: React.FC<MobileTradingShellProps> = ({
           </div>
         )}
 
-        {/* === TAB 3: TAPE (GOD'S-EYE PUBLIC VS PRIVATE BALLOT FLOW) === */}
-        {activeTab === 'tape' && (
+        {/* === TAB 3: PRECINCTS (EXIT POLLS VS. PRIVATE BALLOTS) === */}
+        {activeTab === 'precincts' && (
           <div className="space-y-2.5 pb-4">
-            <div className="flex items-center justify-between rounded-xl border border-[#D4AF37]/25 bg-[#141720] px-3 py-2">
+            <div className="flex items-center justify-between rounded-xl border border-[#F2EDE4]/12 bg-[#141720] px-3 py-2">
               <div>
-                <div className="font-mono-tabular text-[10px] font-bold uppercase tracking-[0.12em] text-[#D4AF37]">
-                  God’s-Eye Ballot Tape · Round {currentRound.roundNumber}/4
+                <div className="font-mono-tabular text-[10px] font-bold uppercase tracking-[0.08em] text-[#D4AF37]">
+                  International Precincts · Round {currentRound.roundNumber}/4
                 </div>
                 <div className="text-[11px] text-[#9AA1B0]">{currentRound.headline}</div>
               </div>
@@ -864,7 +917,7 @@ export const MobileTradingShell: React.FC<MobileTradingShellProps> = ({
               return (
                 <article
                   key={snap.blocId}
-                  className="rounded-xl border border-[#F2EDE4]/10 bg-[#12151D] p-3 space-y-2"
+                  className="rounded-xl border border-[#F2EDE4]/10 bg-[#11141C] p-3 space-y-2"
                 >
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2 min-w-0">
@@ -876,22 +929,22 @@ export const MobileTradingShell: React.FC<MobileTradingShellProps> = ({
                         {bloc.name}
                       </span>
                     </div>
-                    <span className="shrink-0 rounded bg-[#1A1E29] px-1.5 py-0.5 font-mono-tabular text-[10px] font-bold text-[#D4AF37]">
-                      {bloc.share}% · {bloc.voterCount}v
+                    <span className="shrink-0 rounded bg-[#1A1E29] px-1.5 py-0.5 font-mono-tabular text-[10px] font-bold text-[#CBD1DC]">
+                      {bloc.share}% · {bloc.voterCount} voters
                     </span>
                   </div>
 
                   <div className="rounded-lg border border-[#F2EDE4]/8 bg-[#0E1016] p-2">
                     <div className="mb-0.5 flex items-center gap-1 font-mono-tabular text-[9px] font-bold uppercase text-[#5CA8D6]">
                       <Eye className="h-3 w-3" />
-                      Public Screening Buzz
+                      Public Exit-Poll Chatter
                     </div>
                     <p className="text-[11.5px] leading-snug text-[#C7CDD8]">
                       “{snap.publicBuzz}”
                     </p>
                   </div>
 
-                  <div className="rounded-lg border border-[#D4AF37]/22 bg-[#D4AF37]/6 p-2">
+                  <div className="rounded-lg border border-[#D4AF37]/20 bg-[#D4AF37]/6 p-2">
                     <div className="mb-0.5 flex items-center gap-1 font-mono-tabular text-[9px] font-bold uppercase text-[#D4AF37]">
                       <EyeOff className="h-3 w-3" />
                       Private Secret Ballot (KPMG Firewall)
@@ -906,11 +959,11 @@ export const MobileTradingShell: React.FC<MobileTradingShellProps> = ({
           </div>
         )}
 
-        {/* === TAB 4: DIFF (v1.0 -> v1.1 -> v1.2 N=100 CALIBRATION SCORECARD) === */}
+        {/* === TAB 4: DIFF (MODEL CALIBRATION VS. MARKETS) === */}
         {activeTab === 'diff' && (
           <div className="space-y-3 pb-4">
             <div className="grid grid-cols-2 gap-2">
-              <div className="rounded-xl border border-[#3EC996]/30 bg-[#12161E] p-3">
+              <div className="rounded-xl border border-[#3EC996]/30 bg-[#11141C] p-3">
                 <div className="font-mono-tabular text-[9.5px] uppercase text-[#8E95A4]">
                   Overall MAE vs Kalshi
                 </div>
@@ -924,7 +977,7 @@ export const MobileTradingShell: React.FC<MobileTradingShellProps> = ({
                 </div>
               </div>
 
-              <div className="rounded-xl border border-[#D4AF37]/30 bg-[#12161E] p-3">
+              <div className="rounded-xl border border-[#D4AF37]/30 bg-[#11141C] p-3">
                 <div className="font-mono-tabular text-[9.5px] uppercase text-[#8E95A4]">
                   Brier Distance (N=100)
                 </div>
@@ -939,9 +992,9 @@ export const MobileTradingShell: React.FC<MobileTradingShellProps> = ({
               </div>
             </div>
 
-            <div className="overflow-hidden rounded-xl border border-[#F2EDE4]/10 bg-[#12151D]">
+            <div className="overflow-hidden rounded-xl border border-[#F2EDE4]/10 bg-[#11141C]">
               <div className="grid grid-cols-[1fr_42px_42px_48px_46px] gap-1 border-b border-[#F2EDE4]/10 bg-[#171B24] px-3 py-2 font-mono-tabular text-[9.5px] font-bold uppercase text-[#8E95A4]">
-                <span>Contender</span>
+                <span>Candidate</span>
                 <span className="text-right">v1.0</span>
                 <span className="text-right">v1.1</span>
                 <span className="text-right text-[#F8E7B2]">v1.2</span>
@@ -973,16 +1026,16 @@ export const MobileTradingShell: React.FC<MobileTradingShellProps> = ({
         )}
       </div>
 
-      {/* FIXED TRADING-APP BOTTOM TAB BAR */}
+      {/* FIXED BOTTOM ELECTION DESK NAVIGATION */}
       <nav
         aria-label="Mobile navigation"
         className="shrink-0 grid grid-cols-4 border-t border-[#F2EDE4]/10 bg-[#0E1016]/98 px-1 pt-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))]"
       >
         {(
           [
-            { id: 'markets', label: 'Markets', icon: TrendingUp },
+            { id: 'results', label: 'Results', icon: Vote },
             { id: 'swarm', label: 'Swarm', icon: Activity },
-            { id: 'tape', label: 'Ballots', icon: Sparkles },
+            { id: 'precincts', label: 'Precincts', icon: Users },
             { id: 'diff', label: 'Diff', icon: GitCompareArrows },
           ] as const
         ).map(({ id, label, icon: Icon }) => {
@@ -997,36 +1050,36 @@ export const MobileTradingShell: React.FC<MobileTradingShellProps> = ({
               }`}
             >
               <Icon className="h-4.5 w-4.5" />
-              <span className="font-mono-tabular text-[10px] font-semibold">{label}</span>
+              <span className="text-[10px] font-semibold">{label}</span>
             </button>
           );
         })}
       </nav>
 
-      {/* ALL-7 MARKETS WATCHLIST SHEET (Zero Horizontal Scrolling) */}
-      {isMarketPickerOpen && (
+      {/* ALL-7 RACES ELECTION BOARD DRAWER */}
+      {isRaceDrawerOpen && (
         <div
           className="fixed inset-0 z-50 flex flex-col justify-end bg-black/70 backdrop-blur-xs"
-          onClick={() => setIsMarketPickerOpen(false)}
+          onClick={() => setIsRaceDrawerOpen(false)}
         >
           <div
-            className="max-h-[82dvh] overflow-y-auto rounded-t-2xl border-t border-[#D4AF37]/35 bg-[#101218] px-3.5 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))]"
+            className="max-h-[82dvh] overflow-y-auto rounded-t-2xl border-t border-[#F2EDE4]/20 bg-[#101218] px-3.5 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))]"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="mb-2.5 flex items-center justify-between">
               <div>
-                <div className="font-mono-tabular text-[10px] font-bold uppercase tracking-[0.14em] text-[#D4AF37]">
-                  All 7 Golden Globe Markets
+                <div className="text-[11px] font-bold uppercase tracking-[0.1em] text-[#F2EDE4]">
+                  All 7 Golden Globe Races
                 </div>
                 <div className="text-[11px] text-[#8E95A4]">
-                  Tap any category to switch live swarm & contracts
+                  Live N=100 forecast & race ratings · 100% reporting
                 </div>
               </div>
               <button
                 type="button"
-                onClick={() => setIsMarketPickerOpen(false)}
-                aria-label="Close market picker"
-                className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#F2EDE4]/12 bg-[#171B24] text-[#B8BECB]"
+                onClick={() => setIsRaceDrawerOpen(false)}
+                aria-label="Close race picker"
+                className="flex h-8 w-8 items-center justify-center rounded-md border border-[#F2EDE4]/12 bg-[#171B24] text-[#B8BECB]"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -1041,11 +1094,15 @@ export const MobileTradingShell: React.FC<MobileTradingShellProps> = ({
                   sweepV12?.categories?.[cat.id]
                     ? sweepV12.categories[cat.id].winPct
                     : replay.scenarioWinProbs[cat.id];
-                const topNom = [...cat.nominees].sort(
+                const ranked = [...cat.nominees].sort(
                   (a, b) => (catProbs[b.id] ?? 0) - (catProbs[a.id] ?? 0)
-                )[0];
+                );
+                const topNom = ranked[0];
+                const secondNom = ranked[1];
                 const topPct = catProbs[topNom.id] ?? 0;
-                const delta = Number((topPct - topNom.kalshi).toFixed(1));
+                const secondPct = secondNom ? catProbs[secondNom.id] ?? 0 : 0;
+                const margin = Number((topPct - secondPct).toFixed(1));
+                const call = getRaceCall(topPct);
 
                 return (
                   <button
@@ -1054,36 +1111,38 @@ export const MobileTradingShell: React.FC<MobileTradingShellProps> = ({
                     onClick={() => {
                       onSelectCategory(cat.id);
                       setExpandedNomId(null);
-                      setIsMarketPickerOpen(false);
+                      setIsRaceDrawerOpen(false);
                     }}
                     className={`flex w-full items-center justify-between gap-2 rounded-xl border px-3 py-2.5 text-left transition ${
                       active
-                        ? 'border-[#D4AF37]/70 bg-[#D4AF37]/14'
+                        ? 'border-[#D4AF37]/65 bg-[#D4AF37]/12'
                         : 'border-[#F2EDE4]/10 bg-[#141720]'
                     }`}
                   >
                     <div className="min-w-0">
-                      <div className="font-mono-tabular text-[9.5px] uppercase text-[#8E95A4]">
-                        {cat.shortName}
+                      <div className="flex items-center gap-1.5">
+                        <span className="text-[10px] font-semibold uppercase text-[#8E95A4]">
+                          {cat.shortName}
+                        </span>
+                        <span
+                          className={`rounded border px-1 py-0.2 font-mono-tabular text-[8.5px] font-bold ${call.badgeClass}`}
+                        >
+                          {call.shortLabel}
+                        </span>
                       </div>
-                      <div className="truncate text-[13px] font-bold text-[#F2EDE4]">
-                        {topNom.name}
+                      <div className="mt-0.5 flex items-center gap-1 truncate text-[13px] font-bold text-[#F2EDE4]">
+                        {call.projected && (
+                          <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[#3EC996]" />
+                        )}
+                        <span className="truncate">{topNom.name}</span>
                       </div>
                     </div>
-                    <div className="flex shrink-0 items-center gap-2">
-                      <div className="text-right font-mono-tabular">
-                        <div className="text-[10px] text-[#8E95A4]">Kalshi {topNom.kalshi}¢</div>
-                        <div
-                          className={`text-[10.5px] font-bold ${
-                            delta >= 0 ? 'text-[#3EC996]' : 'text-[#E56B6F]'
-                          }`}
-                        >
-                          {delta >= 0 ? '+' : ''}
-                          {delta.toFixed(1)}pp
-                        </div>
+                    <div className="shrink-0 text-right font-mono-tabular">
+                      <div className="text-[13px] font-bold text-[#F8E7B2]">
+                        {topPct.toFixed(0)}%
                       </div>
-                      <div className="min-w-[50px] rounded-lg border border-[#D4AF37]/50 bg-[#D4AF37]/18 px-2 py-1 text-center font-mono-tabular text-[12.5px] font-bold text-[#F8E7B2]">
-                        {topPct.toFixed(0)}¢
+                      <div className="text-[10px] text-[#8E95A4]">
+                        +{margin.toFixed(0)} pts
                       </div>
                     </div>
                   </button>

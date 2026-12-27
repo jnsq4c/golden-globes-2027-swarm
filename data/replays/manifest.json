@@ -1,19 +1,19 @@
 {
-  "simVersion": "1.1.0",
-  "generatedAt": "2026-12-25T21:29:21.206Z",
-  "totalInputTokens": 76031,
-  "totalOutputTokens": 47737,
-  "totalCostUsd": 0.029596,
+  "simVersion": "1.2.0",
+  "generatedAt": "2026-12-27T01:52:02.803Z",
+  "totalInputTokens": 77538,
+  "totalOutputTokens": 49995,
+  "totalCostUsd": 0.052427,
   "replays": [
     {
       "scenarioId": "baseline-consensus",
-      "simVersion": "1.1.0",
+      "simVersion": "1.2.0",
       "model": "gemini-3.5-flash-lite",
       "fallbackUsed": true,
       "tokenUsage": {
-        "inputTokens": 19114,
-        "outputTokens": 12599,
-        "estimatedCostUsd": 0.014786
+        "inputTokens": 19415,
+        "outputTokens": 12245,
+        "estimatedCostUsd": 0.013993
       },
       "finalWinners": {
         "picture-drama": "la-bola-negra",
@@ -27,17 +27,17 @@
     },
     {
       "scenarioId": "heavy-precursor-momentum",
-      "simVersion": "1.1.0",
+      "simVersion": "1.2.0",
       "model": "gemini-3.5-flash-lite",
       "fallbackUsed": true,
       "tokenUsage": {
-        "inputTokens": 19042,
-        "outputTokens": 12655,
-        "estimatedCostUsd": 0.005225
+        "inputTokens": 19385,
+        "outputTokens": 12217,
+        "estimatedCostUsd": 0.010763
       },
       "finalWinners": {
         "picture-drama": "the-odyssey",
-        "picture-comedy": "the-invite",
+        "picture-comedy": "project-hail-mary",
         "director": "ambrossi-calvo",
         "actor-drama": "andrew-scott",
         "actress-drama": "jeon-do-yeon",
@@ -47,37 +47,37 @@
     },
     {
       "scenarioId": "international-bloc-split",
-      "simVersion": "1.1.0",
+      "simVersion": "1.2.0",
       "model": "gemini-3.5-flash-lite",
       "fallbackUsed": true,
       "tokenUsage": {
-        "inputTokens": 18929,
-        "outputTokens": 12616,
-        "estimatedCostUsd": 0.005204
+        "inputTokens": 19480,
+        "outputTokens": 11901,
+        "estimatedCostUsd": 0.010883
       },
       "finalWinners": {
-        "picture-drama": "the-odyssey",
+        "picture-drama": "fjord",
         "picture-comedy": "wild-horse-nine",
-        "director": "christopher-nolan",
-        "actor-drama": "andrew-scott",
-        "actress-drama": "sandra-huller",
-        "actor-comedy": "john-malkovich",
+        "director": "ambrossi-calvo",
+        "actor-drama": "john-turturro",
+        "actress-drama": "jeon-do-yeon",
+        "actor-comedy": "anthony-ippolito",
         "actress-comedy": "julianne-moore"
       }
     },
     {
       "scenarioId": "star-power-fyc-surge",
-      "simVersion": "1.1.0",
+      "simVersion": "1.2.0",
       "model": "gemini-3.5-flash-lite",
       "fallbackUsed": true,
       "tokenUsage": {
-        "inputTokens": 18946,
-        "outputTokens": 9867,
-        "estimatedCostUsd": 0.004381
+        "inputTokens": 19258,
+        "outputTokens": 13632,
+        "estimatedCostUsd": 0.016788
       },
       "finalWinners": {
         "picture-drama": "la-bola-negra",
-        "picture-comedy": "project-hail-mary",
+        "picture-comedy": "wild-horse-nine",
         "director": "christopher-nolan",
         "actor-drama": "andrew-scott",
         "actress-drama": "jeon-do-yeon",

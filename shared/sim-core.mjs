@@ -10,13 +10,19 @@
  * 5. Hard January 2, 2027 (5:00 p.m. PST) temporal information cutoff
  *
  * v1.1.0 — Toggleable Discourse, Politics & Backlash Layer (`enableDiscourseLayer = true`):
- * 6. Bimodal Political Polarization (passion vs. alienation: Wild Horse Nine CIA-tourism backlash,
- *    La bola negra maximalist melodrama fatigue vs. queer/Iberian solidarity, Odyssey culture-war boomerang)
- * 7. Theatrical Savior vs. Streaming Proxy War (pro-IMAX ideological bonus vs. Netflix Best-Picture penalty)
+ * 6. Bimodal Political Polarization (Wild Horse Nine CIA-tourism backlash, queer/Iberian solidarity,
+ *    Odyssey culture-war boomerang)
+ * 7. Format Axis (Theatrical Savior vs. Streaming / Melodrama Fatigue)
  * 8. Cross-Category Cultural Statement Covariance (2026-27 Queer Cinema Wave shared ballot latent factor)
  * 9. Institutional Anti-Stunt Cynicism (post-lawsuit HFPA-vs-Penske friction capping Cruise & Ippolito stunts)
  * 10. Mid-Run Dec 26-Jan 1 News Shocks injected before Round 3 (NONE, CRUISE_CONFIRMS,
  *     CHILE_OPED_BACKLASH, THEATRICAL_MANIFESTO, MELODRAMA_PILEON)
+ *
+ * v1.2.0 — Calibration Polish & N=100 Final Lock:
+ * 11. Orthogonal `formatAxis` capped at ±0.35 max per voter (prevents pro-IMAX / anti-Netflix double-counting)
+ * 12. Sub-linear saturation curve `0.8 * Math.tanh(rawDiscourseDelta / 0.8)` on summed discourse deltas
+ * 13. Zero-mean `queer_cinema_wave` covariance shock (mean 0.0 across seeds, preserves positive correlation)
+ * 14. Structural `no_director_no_screenplay_penalty = -0.45` on Best Picture nominees missing both Director & Screenplay
  */
 
 export const MODEL_PRICING_USD_PER_1M = {
@@ -62,8 +68,8 @@ export function randomNormal(rng) {
 export const NEWS_SHOCKS = {
   NONE: {
     id: 'NONE',
-    shortLabel: 'No Shock (v1.1)',
-    label: 'Baseline v1.1 (No Extra Shock)',
+    shortLabel: 'No Shock (v1.2)',
+    label: 'Baseline v1.2 (No Extra Shock)',
     headline: null,
     promptNote: '',
   },
@@ -283,12 +289,31 @@ export const BLOC_AFFINITIES = {
 };
 
 /**
- * v1.1.0 Discourse, Politics & Backlash Layer Parameters
- * Separate `passion` (+#1 pull) and `alienation` (active refusal penalty) per bloc,
- * plus theatrical savior proxy war, queer cinema wave covariance, and anti-stunt cynicism.
+ * v1.2.0 Structural Branch-Snub Ceiling Penalty:
+ * Applied in both Best Motion Picture categories (Drama & Musical/Comedy) to nominees
+ * that missed BOTH Best Director and Best Screenplay nominations.
  */
+export const NO_DIRECTOR_NO_SCREENPLAY_PENALTY = -0.45;
+export const BRANCH_SNUBBED_PICTURE_NOMINEES = new Set([
+  'project-hail-mary',
+  'obsession',
+  'i-play-rocky',
+  'fjord',
+  'club-kid',
+]);
+
+/**
+ * v1.2.0 Discourse, Politics & Backlash Layer Parameters
+ * - Political polarization (passion vs. alienation) for Wild Horse Nine + queer/Iberian solidarity
+ * - Orthogonal `formatAxis` collapsing theatrical_savior_bonus & melodrama_fatigue, capped at ±0.35 max per voter
+ * - Zero-mean `queer_cinema_wave` covariance shock (mean 0.0 across seeds)
+ * - Institutional anti-stunt cynicism (post-lawsuit HFPA-vs-Penske friction in BLOC_03 & BLOC_02)
+ */
+export const FORMAT_AXIS_CAP = 0.35;
+
 const DISCOURSE_LAYER = {
   // 1. Bimodal Political Polarization: { passion, alienation }
+  //    (Melodrama fatigue is collapsed into orthogonal `formatAxis` below to prevent double-counting)
   polarization: {
     'wild-horse-nine': {
       BLOC_01: { passion: 0.12, alienation: 0.92 }, // LatAm intrigue vs. "CIA tourism" skepticism on 1973 Chile
@@ -303,53 +328,70 @@ const DISCOURSE_LAYER = {
     'la-bola-negra': {
       BLOC_01: { passion: 0.42, alienation: 0.05 }, // Fierce defensive queer/Iberian solidarity
       BLOC_09: { passion: 0.46, alienation: 0.10 }, // US festival queer solidarity
-      BLOC_02: { passion: 0.14, alienation: 0.68 }, // 159-min maximalist melodrama fatigue among formalists
-      BLOC_05: { passion: 0.08, alienation: 0.62 }, // UK restraint vs. maximalism
-      BLOC_06: { passion: 0.06, alienation: 0.64 }, // Nordic/E. European austere realism fatigue
     },
     'ambrossi-calvo': {
       BLOC_01: { passion: 0.36, alienation: 0.04 },
       BLOC_09: { passion: 0.32, alienation: 0.08 },
-      BLOC_02: { passion: 0.10, alienation: 0.62 },
-      BLOC_05: { passion: 0.05, alienation: 0.58 },
-      BLOC_06: { passion: 0.05, alienation: 0.56 },
     },
   },
 
-  // Culture-war boomerang floor on The Odyssey (+3-5% defensive solidarity in progressive/mainstream press)
+  // Culture-war boomerang floor on The Odyssey (defensive solidarity in mainstream/progressive press)
   cultureWarBoomerang: {
     'the-odyssey': {
-      BLOC_03: 0.28,
-      BLOC_05: 0.34,
-      BLOC_07: 0.26,
-      BLOC_08: 0.32,
-      BLOC_09: 0.36,
-      BLOC_04: 0.24,
+      BLOC_03: 0.22,
+      BLOC_05: 0.24,
+      BLOC_07: 0.20,
+      BLOC_08: 0.24,
+      BLOC_09: 0.26,
+      BLOC_04: 0.18,
     },
     'christopher-nolan': {
-      BLOC_03: 0.24,
-      BLOC_05: 0.30,
-      BLOC_07: 0.22,
-      BLOC_08: 0.26,
-      BLOC_09: 0.26,
-      BLOC_04: 0.20,
+      BLOC_03: 0.18,
+      BLOC_05: 0.20,
+      BLOC_07: 0.16,
+      BLOC_08: 0.18,
+      BLOC_09: 0.18,
+      BLOC_04: 0.14,
     },
   },
 
-  // 2. Theatrical Savior vs. Streaming Proxy War (ideological, distinct from screener completion)
-  theatricalProxyBlocs: new Set(['BLOC_02', 'BLOC_03', 'BLOC_05']),
-  theatricalBonus: {
-    'the-odyssey': 0.48,
-    'christopher-nolan': 0.46,
-    'project-hail-mary': 0.34,
-  },
-  streamingBestPicPenalty: {
-    'la-bola-negra': -0.36,
-    'possible-love': -0.24,
-    'ambrossi-calvo': -0.26,
+  // 2. Orthogonal Format Axis (collapses theatrical_savior_bonus + melodrama_fatigue, strictly capped at ±0.35/voter)
+  formatAxis: {
+    'the-odyssey': {
+      BLOC_02: 0.22,
+      BLOC_03: 0.32,
+      BLOC_05: 0.28,
+    },
+    'christopher-nolan': {
+      BLOC_02: 0.18,
+      BLOC_03: 0.28,
+      BLOC_05: 0.24,
+    },
+    'project-hail-mary': {
+      BLOC_02: 0.14,
+      BLOC_03: 0.22,
+      BLOC_05: 0.16,
+    },
+    'la-bola-negra': {
+      BLOC_02: -0.32, // Combined Netflix streaming + 159-min melodrama format drag (capped <= ±0.35)
+      BLOC_03: -0.22,
+      BLOC_05: -0.30,
+      BLOC_06: -0.32,
+    },
+    'ambrossi-calvo': {
+      BLOC_02: -0.26,
+      BLOC_03: -0.18,
+      BLOC_05: -0.24,
+      BLOC_06: -0.26,
+    },
+    'possible-love': {
+      BLOC_02: -0.18,
+      BLOC_03: -0.18,
+      BLOC_05: -0.18,
+    },
   },
 
-  // 3. Cross-Category Cultural Statement Covariance ("2026-27 Queer Cinema Wave")
+  // 3. Cross-Category Cultural Statement Covariance ("2026-27 Queer Cinema Wave", zero-mean across seeds)
   queerWaveNominees: {
     'la-bola-negra': 0.55,
     'ambrossi-calvo': 0.45,
@@ -745,15 +787,24 @@ export function evaluateElectorateBallots({
           }
         }
 
-        // === v1.1.0 DISCOURSE, POLITICS & BACKLASH LAYER ===
+        // === v1.2.0 STRUCTURAL BRANCH-SNUB CEILING PENALTY ===
+        // Picture nominees (Drama & M/C) that missed BOTH Best Director and Best Screenplay
+        const branchSnubPenalty =
+          (catId === 'picture-drama' || catId === 'picture-comedy') &&
+          BRANCH_SNUBBED_PICTURE_NOMINEES.has(nom.id)
+            ? NO_DIRECTOR_NO_SCREENPLAY_PENALTY
+            : 0;
+
+        // === v1.2.0 ORTHOGONALIZED & SATURATED DISCOURSE, POLITICS & BACKLASH LAYER ===
         let discourseTerm = 0;
         if (enableDiscourseLayer) {
+          let rawDiscourseDelta = 0;
+
           // 1a. Bimodal political polarization: separate passion (+#1 pull) vs. alienation (active refusal)
           const pol = DISCOURSE_LAYER.polarization[nom.id]?.[voter.blocId];
           if (pol) {
-            // Voters with positive personal draw experience passion; skeptical half experiences alienation
             const isPassionateSupporter = (voter.personalJitter[nom.id] || 0) > 0.25;
-            discourseTerm += isPassionateSupporter
+            rawDiscourseDelta += isPassionateSupporter
               ? pol.passion * (0.7 + 0.3 * roundProgress)
               : -pol.alienation * (0.7 + 0.3 * roundProgress);
           }
@@ -761,33 +812,35 @@ export function evaluateElectorateBallots({
           // 1b. Culture-war boomerang floor on The Odyssey (defensive solidarity against mid-Dec casting backlash)
           const boomerang = DISCOURSE_LAYER.cultureWarBoomerang[nom.id]?.[voter.blocId];
           if (boomerang) {
-            discourseTerm += boomerang * (0.75 + 0.25 * roundProgress);
+            rawDiscourseDelta += boomerang * (0.75 + 0.25 * roundProgress);
           }
 
-          // 2. Theatrical Savior vs. Streaming Proxy War (BLOC_02, BLOC_03, BLOC_05)
-          if (DISCOURSE_LAYER.theatricalProxyBlocs.has(voter.blocId)) {
-            if (DISCOURSE_LAYER.theatricalBonus[nom.id]) {
-              discourseTerm += DISCOURSE_LAYER.theatricalBonus[nom.id];
-            }
-            if (DISCOURSE_LAYER.streamingBestPicPenalty[nom.id]) {
-              discourseTerm += DISCOURSE_LAYER.streamingBestPicPenalty[nom.id];
-            }
+          // 2. Orthogonal Format Axis (collapses theatrical_savior_bonus + melodrama_fatigue, capped at ±0.35/voter)
+          const rawFormatAxis = DISCOURSE_LAYER.formatAxis[nom.id]?.[voter.blocId] ?? 0;
+          if (rawFormatAxis !== 0) {
+            const formatAxisTerm = Math.max(
+              -FORMAT_AXIS_CAP,
+              Math.min(FORMAT_AXIS_CAP, rawFormatAxis)
+            );
+            rawDiscourseDelta += formatAxisTerm;
           }
 
-          // 3. Cross-Category Cultural Statement Covariance ("2026-27 Queer Cinema Wave")
+          // 3. Zero-Mean Covariance Shock ("2026-27 Queer Cinema Wave", E[delta] = 0.0 across seeds)
           const qwWeight = DISCOURSE_LAYER.queerWaveNominees[nom.id];
           if (qwWeight) {
             const blocLoad = DISCOURSE_LAYER.queerWaveBlocLoad[voter.blocId] ?? 0.25;
-            const voterWave = (voter.queerWaveLatent ?? 0) * 0.36 + globalQueerWaveShock;
-            const priorWaveLift = queerStatementMarks > 0 ? 0.14 * Math.min(2, queerStatementMarks) : 0;
-            discourseTerm += qwWeight * (blocLoad * 0.38 + voterWave * blocLoad + priorWaveLift);
+            const voterWave = (voter.queerWaveLatent ?? 0) * 0.42 + globalQueerWaveShock;
+            rawDiscourseDelta += qwWeight * blocLoad * voterWave;
           }
 
           // 4. Institutional Anti-Stunt Cynicism (post-lawsuit HFPA-vs-Penske friction in BLOC_03 & BLOC_02)
           const stuntPenalty = DISCOURSE_LAYER.antiStuntPenalties[voter.blocId]?.[nom.id];
           if (stuntPenalty) {
-            discourseTerm += stuntPenalty * (0.75 + 0.25 * roundProgress);
+            rawDiscourseDelta += stuntPenalty * (0.75 + 0.25 * roundProgress);
           }
+
+          // Sub-linear saturation curve prevents stacked narratives from collapsing plurality tails
+          discourseTerm = 0.8 * Math.tanh(rawDiscourseDelta / 0.8);
         }
 
         // Mid-run late-Dec News Shock (injected before Round 3)
@@ -804,6 +857,7 @@ export function evaluateElectorateBallots({
           jitterTerm +
           screenerPenalty +
           parkingTerm +
+          branchSnubPenalty +
           discourseTerm +
           newsShockTerm;
 
@@ -982,7 +1036,7 @@ LATE-DECEMBER 2026 CULTURAL & INSTITUTIONAL DISCOURSE CURRENTS (neutral journali
 - Theatrical vs. Streaming Debate: European, UK, and legacy critics actively debate whether IMAX theatrical tentpoles (The Odyssey, Project Hail Mary) deserve a "theatrical savior" vote over December Netflix streaming drops (La bola negra, Possible Love).
 - Political & Tone Polarization: Some Latin American and European journalists praise Wild Horse Nine's dark satire while others question whether its 1973 Chile espionage premise feels glib ("CIA tourism"). Meanwhile, La bola negra inspires fierce queer/Iberian solidarity alongside formalist European fatigue over its 159-minute maximalist melodrama, and mid-December online casting backlash against The Odyssey has triggered defensive solidarity among mainstream press.
 - Queer Cinema Wave: Voters notice a cross-category queer cinema statement thread linking La bola negra, Andrew Scott (Elsinore), Club Kid, and Hannah Einbinder.
-- Institutional Skepticism: Following the 2026 HFPA-vs-Penske litigation, legacy and European journalists remain wary of perceived corporate telecast stunts around Tom Cruise's possible Beverly Hilton return or Sylvester Stallone's Cecil B. DeMille tribute night boosting I Play Rocky.`
+- Institutional Skepticism: Following the 2026 HFPA-vs-Penske litigation, Legacy HFPA Old Guard (BLOC_03) and Continental European (BLOC_02) journalists harbor sharp internal cynicism toward Tom Cruise's 2021 trophy-return protest and Penske corporate ratings stunts — rejecting perceived reconciliation choreography for Cruise (Digger) or Sylvester Stallone's Cecil B. DeMille telecast tie-in boosting I Play Rocky.`
     : '';
 
   const shockObj = NEWS_SHOCKS[newsShock];

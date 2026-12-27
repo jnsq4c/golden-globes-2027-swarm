@@ -1,11 +1,14 @@
 #!/usr/bin/env node
 /**
- * De-Biased Monte Carlo Benchmark Harness — v1.1.0 ("Discourse, Politics & Backlash Layer")
+ * De-Biased Monte Carlo Benchmark Harness — v1.2.0 ("Calibration Polish & N=100 Final Lock")
  *
- * Runs N = 20 concurrent seeds on gemini-3.5-flash-lite (concurrency=3, 429 retryDelay handling)
- * with neutral v1.1 discourse prompts (ZERO market odds), writes public/data/sweep_v1_1.json
- * (keeping public/data/sweep_v1_0.json intact) and prints a side-by-side
- * v1.0 (Mechanics-Only) vs. v1.1 (Mechanics + Politics) vs. Kalshi table with MAE & Brier distance.
+ * Runs N = 100 (configurable via `--runs <N>`) concurrent seeds on gemini-3.5-flash-lite
+ * (concurrency=3, 429 retryDelay handling) with neutral v1.2 discourse prompts (ZERO market odds)
+ * and strategic_consolidation_rate swept across [0.25, 0.50, 0.75].
+ *
+ * Writes public/data/sweep_v1_2_n100.json (keeping public/data/sweep_v1_0.json and
+ * public/data/sweep_v1_1.json intact) and prints the 3-stage calibration progression:
+ * v1.0 (N=20) -> v1.1 (N=20) -> v1.2 (N=100) vs. Kalshi.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -28,9 +31,50 @@ const DATASET_PATH = path.join(ROOT, 'data', 'globes2027.json');
 const PUBLIC_DATA_DIR = path.join(ROOT, 'public', 'data');
 const BENCH_DIR = path.join(ROOT, 'benchmarks');
 
+function parseCliArgs(argv) {
+  let runs = 100;
+  let concurrency = 3;
+  for (let i = 0; i < argv.length; i++) {
+    const arg = argv[i];
+    if (arg === '--runs' && argv[i + 1]) {
+      runs = Math.max(1, parseInt(argv[i + 1], 10) || 100);
+      i++;
+    } else if (arg.startsWith('--runs=')) {
+      runs = Math.max(1, parseInt(arg.split('=')[1], 10) || 100);
+    } else if (arg === '--concurrency' && argv[i + 1]) {
+      concurrency = Math.max(1, parseInt(argv[i + 1], 10) || 3);
+      i++;
+    } else if (arg.startsWith('--concurrency=')) {
+      concurrency = Math.max(1, parseInt(arg.split('=')[1], 10) || 3);
+    }
+  }
+  return { runs, concurrency };
+}
+
+const { runs: NUM_RUNS, concurrency: CONCURRENCY } = parseCliArgs(process.argv.slice(2));
 const SWEEP_MODEL = 'gemini-3.5-flash-lite';
-const NUM_RUNS = 20;
-const CONCURRENCY = 3;
+const CHECKPOINT_PATH = `/tmp/sweep_v1_2_n${NUM_RUNS}_checkpoint.jsonl`;
+
+function loadCheckpoint() {
+  const map = new Map();
+  if (!fs.existsSync(CHECKPOINT_PATH)) return map;
+  const lines = fs.readFileSync(CHECKPOINT_PATH, 'utf8').split(/\r?\n/).filter(Boolean);
+  for (const line of lines) {
+    try {
+      const entry = JSON.parse(line);
+      if (Number.isInteger(entry.seedIndex)) {
+        map.set(entry.seedIndex, entry.result);
+      }
+    } catch {
+      // ignore partial line
+    }
+  }
+  return map;
+}
+
+function appendCheckpoint(seedIndex, result) {
+  fs.appendFileSync(CHECKPOINT_PATH, JSON.stringify({ seedIndex, result }) + '\n', 'utf8');
+}
 
 async function runPool(items, concurrency, worker) {
   const results = new Array(items.length);
@@ -38,12 +82,12 @@ async function runPool(items, concurrency, worker) {
 
   async function loop(workerNum) {
     if (workerNum > 0) {
-      await new Promise((r) => setTimeout(r, workerNum * 1500));
+      await new Promise((r) => setTimeout(r, workerNum * 400));
     }
     while (nextIdx < items.length) {
       const idx = nextIdx++;
       results[idx] = await worker(items[idx], idx);
-      await new Promise((r) => setTimeout(r, 1200));
+      await new Promise((r) => setTimeout(r, 250));
     }
   }
 
@@ -91,8 +135,11 @@ function computeCalibrationVsKalshi(dataset, categoriesMap) {
   };
 }
 
-async function runSingleSeed(ai, dataset, baselineScenario, seedIndex) {
-  const seed = 9200 + seedIndex * 43;
+async function runSingleSeed(ai, dataset, baselineScenario, seedIndex, checkpointMap) {
+  if (checkpointMap.has(seedIndex)) {
+    return checkpointMap.get(seedIndex);
+  }
+  const seed = 10200 + seedIndex * 47;
   const consolidationSweep = [0.25, 0.5, 0.75];
   const consolidationRate = consolidationSweep[seedIndex % consolidationSweep.length];
   const seedScenarioParams = {
@@ -109,7 +156,7 @@ async function runSingleSeed(ai, dataset, baselineScenario, seedIndex) {
     enableDiscourseLayer: true,
     newsShock: 'NONE',
   });
-  const seedPrompt = `${basePrompt}\n\nSimulation Seed #${seedIndex + 1} (Independent v1.1 Monte Carlo sample with strategic consolidation prior=${consolidationRate}). Capture realistic ballot-box uncertainty, political/tone polarization, theatrical-vs-streaming debates, and institutional anti-stunt skepticism across the 9 journalist blocs without repeating generic consensus.`;
+  const seedPrompt = `${basePrompt}\n\nSimulation Seed #${seedIndex + 1} (Independent v1.2 Monte Carlo sample with strategic consolidation prior=${consolidationRate}). Capture realistic ballot-box uncertainty, political/tone polarization, theatrical-vs-streaming debates, and Legacy HFPA institutional anti-stunt skepticism across the 9 journalist blocs without repeating generic consensus.`;
 
   const res = await generateStructuredJson({
     ai,
@@ -142,10 +189,10 @@ async function runSingleSeed(ai, dataset, baselineScenario, seedIndex) {
   });
 
   console.log(
-    `  [v1.1 seed ${String(seedIndex + 1).padStart(2, '0')}/${NUM_RUNS}] consol=${consolidationRate.toFixed(2)} | Drama=${evalRes.winners['picture-drama']} | M/C=${evalRes.winners['picture-comedy']} | Dir=${evalRes.winners['director']} | tokens=${res.usage.inputTokens}+${res.usage.outputTokens} ($${res.usage.estimatedCostUsd.toFixed(5)})`
+    `  [v1.2 seed ${String(seedIndex + 1).padStart(3, '0')}/${NUM_RUNS}] consol=${consolidationRate.toFixed(2)} | Drama=${evalRes.winners['picture-drama']} | M/C=${evalRes.winners['picture-comedy']} | Dir=${evalRes.winners['director']} | tokens=${res.usage.inputTokens}+${res.usage.outputTokens} ($${res.usage.estimatedCostUsd.toFixed(5)})`
   );
 
-  return {
+  const result = {
     seed,
     consolidationRate,
     winners: evalRes.winners,
@@ -153,25 +200,32 @@ async function runSingleSeed(ai, dataset, baselineScenario, seedIndex) {
     blocSnapshots,
     usage: res.usage,
   };
+  appendCheckpoint(seedIndex, result);
+  return result;
 }
 
 async function main() {
   const dataset = JSON.parse(fs.readFileSync(DATASET_PATH, 'utf8'));
   const baselineScenario = dataset.scenarios[0];
   const ai = createGeminiClient();
+  const checkpointMap = loadCheckpoint();
 
   const v10Path = path.join(PUBLIC_DATA_DIR, 'sweep_v1_0.json');
+  const v11Path = path.join(PUBLIC_DATA_DIR, 'sweep_v1_1.json');
   const v10Benchmark = fs.existsSync(v10Path)
     ? JSON.parse(fs.readFileSync(v10Path, 'utf8'))
     : null;
+  const v11Benchmark = fs.existsSync(v11Path)
+    ? JSON.parse(fs.readFileSync(v11Path, 'utf8'))
+    : null;
 
   console.log(
-    `Starting v1.1.0 N=${NUM_RUNS} De-Biased Monte Carlo Sweep (Discourse Layer ON) on ${SWEEP_MODEL} (concurrency=${CONCURRENCY})...\n`
+    `Starting v1.2.0 N=${NUM_RUNS} De-Biased Monte Carlo Sweep (Orthogonalized + Saturated Discourse Layer ON) on ${SWEEP_MODEL} (concurrency=${CONCURRENCY}, resumed=${checkpointMap.size}/${NUM_RUNS})...\n`
   );
 
   const seedIndices = Array.from({ length: NUM_RUNS }, (_, i) => i);
   const runs = await runPool(seedIndices, CONCURRENCY, (idx) =>
-    runSingleSeed(ai, dataset, baselineScenario, idx)
+    runSingleSeed(ai, dataset, baselineScenario, idx, checkpointMap)
   );
 
   let totalInputTokens = 0;
@@ -225,16 +279,19 @@ async function main() {
     };
   }
 
-  const calibrationV11 = computeCalibrationVsKalshi(dataset, categoriesOut);
+  const calibrationV12 = computeCalibrationVsKalshi(dataset, categoriesOut);
   const calibrationV10 = v10Benchmark
     ? computeCalibrationVsKalshi(dataset, v10Benchmark.categories)
     : null;
+  const calibrationV11 = v11Benchmark
+    ? computeCalibrationVsKalshi(dataset, v11Benchmark.categories)
+    : null;
 
-  // Collect sharpest private ballot-reasoning quotes across the v1.1 sweep
+  // Collect sharpest private ballot-reasoning quotes across the v1.2 sweep
   const blocNameMap = Object.fromEntries(dataset.blocs.map((b) => [b.id, b.name]));
   const sharpestPrivateQuotes = [];
   const pickedBlocs = new Set();
-  for (const r of runs.slice(0, 8)) {
+  for (const r of runs.slice(0, 12)) {
     for (const snap of r.blocSnapshots) {
       if (
         !pickedBlocs.has(snap.blocId) &&
@@ -245,7 +302,7 @@ async function main() {
         sharpestPrivateQuotes.push({
           blocId: snap.blocId,
           blocName: blocNameMap[snap.blocId] || snap.blocId,
-          category: 'Full Ballot (v1.1 Private KPMG Confession)',
+          category: 'Full Ballot (v1.2 Private KPMG Confession)',
           quote: snap.privateSecretBallot,
         });
       }
@@ -255,7 +312,7 @@ async function main() {
 
   const benchmark = {
     generatedAt: new Date().toISOString(),
-    simVersion: '1.1.0',
+    simVersion: '1.2.0',
     enableDiscourseLayer: true,
     model: SWEEP_MODEL,
     runs: NUM_RUNS,
@@ -266,7 +323,7 @@ async function main() {
       totalCostUsd: Number(totalCostUsd.toFixed(6)),
       avgCostPerRunUsd: Number((totalCostUsd / NUM_RUNS).toFixed(6)),
     },
-    calibration: calibrationV11,
+    calibration: calibrationV12,
     categories: categoriesOut,
     sharpestPrivateQuotes,
   };
@@ -274,21 +331,16 @@ async function main() {
   fs.mkdirSync(PUBLIC_DATA_DIR, { recursive: true });
   fs.mkdirSync(BENCH_DIR, { recursive: true });
 
-  const v11PublicPath = path.join(PUBLIC_DATA_DIR, 'sweep_v1_1.json');
+  const v12PublicPath = path.join(PUBLIC_DATA_DIR, `sweep_v1_2_n${NUM_RUNS}.json`);
   const benchPath = path.join(BENCH_DIR, 'sweep-results.json');
-  fs.writeFileSync(v11PublicPath, JSON.stringify(benchmark, null, 2) + '\n', 'utf8');
+  fs.writeFileSync(v12PublicPath, JSON.stringify(benchmark, null, 2) + '\n', 'utf8');
   fs.writeFileSync(benchPath, JSON.stringify(benchmark, null, 2) + '\n', 'utf8');
-
-  // Ensure v1.0 archived JSON also has calibration metrics attached without altering its probabilities
-  if (v10Benchmark && !v10Benchmark.calibration && calibrationV10) {
-    v10Benchmark.simVersion = '1.0.0';
-    v10Benchmark.enableDiscourseLayer = false;
-    v10Benchmark.calibration = calibrationV10;
-    fs.writeFileSync(v10Path, JSON.stringify(v10Benchmark, null, 2) + '\n', 'utf8');
+  if (fs.existsSync(CHECKPOINT_PATH)) {
+    fs.unlinkSync(CHECKPOINT_PATH);
   }
 
-  console.log('\n=== A/B CALIBRATION TABLE: v1.0 (Mechanics) vs. v1.1 (+Politics) vs. KALSHI ===');
-  console.log('| Category | Contender | v1.0 Win % | v1.1 Win % | Kalshi % | Shift (v1.1-v1.0) | v1.1 Edge vs Kalshi |');
+  console.log('\n=== 3-STAGE CALIBRATION TABLE: v1.0 (N=20) -> v1.1 (N=20) -> v1.2 (N=' + NUM_RUNS + ') vs. KALSHI ===');
+  console.log('| Category | Contender | v1.0 % | v1.1 % | v1.2 % | Kalshi % | v1.2 Edge |');
   console.log('|---|---|---:|---:|---:|---:|---:|');
 
   for (const cat of dataset.categories) {
@@ -299,37 +351,38 @@ async function main() {
     );
     for (const nom of sorted) {
       const p10 = v10Benchmark?.categories?.[cat.id]?.winPct?.[nom.id] ?? 0;
-      const p11 = categoriesOut[cat.id].winPct[nom.id] ?? 0;
-      if (p10 === 0 && p11 === 0 && nom.kalshi < 5) continue;
-      const shift = Number((p11 - p10).toFixed(1));
-      const edge11 = Number((p11 - nom.kalshi).toFixed(1));
+      const p11 = v11Benchmark?.categories?.[cat.id]?.winPct?.[nom.id] ?? 0;
+      const p12 = categoriesOut[cat.id].winPct[nom.id] ?? 0;
+      if (p10 === 0 && p11 === 0 && p12 === 0 && nom.kalshi < 5) continue;
+      const edge12 = Number((p12 - nom.kalshi).toFixed(1));
       console.log(
-        `| ${cat.shortName} | ${nom.name} | ${p10.toFixed(1)}% | ${p11.toFixed(1)}% | ${nom.kalshi}% | ${shift >= 0 ? '+' : ''}${shift.toFixed(1)}pp | ${edge11 >= 0 ? '+' : ''}${edge11.toFixed(1)}pp |`
+        `| ${cat.shortName} | ${nom.name} | ${p10.toFixed(1)}% | ${p11.toFixed(1)}% | ${p12.toFixed(1)}% | ${nom.kalshi}% | ${edge12 >= 0 ? '+' : ''}${edge12.toFixed(1)}pp |`
       );
     }
   }
 
   console.log('\n=== CALIBRATION DISTANCE TO KALSHI (LOWER = CLOSER) ===');
-  if (calibrationV10) {
+  if (calibrationV10 && calibrationV11) {
     console.log(
-      `OVERALL: v1.0 MAE=${calibrationV10.overall.maeVsKalshi}pp (Brier=${calibrationV10.overall.brierVsKalshi}) -> v1.1 MAE=${calibrationV11.overall.maeVsKalshi}pp (Brier=${calibrationV11.overall.brierVsKalshi})`
+      `OVERALL: v1.0 MAE=${calibrationV10.overall.maeVsKalshi}pp (Brier=${calibrationV10.overall.brierVsKalshi}) -> v1.1 MAE=${calibrationV11.overall.maeVsKalshi}pp (Brier=${calibrationV11.overall.brierVsKalshi}) -> v1.2 MAE=${calibrationV12.overall.maeVsKalshi}pp (Brier=${calibrationV12.overall.brierVsKalshi})`
     );
     for (const cat of dataset.categories) {
       const c10 = calibrationV10.byCategory[cat.id];
       const c11 = calibrationV11.byCategory[cat.id];
+      const c12 = calibrationV12.byCategory[cat.id];
       console.log(
-        `  ${cat.shortName.padEnd(16)}: v1.0 MAE=${String(c10.maeVsKalshi).padStart(5)}pp (Brier ${c10.brierVsKalshi}) -> v1.1 MAE=${String(c11.maeVsKalshi).padStart(5)}pp (Brier ${c11.brierVsKalshi})`
+        `  ${cat.shortName.padEnd(16)}: v1.0 ${String(c10.maeVsKalshi).padStart(5)}pp (${c10.brierVsKalshi}) -> v1.1 ${String(c11.maeVsKalshi).padStart(5)}pp (${c11.brierVsKalshi}) -> v1.2 ${String(c12.maeVsKalshi).padStart(5)}pp (${c12.brierVsKalshi})`
       );
     }
   }
 
-  console.log(`\nSaved ${path.relative(ROOT, v11PublicPath)} (kept public/data/sweep_v1_0.json intact)`);
+  console.log(`\nSaved ${path.relative(ROOT, v12PublicPath)} (kept sweep_v1_0.json & sweep_v1_1.json intact)`);
   console.log(
     `Model: ${SWEEP_MODEL} | Runs: ${NUM_RUNS} | Tokens: ${totalInputTokens.toLocaleString()} in + ${totalOutputTokens.toLocaleString()} out = ${(totalInputTokens + totalOutputTokens).toLocaleString()} | Total Cost: $${totalCostUsd.toFixed(5)} ($${(totalCostUsd / NUM_RUNS).toFixed(5)}/run)`
   );
 }
 
 main().catch((err) => {
-  console.error('v1.1 Monte Carlo sweep failed:', err);
+  console.error('v1.2 Monte Carlo sweep failed:', err);
   process.exit(1);
 });

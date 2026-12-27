@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { SwarmCanvas } from './components/SwarmCanvas';
 import { ScorecardPanel } from './components/ScorecardPanel';
-import { PREBAKED_REPLAYS, SWEEP_V1_0, SWEEP_V1_1 } from './data/replays';
+import { PREBAKED_REPLAYS, SWEEP_V1_0, SWEEP_V1_1, SWEEP_V1_2 } from './data/replays';
 import { applyNewsShockToReplay, buildHydratedVoters } from './sim/engine';
 import type {
   CategoryId,
@@ -165,12 +165,13 @@ export default function App() {
         />
       </section>
 
-      {/* Right 40%: Live Scorecard HUD + v1.0 vs v1.1 Diff */}
+      {/* Right 40%: Live Scorecard HUD + v1.0 -> v1.1 -> v1.2 Diff */}
       <section className="h-full w-[40%] min-w-[420px]">
         <ScorecardPanel
           replay={activeReplay}
           sweepV10={SWEEP_V1_0}
           sweepV11={SWEEP_V1_1}
+          sweepV12={SWEEP_V1_2}
           categoryId={categoryId}
           onSelectCategory={setCategoryId}
           scenarioId={scenarioId}

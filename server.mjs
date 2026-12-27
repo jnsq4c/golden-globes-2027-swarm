@@ -171,7 +171,7 @@ async function handleLiveSim(req, res) {
 
     sendJson(res, 200, {
       schemaVersion: '2.0.0',
-      simVersion: '1.1.0',
+      simVersion: '1.2.0',
       enableDiscourseLayer,
       newsShock,
       scenarioId: scenario.id,

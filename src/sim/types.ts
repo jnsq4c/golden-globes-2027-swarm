@@ -137,7 +137,7 @@ export interface SimulationRound {
 
 export interface ReplaySeed {
   schemaVersion: '2.0.0';
-  simVersion?: '1.0.0' | '1.1.0';
+  simVersion?: '1.0.0' | '1.1.0' | '1.2.0';
   enableDiscourseLayer?: boolean;
   newsShock?: NewsShockId;
   scenarioId: ScenarioId;
@@ -193,7 +193,7 @@ export interface CalibrationMetrics {
 
 export interface SweepBenchmark {
   generatedAt: string;
-  simVersion?: '1.0.0' | '1.1.0';
+  simVersion?: '1.0.0' | '1.1.0' | '1.2.0';
   enableDiscourseLayer?: boolean;
   model: string;
   runs: number;

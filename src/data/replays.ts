@@ -4,6 +4,7 @@ import internationalBlocSplit from '../../data/replays/international-bloc-split.
 import starPowerFycSurge from '../../data/replays/star-power-fyc-surge.json';
 import sweepV10 from '../../public/data/sweep_v1_0.json';
 import sweepV11 from '../../public/data/sweep_v1_1.json';
+import sweepV12 from '../../public/data/sweep_v1_2_n100.json';
 import type { ReplaySeed, ScenarioId, SweepBenchmark } from '../sim/types';
 
 export const PREBAKED_REPLAYS: Record<ScenarioId, ReplaySeed> = {
@@ -15,4 +16,5 @@ export const PREBAKED_REPLAYS: Record<ScenarioId, ReplaySeed> = {
 
 export const SWEEP_V1_0: SweepBenchmark = sweepV10 as unknown as SweepBenchmark;
 export const SWEEP_V1_1: SweepBenchmark = sweepV11 as unknown as SweepBenchmark;
-export const SWEEP_BENCHMARK: SweepBenchmark = SWEEP_V1_1;
+export const SWEEP_V1_2: SweepBenchmark = sweepV12 as unknown as SweepBenchmark;
+export const SWEEP_BENCHMARK: SweepBenchmark = SWEEP_V1_2;

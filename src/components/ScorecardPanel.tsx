@@ -23,6 +23,7 @@ interface ScorecardPanelProps {
   replay: ReplaySeed;
   sweepV10: SweepBenchmark | null;
   sweepV11: SweepBenchmark | null;
+  sweepV12: SweepBenchmark | null;
   categoryId: CategoryId;
   onSelectCategory: (id: CategoryId) => void;
   scenarioId: ScenarioId;
@@ -36,6 +37,7 @@ export const ScorecardPanel: React.FC<ScorecardPanelProps> = ({
   replay,
   sweepV10,
   sweepV11,
+  sweepV12,
   categoryId,
   onSelectCategory,
   scenarioId,
@@ -45,23 +47,24 @@ export const ScorecardPanel: React.FC<ScorecardPanelProps> = ({
   newsShock,
 }) => {
   const [panelTab, setPanelTab] = useState<'odds' | 'diff'>('odds');
+  const [diffSubView, setDiffSubView] = useState<'contenders' | 'categories'>('contenders');
 
   const category = getCategory(categoryId);
   const scenario = getScenario(scenarioId);
   const currentRound = replay.rounds[roundIndex] ?? replay.rounds[0];
   const activeShockMeta = NEWS_SHOCK_OPTIONS.find((s) => s.id === newsShock);
 
-  // Use N=20 v1.1 Sweep for Baseline + NONE shock; use dynamic scenarioWinProbs for stress tests or injected news shocks
+  // Use N=100 v1.2 Sweep for Baseline + NONE shock; use dynamic scenarioWinProbs for stress tests or injected news shocks
   const activeWinProbs = useMemo(() => {
     if (
       scenarioId === 'baseline-consensus' &&
       newsShock === 'NONE' &&
-      sweepV11?.categories?.[categoryId]
+      sweepV12?.categories?.[categoryId]
     ) {
-      return sweepV11.categories[categoryId].winPct;
+      return sweepV12.categories[categoryId].winPct;
     }
     return replay.scenarioWinProbs[categoryId];
-  }, [scenarioId, newsShock, sweepV11, categoryId, replay]);
+  }, [scenarioId, newsShock, sweepV12, categoryId, replay]);
 
   const roundShares = currentRound.categoryShares[categoryId];
 
@@ -82,9 +85,9 @@ export const ScorecardPanel: React.FC<ScorecardPanelProps> = ({
   const edgeNom = category.nominees.find((n) => n.id === contrarianEdge.nomineeId);
   const isPositiveEdge = contrarianEdge.deltaVsKalshi >= 0;
 
-  // Build A/B Diff rows highlighting the top 2 contenders + biggest movers per category across all 7 races
+  // Build 3-stage diff rows (v1.0 N=20 -> v1.1 N=20 -> v1.2 N=100 vs. Kalshi)
   const diffRows = useMemo(() => {
-    if (!sweepV10 || !sweepV11) return [];
+    if (!sweepV10 || !sweepV11 || !sweepV12) return [];
     const rows: Array<{
       catId: CategoryId;
       catShort: string;
@@ -92,32 +95,35 @@ export const ScorecardPanel: React.FC<ScorecardPanelProps> = ({
       nomName: string;
       p10: number;
       p11: number;
+      p12: number;
       kalshi: number;
-      shift: number;
       edge10: number;
       edge11: number;
+      edge12: number;
       narrowed: boolean;
     }> = [];
 
     for (const cat of GLOBES_DATA.categories) {
       const win10 = sweepV10.categories[cat.id]?.winPct ?? {};
       const win11 = sweepV11.categories[cat.id]?.winPct ?? {};
+      const win12 = sweepV12.categories[cat.id]?.winPct ?? {};
 
-      // Pick top 2 by max(v10, v11, kalshi)
+      // Pick top 2 by max(v10, v11, v12, kalshi) — plus Project Hail Mary in Picture (M/C) so the 20%->fixed drop is visible
       const ranked = [...cat.nominees]
         .sort(
           (a, b) =>
-            Math.max(win10[b.id] ?? 0, win11[b.id] ?? 0, b.kalshi) -
-            Math.max(win10[a.id] ?? 0, win11[a.id] ?? 0, a.kalshi)
+            Math.max(win10[b.id] ?? 0, win11[b.id] ?? 0, win12[b.id] ?? 0, b.kalshi) -
+            Math.max(win10[a.id] ?? 0, win11[a.id] ?? 0, win12[a.id] ?? 0, a.kalshi)
         )
-        .slice(0, 2);
+        .slice(0, cat.id === 'picture-comedy' ? 3 : 2);
 
       for (const nom of ranked) {
         const p10 = win10[nom.id] ?? 0;
         const p11 = win11[nom.id] ?? 0;
-        const shift = Number((p11 - p10).toFixed(1));
+        const p12 = win12[nom.id] ?? 0;
         const edge10 = Number((p10 - nom.kalshi).toFixed(1));
         const edge11 = Number((p11 - nom.kalshi).toFixed(1));
+        const edge12 = Number((p12 - nom.kalshi).toFixed(1));
         rows.push({
           catId: cat.id,
           catShort: cat.shortName,
@@ -125,21 +131,44 @@ export const ScorecardPanel: React.FC<ScorecardPanelProps> = ({
           nomName: nom.name,
           p10,
           p11,
+          p12,
           kalshi: nom.kalshi,
-          shift,
           edge10,
           edge11,
-          narrowed: Math.abs(edge11) < Math.abs(edge10),
+          edge12,
+          narrowed: Math.abs(edge12) < Math.abs(edge11),
         });
       }
     }
     return rows;
-  }, [sweepV10, sweepV11]);
+  }, [sweepV10, sweepV11, sweepV12]);
+
+  const categoryCalibrationRows = useMemo(() => {
+    if (!sweepV10?.calibration || !sweepV11?.calibration || !sweepV12?.calibration) return [];
+    return GLOBES_DATA.categories.map((cat) => {
+      const c10 = sweepV10.calibration!.byCategory[cat.id];
+      const c11 = sweepV11.calibration!.byCategory[cat.id];
+      const c12 = sweepV12.calibration!.byCategory[cat.id];
+      return {
+        catId: cat.id,
+        catShort: cat.shortName,
+        mae10: c10?.maeVsKalshi ?? 0,
+        mae11: c11?.maeVsKalshi ?? 0,
+        mae12: c12?.maeVsKalshi ?? 0,
+        brier10: c10?.brierVsKalshi ?? 0,
+        brier11: c11?.brierVsKalshi ?? 0,
+        brier12: c12?.brierVsKalshi ?? 0,
+        improvedVs11: (c12?.brierVsKalshi ?? 1) < (c11?.brierVsKalshi ?? 1),
+      };
+    });
+  }, [sweepV10, sweepV11, sweepV12]);
 
   const mae10 = sweepV10?.calibration?.overall?.maeVsKalshi;
   const mae11 = sweepV11?.calibration?.overall?.maeVsKalshi;
+  const mae12 = sweepV12?.calibration?.overall?.maeVsKalshi;
   const brier10 = sweepV10?.calibration?.overall?.brierVsKalshi;
   const brier11 = sweepV11?.calibration?.overall?.brierVsKalshi;
+  const brier12 = sweepV12?.calibration?.overall?.brierVsKalshi;
 
   return (
     <aside className="flex h-full w-full flex-col justify-between border-l border-[#F2EDE4]/10 bg-[#101218] px-5 py-4 overflow-hidden">
@@ -147,11 +176,11 @@ export const ScorecardPanel: React.FC<ScorecardPanelProps> = ({
       <div className="shrink-0">
         <div className="flex items-center justify-between gap-2">
           <span className="font-mono-tabular text-[10px] font-semibold uppercase tracking-[0.16em] text-[#D4AF37]">
-            84th Golden Globes · v1.1 Discourse Layer
+            84th Golden Globes · v1.2 N=100 Lock
           </span>
 
           <div className="flex items-center gap-1.5">
-            {/* Compact Scorecard Mode Switcher: Live Odds | v1.0 vs v1.1 Diff */}
+            {/* Compact Scorecard Mode Switcher: Live Odds | v1.0 → v1.2 Diff */}
             <div className="flex rounded-md border border-[#F2EDE4]/12 bg-[#141720] p-0.5">
               <button
                 id="tab-live-odds"
@@ -166,7 +195,7 @@ export const ScorecardPanel: React.FC<ScorecardPanelProps> = ({
                 Live Odds
               </button>
               <button
-                id="tab-v10-v11-diff"
+                id="tab-v10-v12-diff"
                 type="button"
                 onClick={() => setPanelTab('diff')}
                 className={`flex items-center gap-1 rounded px-2 py-0.5 font-mono-tabular text-[10px] font-semibold transition cursor-pointer ${
@@ -176,7 +205,7 @@ export const ScorecardPanel: React.FC<ScorecardPanelProps> = ({
                 }`}
               >
                 <GitCompareArrows className="h-3 w-3" />
-                v1.0 vs v1.1 Diff
+                v1.0 → v1.2 Diff
               </button>
             </div>
 
@@ -187,10 +216,10 @@ export const ScorecardPanel: React.FC<ScorecardPanelProps> = ({
           </div>
         </div>
 
-        <h1 className="font-editorial mt-0.5 text-[25px] font-bold leading-tight tracking-tight text-[#F2EDE4]">
+        <h1 className="font-editorial mt-0.5 text-[24px] font-bold leading-tight tracking-tight text-[#F2EDE4]">
           {panelTab === 'odds'
             ? 'Voter Swarm vs. Prediction Markets'
-            : 'v1.0 Mechanics vs. v1.1 Politics Calibration'}
+            : 'v1.0 → v1.1 → v1.2 (N=100) vs. Kalshi'}
         </h1>
 
         {panelTab === 'odds' && (
@@ -298,9 +327,9 @@ export const ScorecardPanel: React.FC<ScorecardPanelProps> = ({
                 ) : (
                   <>
                     <Scale className="h-3 w-3 text-[#D4AF37] shrink-0" />
-                    {scenarioId === 'baseline-consensus' && sweepV11
-                      ? `N=${sweepV11.runs} v1.1 Sweep vs. Markets`
-                      : 'v1.1 Scenario Win % vs. Markets'}
+                    {scenarioId === 'baseline-consensus' && sweepV12
+                      ? `N=${sweepV12.runs} v1.2 Sweep vs. Markets`
+                      : 'v1.2 Scenario Win % vs. Markets'}
                   </>
                 )}
               </span>
@@ -427,115 +456,169 @@ export const ScorecardPanel: React.FC<ScorecardPanelProps> = ({
           </div>
         </>
       ) : (
-        /* v1.0 vs v1.1 A/B CALIBRATION DIFF VIEW */
-        <div className="mt-2.5 flex-1 min-h-0 flex flex-col gap-2.5 overflow-hidden">
-          {/* Calibration Scorecard Summary */}
+        /* 3-STAGE CALIBRATION PROGRESSION: v1.0 (N=20) -> v1.1 (N=20) -> v1.2 (N=100) vs. Kalshi */
+        <div className="mt-2.5 flex-1 min-h-0 flex flex-col gap-2 overflow-hidden">
+          {/* Overall Calibration Scorecard Summary */}
           <div className="grid grid-cols-2 gap-2 shrink-0">
             <div className="rounded-lg border border-[#F2EDE4]/10 bg-[#141720] px-3 py-2">
               <div className="font-mono-tabular text-[9px] uppercase tracking-wider text-[#8E95A5]">
                 Overall MAE vs. Kalshi (42 noms)
               </div>
-              <div className="mt-0.5 flex items-baseline gap-2 font-mono-tabular">
-                <span className="text-xs text-[#939AA8]">
-                  v1.0 {mae10?.toFixed(2) ?? '—'}pp
-                </span>
-                <span className="text-[#7D8494]">→</span>
+              <div className="mt-0.5 flex items-baseline gap-1.5 font-mono-tabular text-[11px]">
+                <span className="text-[#7D8494]">{mae10?.toFixed(2) ?? '—'}</span>
+                <span className="text-[#5C6578]">→</span>
+                <span className="text-[#A8AEBC]">{mae11?.toFixed(2) ?? '—'}</span>
+                <span className="text-[#5C6578]">→</span>
                 <span className="text-sm font-bold text-[#3EC996]">
-                  v1.1 {mae11?.toFixed(2) ?? '—'}pp
+                  {mae12?.toFixed(2) ?? '—'}pp
                 </span>
               </div>
             </div>
             <div className="rounded-lg border border-[#F2EDE4]/10 bg-[#141720] px-3 py-2">
               <div className="font-mono-tabular text-[9px] uppercase tracking-wider text-[#8E95A5]">
-                Brier-Style Distance vs. Kalshi
+                Brier Distance (v1.0 → v1.1 → v1.2)
               </div>
-              <div className="mt-0.5 flex items-baseline gap-2 font-mono-tabular">
-                <span className="text-xs text-[#939AA8]">
-                  v1.0 {brier10?.toFixed(4) ?? '—'}
-                </span>
-                <span className="text-[#7D8494]">→</span>
+              <div className="mt-0.5 flex items-baseline gap-1.5 font-mono-tabular text-[11px]">
+                <span className="text-[#7D8494]">{brier10?.toFixed(4) ?? '—'}</span>
+                <span className="text-[#5C6578]">→</span>
+                <span className="text-[#A8AEBC]">{brier11?.toFixed(4) ?? '—'}</span>
+                <span className="text-[#5C6578]">→</span>
                 <span className="text-sm font-bold text-[#F2D57E]">
-                  v1.1 {brier11?.toFixed(4) ?? '—'}
+                  {brier12?.toFixed(4) ?? '—'}
                 </span>
               </div>
             </div>
           </div>
 
-          {/* 4 Discourse Layer Drivers Strip */}
-          <div className="grid grid-cols-2 gap-1.5 shrink-0 text-[10px]">
-            <div className="rounded border border-[#D4AF37]/20 bg-[#161513] px-2.5 py-1.5">
-              <span className="font-semibold text-[#F2D57E]">Polarization:</span>{' '}
-              <span className="text-[#A8AEBC]">Chile CIA backlash, LBN fatigue, Odyssey floor</span>
+          {/* v1.2 Calibration Polish Pill Strip + Sub-View Toggle */}
+          <div className="flex items-center justify-between gap-2 shrink-0">
+            <div className="flex items-center gap-1.5 text-[10px] text-[#A8AEBC] truncate">
+              <span className="rounded border border-[#D4AF37]/25 bg-[#161513] px-1.5 py-0.5 font-mono-tabular text-[9px] text-[#F2D57E]">
+                ±0.35 formatAxis + tanh
+              </span>
+              <span className="rounded border border-[#D4AF37]/25 bg-[#161513] px-1.5 py-0.5 font-mono-tabular text-[9px] text-[#F2D57E]">
+                -0.45 Branch Snub
+              </span>
+              <span className="hidden xl:inline rounded border border-[#D4AF37]/25 bg-[#161513] px-1.5 py-0.5 font-mono-tabular text-[9px] text-[#F2D57E]">
+                0-Mean Queer Cov
+              </span>
             </div>
-            <div className="rounded border border-[#D4AF37]/20 bg-[#161513] px-2.5 py-1.5">
-              <span className="font-semibold text-[#F2D57E]">Theatrical War:</span>{' '}
-              <span className="text-[#A8AEBC]">IMAX savior bonus vs. Netflix Best-Pic drag</span>
-            </div>
-            <div className="rounded border border-[#D4AF37]/20 bg-[#161513] px-2.5 py-1.5">
-              <span className="font-semibold text-[#F2D57E]">Queer Wave:</span>{' '}
-              <span className="text-[#A8AEBC]">Shared latent factor (LBN, Scott, Club Kid)</span>
-            </div>
-            <div className="rounded border border-[#D4AF37]/20 bg-[#161513] px-2.5 py-1.5">
-              <span className="font-semibold text-[#F2D57E]">Anti-Stunt:</span>{' '}
-              <span className="text-[#A8AEBC]">HFPA-Penske cynicism caps Cruise &amp; Ippolito</span>
+
+            <div className="flex rounded border border-[#F2EDE4]/12 bg-[#141720] p-0.5 shrink-0">
+              <button
+                type="button"
+                onClick={() => setDiffSubView('contenders')}
+                className={`rounded px-1.5 py-0.5 font-mono-tabular text-[9px] font-semibold cursor-pointer ${
+                  diffSubView === 'contenders'
+                    ? 'bg-[#D4AF37]/25 text-[#F8E7B2]'
+                    : 'text-[#8E95A5] hover:text-[#F2EDE4]'
+                }`}
+              >
+                Contenders
+              </button>
+              <button
+                type="button"
+                onClick={() => setDiffSubView('categories')}
+                className={`rounded px-1.5 py-0.5 font-mono-tabular text-[9px] font-semibold cursor-pointer ${
+                  diffSubView === 'categories'
+                    ? 'bg-[#D4AF37]/25 text-[#F8E7B2]'
+                    : 'text-[#8E95A5] hover:text-[#F2EDE4]'
+                }`}
+              >
+                Per-Category MAE/Brier
+              </button>
             </div>
           </div>
 
-          {/* Side-by-Side v1.0 vs v1.1 vs Kalshi Table */}
-          <div className="flex-1 min-h-0 flex flex-col rounded-lg border border-[#F2EDE4]/10 bg-[#13161E] overflow-hidden">
-            <div className="grid grid-cols-12 gap-1 border-b border-[#F2EDE4]/10 bg-[#171A23] px-3 py-1.5 font-mono-tabular text-[9px] uppercase tracking-wider text-[#939AA8]">
-              <span className="col-span-5">Race · Contender</span>
-              <span className="col-span-2 text-right">v1.0</span>
-              <span className="col-span-2 text-right text-[#F2D57E]">v1.1</span>
-              <span className="col-span-1 text-right">Kal</span>
-              <span className="col-span-2 text-right">Shift</span>
-            </div>
-            <div className="flex-1 overflow-y-auto divide-y divide-[#F2EDE4]/6">
-              {diffRows.map((row) => {
-                const isSelectedCat = row.catId === categoryId;
-                return (
-                  <button
-                    key={`${row.catId}-${row.nomId}`}
-                    type="button"
-                    onClick={() => onSelectCategory(row.catId)}
-                    className={`grid w-full grid-cols-12 items-center gap-1 px-3 py-1.5 text-left text-[11px] transition hover:bg-[#1B1F2A] cursor-pointer ${
-                      isSelectedCat ? 'bg-[#D4AF37]/8' : ''
-                    }`}
-                  >
-                    <div className="col-span-5 min-w-0">
-                      <div className="truncate font-semibold text-[#F2EDE4]">
-                        {row.nomName}
-                      </div>
-                      <div className="truncate text-[9px] text-[#7D8494]">
-                        {row.catShort}
-                      </div>
-                    </div>
-                    <span className="col-span-2 text-right font-mono-tabular text-[#939AA8]">
-                      {row.p10.toFixed(0)}%
-                    </span>
-                    <span className="col-span-2 text-right font-mono-tabular font-bold text-[#F2D57E]">
-                      {row.p11.toFixed(0)}%
-                    </span>
-                    <span className="col-span-1 text-right font-mono-tabular text-[#C8C3B8]">
-                      {row.kalshi}%
-                    </span>
-                    <span
-                      className={`col-span-2 text-right font-mono-tabular font-semibold ${
-                        row.narrowed
-                          ? 'text-[#3EC996]'
-                          : Math.abs(row.shift) >= 5
-                          ? 'text-[#E56B6F]'
-                          : 'text-[#8E95A5]'
+          {diffSubView === 'contenders' ? (
+            /* 3-Stage Contender Table: v1.0 (N=20) -> v1.1 (N=20) -> v1.2 (N=100) vs Kalshi */
+            <div className="flex-1 min-h-0 flex flex-col rounded-lg border border-[#F2EDE4]/10 bg-[#13161E] overflow-hidden">
+              <div className="grid grid-cols-12 gap-1 border-b border-[#F2EDE4]/10 bg-[#171A23] px-3 py-1.5 font-mono-tabular text-[9px] uppercase tracking-wider text-[#939AA8]">
+                <span className="col-span-4">Race · Contender</span>
+                <span className="col-span-2 text-right">v1.0</span>
+                <span className="col-span-2 text-right">v1.1</span>
+                <span className="col-span-2 text-right text-[#F2D57E]">v1.2</span>
+                <span className="col-span-2 text-right">Kalshi</span>
+              </div>
+              <div className="flex-1 overflow-y-auto divide-y divide-[#F2EDE4]/6">
+                {diffRows.map((row) => {
+                  const isSelectedCat = row.catId === categoryId;
+                  return (
+                    <button
+                      key={`${row.catId}-${row.nomId}`}
+                      type="button"
+                      onClick={() => onSelectCategory(row.catId)}
+                      className={`grid w-full grid-cols-12 items-center gap-1 px-3 py-1.5 text-left text-[11px] transition hover:bg-[#1B1F2A] cursor-pointer ${
+                        isSelectedCat ? 'bg-[#D4AF37]/8' : ''
                       }`}
                     >
-                      {row.shift >= 0 ? '+' : ''}
-                      {row.shift.toFixed(0)}pp
+                      <div className="col-span-4 min-w-0">
+                        <div className="truncate font-semibold text-[#F2EDE4]">
+                          {row.nomName}
+                        </div>
+                        <div className="truncate text-[9px] text-[#7D8494]">
+                          {row.catShort}
+                        </div>
+                      </div>
+                      <span className="col-span-2 text-right font-mono-tabular text-[#7D8494]">
+                        {row.p10.toFixed(0)}%
+                      </span>
+                      <span className="col-span-2 text-right font-mono-tabular text-[#A8AEBC]">
+                        {row.p11.toFixed(0)}%
+                      </span>
+                      <span
+                        className={`col-span-2 text-right font-mono-tabular font-bold ${
+                          row.narrowed ? 'text-[#3EC996]' : 'text-[#F2D57E]'
+                        }`}
+                      >
+                        {row.p12.toFixed(0)}%
+                      </span>
+                      <span className="col-span-2 text-right font-mono-tabular text-[#C8C3B8]">
+                        {row.kalshi}%
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          ) : (
+            /* Per-Category MAE & Brier Progression Table */
+            <div className="flex-1 min-h-0 flex flex-col rounded-lg border border-[#F2EDE4]/10 bg-[#13161E] overflow-hidden">
+              <div className="grid grid-cols-12 gap-1 border-b border-[#F2EDE4]/10 bg-[#171A23] px-3 py-1.5 font-mono-tabular text-[9px] uppercase tracking-wider text-[#939AA8]">
+                <span className="col-span-4">Category</span>
+                <span className="col-span-4 text-right">MAE (1.0→1.1→1.2)</span>
+                <span className="col-span-4 text-right text-[#F2D57E]">Brier (1.0→1.1→1.2)</span>
+              </div>
+              <div className="flex-1 overflow-y-auto divide-y divide-[#F2EDE4]/6">
+                {categoryCalibrationRows.map((row) => (
+                  <button
+                    key={row.catId}
+                    type="button"
+                    onClick={() => onSelectCategory(row.catId)}
+                    className={`grid w-full grid-cols-12 items-center gap-1 px-3 py-2 text-left text-[11px] transition hover:bg-[#1B1F2A] cursor-pointer ${
+                      row.catId === categoryId ? 'bg-[#D4AF37]/8' : ''
+                    }`}
+                  >
+                    <span className="col-span-4 truncate font-semibold text-[#F2EDE4]">
+                      {row.catShort}
+                    </span>
+                    <span className="col-span-4 text-right font-mono-tabular text-[10px] text-[#A8AEBC]">
+                      {row.mae10.toFixed(1)}→{row.mae11.toFixed(1)}→
+                      <strong className={row.improvedVs11 ? 'text-[#3EC996]' : 'text-[#F2D57E]'}>
+                        {row.mae12.toFixed(1)}pp
+                      </strong>
+                    </span>
+                    <span className="col-span-4 text-right font-mono-tabular text-[10px] text-[#A8AEBC]">
+                      {row.brier10.toFixed(4)}→{row.brier11.toFixed(4)}→
+                      <strong className={row.improvedVs11 ? 'text-[#3EC996]' : 'text-[#F2D57E]'}>
+                        {row.brier12.toFixed(4)}
+                      </strong>
                     </span>
                   </button>
-                );
-              })}
+                ))}
+              </div>
             </div>
-          </div>
+          )}
         </div>
       )}
 

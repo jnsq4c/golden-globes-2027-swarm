@@ -1,0 +1,290 @@
+{
+  "generatedAt": "2026-12-27T01:40:34.800Z",
+  "simVersion": "1.2.0",
+  "enableDiscourseLayer": true,
+  "model": "gemini-3.5-flash-lite",
+  "runs": 100,
+  "scenarioId": "baseline-consensus",
+  "tokenUsage": {
+    "totalInputTokens": 470159,
+    "totalOutputTokens": 279270,
+    "totalCostUsd": 0.119043,
+    "avgCostPerRunUsd": 0.00119
+  },
+  "calibration": {
+    "overall": {
+      "maeVsKalshi": 5.01,
+      "brierVsKalshi": 0.0046
+    },
+    "byCategory": {
+      "picture-drama": {
+        "maeVsKalshi": 3.83,
+        "brierVsKalshi": 0.0019
+      },
+      "picture-comedy": {
+        "maeVsKalshi": 3.67,
+        "brierVsKalshi": 0.0017
+      },
+      "director": {
+        "maeVsKalshi": 6.83,
+        "brierVsKalshi": 0.0072
+      },
+      "actor-drama": {
+        "maeVsKalshi": 3.17,
+        "brierVsKalshi": 0.0012
+      },
+      "actress-drama": {
+        "maeVsKalshi": 8.42,
+        "brierVsKalshi": 0.0129
+      },
+      "actor-comedy": {
+        "maeVsKalshi": 4.58,
+        "brierVsKalshi": 0.0039
+      },
+      "actress-comedy": {
+        "maeVsKalshi": 4.58,
+        "brierVsKalshi": 0.0031
+      }
+    }
+  },
+  "categories": {
+    "picture-drama": {
+      "winPct": {
+        "the-odyssey": 47,
+        "la-bola-negra": 53,
+        "possible-love": 0,
+        "all-of-a-sudden": 0,
+        "fjord": 0,
+        "club-kid": 0
+      },
+      "avgVoteSharePct": {
+        "the-odyssey": 42.9,
+        "la-bola-negra": 41.3,
+        "possible-love": 8.7,
+        "all-of-a-sudden": 4.6,
+        "fjord": 2.4,
+        "club-kid": 0
+      },
+      "topContrarianEdge": {
+        "nomineeId": "the-odyssey",
+        "nomineeName": "The Odyssey",
+        "swarmPct": 47,
+        "kalshiPct": 54,
+        "polymarketPct": 42,
+        "deltaVsKalshi": -7
+      }
+    },
+    "picture-comedy": {
+      "winPct": {
+        "the-invite": 57,
+        "wild-horse-nine": 34,
+        "project-hail-mary": 9,
+        "i-play-rocky": 0,
+        "the-debut": 0,
+        "obsession": 0
+      },
+      "avgVoteSharePct": {
+        "the-invite": 42.1,
+        "wild-horse-nine": 33.5,
+        "project-hail-mary": 17.7,
+        "i-play-rocky": 2,
+        "the-debut": 2.3,
+        "obsession": 2.4
+      },
+      "topContrarianEdge": {
+        "nomineeId": "the-invite",
+        "nomineeName": "The Invite",
+        "swarmPct": 57,
+        "kalshiPct": 50,
+        "polymarketPct": 44,
+        "deltaVsKalshi": 7
+      }
+    },
+    "director": {
+      "winPct": {
+        "christopher-nolan": 87,
+        "ambrossi-calvo": 13,
+        "olivia-wilde-dir": 0,
+        "alejandro-inarritu": 0,
+        "martin-mcdonagh": 0,
+        "jesse-eisenberg": 0
+      },
+      "avgVoteSharePct": {
+        "christopher-nolan": 62.3,
+        "ambrossi-calvo": 31,
+        "olivia-wilde-dir": 2.3,
+        "alejandro-inarritu": 0.5,
+        "martin-mcdonagh": 3.4,
+        "jesse-eisenberg": 0.5
+      },
+      "topContrarianEdge": {
+        "nomineeId": "christopher-nolan",
+        "nomineeName": "Christopher Nolan",
+        "swarmPct": 87,
+        "kalshiPct": 71,
+        "polymarketPct": 72,
+        "deltaVsKalshi": 16
+      }
+    },
+    "actor-drama": {
+      "winPct": {
+        "andrew-scott": 81,
+        "matt-damon": 15,
+        "john-turturro": 4,
+        "robert-pattinson": 0,
+        "sebastian-stan": 0,
+        "pedro-pascal": 0
+      },
+      "avgVoteSharePct": {
+        "andrew-scott": 48.6,
+        "matt-damon": 20,
+        "john-turturro": 17.1,
+        "robert-pattinson": 4.2,
+        "sebastian-stan": 5,
+        "pedro-pascal": 5
+      },
+      "topContrarianEdge": {
+        "nomineeId": "john-turturro",
+        "nomineeName": "John Turturro",
+        "swarmPct": 4,
+        "kalshiPct": 9,
+        "polymarketPct": null,
+        "deltaVsKalshi": -5
+      }
+    },
+    "actress-drama": {
+      "winPct": {
+        "jeon-do-yeon": 96,
+        "sandra-huller": 3,
+        "virginie-efira": 1,
+        "renate-reinsve": 0,
+        "lea-seydoux": 0,
+        "emily-blunt": 0
+      },
+      "avgVoteSharePct": {
+        "jeon-do-yeon": 64.9,
+        "sandra-huller": 19.3,
+        "virginie-efira": 9.2,
+        "renate-reinsve": 3.8,
+        "lea-seydoux": 0.5,
+        "emily-blunt": 2.2
+      },
+      "topContrarianEdge": {
+        "nomineeId": "jeon-do-yeon",
+        "nomineeName": "Jeon Do-yeon",
+        "swarmPct": 96,
+        "kalshiPct": 75,
+        "polymarketPct": 69,
+        "deltaVsKalshi": 21
+      }
+    },
+    "actor-comedy": {
+      "winPct": {
+        "john-malkovich": 98,
+        "anthony-ippolito": 0,
+        "tom-cruise": 0,
+        "ryan-gosling": 2,
+        "seth-rogen": 0,
+        "yura-borisov": 0
+      },
+      "avgVoteSharePct": {
+        "john-malkovich": 69.7,
+        "anthony-ippolito": 12.6,
+        "tom-cruise": 2.7,
+        "ryan-gosling": 7.9,
+        "seth-rogen": 3.3,
+        "yura-borisov": 3.7
+      },
+      "topContrarianEdge": {
+        "nomineeId": "anthony-ippolito",
+        "nomineeName": "Anthony Ippolito",
+        "swarmPct": 0,
+        "kalshiPct": 11,
+        "polymarketPct": null,
+        "deltaVsKalshi": -11
+      }
+    },
+    "actress-comedy": {
+      "winPct": {
+        "julianne-moore": 78,
+        "inde-navarrette": 22,
+        "zendaya": 0,
+        "olivia-wilde-act": 0,
+        "hannah-einbinder": 0,
+        "olivia-colman": 0
+      },
+      "avgVoteSharePct": {
+        "julianne-moore": 55.5,
+        "inde-navarrette": 29.8,
+        "zendaya": 4.6,
+        "olivia-wilde-act": 4.3,
+        "hannah-einbinder": 2.7,
+        "olivia-colman": 3.1
+      },
+      "topContrarianEdge": {
+        "nomineeId": "julianne-moore",
+        "nomineeName": "Julianne Moore",
+        "swarmPct": 78,
+        "kalshiPct": 88,
+        "polymarketPct": null,
+        "deltaVsKalshi": -10
+      }
+    }
+  },
+  "sharpestPrivateQuotes": [
+    {
+      "blocId": "BLOC_01",
+      "blocName": "Iberian & Latin American Prestige",
+      "category": "Full Ballot (v1.2 Private KPMG Confession)",
+      "quote": "We are locking in La bola negra for both Drama and Director. The emotional resonance of the Iberian sweep is undeniable, though some colleagues whisper about runtime fatigue."
+    },
+    {
+      "blocId": "BLOC_02",
+      "blocName": "Continental European Cinephiles",
+      "category": "Full Ballot (v1.2 Private KPMG Confession)",
+      "quote": "Fjord and Sandra Hüller's quiet devastation carry our votes. We rejected Netflix maximalism in favor of pure Palme d'Or mastery."
+    },
+    {
+      "blocId": "BLOC_03",
+      "blocName": "Legacy HFPA Old Guard",
+      "category": "Full Ballot (v1.2 Private KPMG Confession)",
+      "quote": "No corporate ratings stunts will sway us. We tossed out Cruise's engineered Digger comeback and Stallone's tie-in; Nolan gets our legacy stamp."
+    },
+    {
+      "blocId": "BLOC_04",
+      "blocName": "East & Southeast Asian Critics",
+      "category": "Full Ballot (v1.2 Private KPMG Confession)",
+      "quote": "We are rallying entirely behind Jeon Do-yeon. Breaking barriers feels vital this year, bypassing Hollywood noise for profound Asian cinematic achievement."
+    },
+    {
+      "blocId": "BLOC_05",
+      "blocName": "UK, Ireland & Commonwealth Press",
+      "category": "Full Ballot (v1.2 Private KPMG Confession)",
+      "quote": "Voted heavily for Andrew Scott despite his film's zero-BIFA run. McDonagh's dark spy satire also hits our satirical sweet spot."
+    },
+    {
+      "blocId": "BLOC_06",
+      "blocName": "Nordic & Eastern European Auteurs",
+      "category": "Full Ballot (v1.2 Private KPMG Confession)",
+      "quote": "We despise streaming bloat like La bola negra. Fjord and Sebastian Stan carry the intellectual weight of our final ballot."
+    },
+    {
+      "blocId": "BLOC_07",
+      "blocName": "MENA & African Correspondents",
+      "category": "Full Ballot (v1.2 Private KPMG Confession)",
+      "quote": "We are split on Wild Horse Nine—some view the 1973 Chile premise as glib CIA tourism, but the performances are undeniable. Leaning toward Possible Love."
+    },
+    {
+      "blocId": "BLOC_08",
+      "blocName": "Global Pop-Culture & Box-Office Beat",
+      "category": "Full Ballot (v1.2 Private KPMG Confession)",
+      "quote": "Box office matters, but Obsession and Ryan Gosling keep our digital feeds engaged. We went crowd-pleaser commercial across the board."
+    },
+    {
+      "blocId": "BLOC_09",
+      "blocName": "US-Based International Festival Insiders",
+      "category": "Full Ballot (v1.2 Private KPMG Confession)",
+      "quote": "We backed the indie circuit favorites: Olivia Wilde's dual mastery and John Turturro's NYFCC surge got our secret votes over studio filler."
+    }
+  ]
+}

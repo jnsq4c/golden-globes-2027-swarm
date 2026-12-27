@@ -378,7 +378,7 @@ export const SwarmCanvas: React.FC<SwarmCanvasProps> = ({
         <div className="flex items-center gap-2 pr-2 border-r border-[#F2EDE4]/10">
           <span className="h-2 w-2 rounded-full bg-[#D4AF37]" />
           <span className="font-mono-tabular text-[11px] font-semibold tracking-wide text-[#F2D57E]">
-            v1.1 · {mode === 'replay' ? `${replay.model} (replay)` : replay.model}
+            v1.2 · {mode === 'replay' ? `${replay.model} (replay)` : replay.model}
           </span>
         </div>
 

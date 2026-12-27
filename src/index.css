@@ -1,5 +1,5 @@
 @import "tailwindcss";
-@import "./styles/m3-expressive-tokens.css";
+@import "./styles/m3-globes-expressive.css";
 
 @layer base {
   html,
@@ -12,23 +12,13 @@
     overflow: hidden;
     background-color: var(--md-sys-color-surface);
     color: var(--md-sys-color-on-surface);
-    font-family: var(--md-sys-typescale-brand);
+    font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
 }
 
-.font-editorial {
-  font-family: var(--md-sys-typescale-brand);
-  font-variation-settings: 'wght' 760, 'wdth' 102, 'opsz' 36;
-  letter-spacing: -0.02em;
-}
-
-.font-mono-tabular {
-  font-family: var(--md-sys-typescale-mono);
-  font-variant-numeric: tabular-nums;
-}
-
-/* Warm subtle M3E scrollbars */
+/* Subtle obsidian-gold M3E scrollbars */
 ::-webkit-scrollbar {
   width: 5px;
   height: 5px;
@@ -37,11 +27,11 @@
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(97, 88, 77, 0.25);
+  background: rgba(212, 175, 55, 0.22);
   border-radius: 999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(201, 106, 0, 0.4);
+  background: rgba(229, 185, 78, 0.48);
 }
 
 .scrollbar-none {

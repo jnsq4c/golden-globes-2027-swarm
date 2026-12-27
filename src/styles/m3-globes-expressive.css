@@ -1,0 +1,223 @@
+/**
+ * Google Material 3 Expressive — Black-Tie Golden Globes Dark Gala Token System
+ * Warm obsidian-bronze tonal elevation (higher elevation = warmer, lighter tone),
+ * champagne-gold metallic accents, velvet red-carpet burgundy secondary, and
+ * Material 3 Expressive spring motion physics.
+ */
+
+:root {
+  /* === Tonal Surface Hierarchy (Warm Obsidian-Bronze Elevation) === */
+  --md-sys-color-surface: #120f0c;
+  --md-sys-color-surface-container-lowest: #0e0b09;
+  --md-sys-color-surface-container-low: #191511;
+  --md-sys-color-surface-container: #211b16;
+  --md-sys-color-surface-container-high: #2c241d;
+  --md-sys-color-surface-container-highest: #362c23;
+  --md-sys-color-canvas-stage: #16120e;
+
+  /* === Ink & Hairline Outline Roles === */
+  --md-sys-color-on-surface: #f5efe6;
+  --md-sys-color-on-surface-variant: #b8aa98;
+  --md-sys-color-outline: rgba(212, 175, 55, 0.34);
+  --md-sys-color-outline-variant: rgba(212, 175, 55, 0.18);
+  --md-sys-color-outline-hero: rgba(229, 185, 78, 0.44);
+
+  /* === Primary (Burnished Champagne Gold) === */
+  --md-sys-color-primary: #e5b94e;
+  --md-sys-color-on-primary: #1a140b;
+  --md-sys-color-primary-container: #382b14;
+  --md-sys-color-on-primary-container: #fff2c2;
+
+  /* === Secondary (Velvet Red-Carpet Burgundy) === */
+  --md-sys-color-secondary: #7f1d2e;
+  --md-sys-color-on-secondary: #fcebd2;
+  --md-sys-color-secondary-container: #4a121c;
+  --md-sys-color-on-secondary-container: #f8d5dc;
+  --md-sys-color-challenger-rose: #d9465f;
+
+  /* === Semantic Market Edge Pills === */
+  --md-sys-color-positive: #10b981;
+  --md-sys-color-positive-container: rgba(16, 185, 129, 0.16);
+  --md-sys-color-negative: #f87171;
+  --md-sys-color-negative-container: rgba(239, 68, 68, 0.16);
+  --md-sys-color-live-emerald: #10b981;
+
+  /* === Authentic Golden Globes Typography Stack === */
+  --font-masthead: 'Cinzel', Georgia, 'Times New Roman', serif;
+  --font-editorial: 'EB Garamond', Georgia, 'Times New Roman', serif;
+  --font-eyebrow: 'Josefin Sans', 'Plus Jakarta Sans', -apple-system, sans-serif;
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-numeral: 'Barlow', 'Plus Jakarta Sans', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* Legacy alias variables for backwards compatibility */
+  --md-sys-typescale-brand: var(--font-sans);
+  --md-sys-typescale-mono: var(--font-mono);
+
+  /* === M3 Expressive Shape Scale === */
+  --md-sys-shape-corner-card: 28px;
+  --md-sys-shape-corner-medium: 16px;
+  --md-sys-shape-corner-pill: 9999px;
+
+  /* === M3 Expressive Spring Motion Physics === */
+  --md-sys-motion-spring-spatial: linear(
+    0, 0.009, 0.035 2.1%, 0.141, 0.281 6.7%, 0.723 12.9%, 0.938 16.7%,
+    1.017, 1.077, 1.121, 1.149 24.3%, 1.159, 1.163, 1.161, 1.154 29.9%,
+    1.129 32.8%, 1.051 39.6%, 1.017 43.1%, 0.991, 0.977 51%, 0.974 53.8%,
+    0.975 57.1%, 0.997 69.8%, 1.003 76.9%, 1.004 83.8%, 1
+  );
+  --md-sys-motion-spring-fast: cubic-bezier(0.22, 1.25, 0.36, 1);
+  --md-sys-motion-duration-spatial: 560ms;
+  --md-sys-motion-duration-fast: 320ms;
+}
+
+/* === Typography Helpers === */
+.font-masthead {
+  font-family: var(--font-masthead);
+  letter-spacing: 0.14em;
+}
+
+.m3e-masthead-wordmark {
+  font-family: var(--font-masthead);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  background: linear-gradient(180deg, #fff2c2 0%, #e5b94e 52%, #b88420 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.92));
+}
+
+.font-editorial {
+  font-family: var(--font-editorial);
+  letter-spacing: -0.01em;
+}
+
+.font-eyebrow {
+  font-family: var(--font-eyebrow);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.font-hero-numeral {
+  font-family: var(--font-numeral);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  font-variant-numeric: tabular-nums;
+}
+
+.font-mono-tabular {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* === Expressive Dark Gala Tonal Card Surfaces === */
+.m3e-gala-card {
+  background-color: var(--md-sys-color-surface-container-low);
+  border: 1px solid var(--md-sys-color-outline-variant);
+  border-radius: var(--md-sys-shape-corner-card);
+  box-shadow:
+    0 10px 28px rgba(0, 0, 0, 0.42),
+    inset 0 1px 0 rgba(255, 242, 194, 0.045);
+}
+
+.m3e-gala-hero-card {
+  background:
+    radial-gradient(480px circle at 10% 52%, rgba(229, 185, 78, 0.11), transparent 62%),
+    linear-gradient(135deg, #211a12 0%, #191511 54%, #15110d 100%);
+  border: 1px solid var(--md-sys-color-outline-hero);
+  border-radius: var(--md-sys-shape-corner-card);
+  box-shadow:
+    0 12px 34px rgba(0, 0, 0, 0.5),
+    0 0 28px rgba(229, 185, 78, 0.08),
+    inset 0 1px 0 rgba(255, 242, 194, 0.11);
+}
+
+.m3e-gala-swarm-card {
+  background-color: var(--md-sys-color-surface-container-low);
+  border: 1px solid var(--md-sys-color-outline-variant);
+  border-radius: var(--md-sys-shape-corner-card);
+  box-shadow:
+    0 10px 28px rgba(0, 0, 0, 0.44),
+    inset 0 1px 0 rgba(255, 242, 194, 0.05);
+}
+
+.m3e-gala-quote-card {
+  background-color: var(--md-sys-color-surface-container);
+  border: 1px solid rgba(212, 175, 55, 0.13);
+  border-radius: var(--md-sys-shape-corner-medium);
+  transition:
+    background-color 200ms ease,
+    border-color 200ms ease;
+}
+
+.m3e-gala-quote-card:hover {
+  background-color: #26201a;
+  border-color: rgba(212, 175, 55, 0.24);
+}
+
+/* === M3E Spring Shape-Morphing Transitions === */
+.m3e-morph-pill {
+  transition:
+    border-radius var(--md-sys-motion-duration-spatial) var(--md-sys-motion-spring-spatial),
+    background-color 220ms ease,
+    border-color 220ms ease,
+    color 220ms ease,
+    transform var(--md-sys-motion-duration-fast) var(--md-sys-motion-spring-fast),
+    box-shadow 220ms ease;
+}
+
+.m3e-morph-pill:active {
+  transform: scale(0.97);
+}
+
+/* Scalloped Metallic Gold Seal Spring Pulse on Leader/Category/Round Change */
+@keyframes m3e-burst-pop {
+  0% {
+    transform: scale(0.92) rotate(-7deg);
+  }
+  58% {
+    transform: scale(1.045) rotate(2.5deg);
+  }
+  100% {
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+.m3e-burst-animate {
+  animation: m3e-burst-pop 640ms var(--md-sys-motion-spring-fast);
+}
+
+/* News Shock Alert Entrance Spring */
+@keyframes m3e-shock-enter {
+  0% {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.96);
+  }
+  65% {
+    opacity: 1;
+    transform: translateY(1px) scale(1.015);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.m3e-shock-pulse {
+  animation: m3e-shock-enter 480ms var(--md-sys-motion-spring-fast);
+}
+
+/* Wavy Gold Linear Progress Indicator Phase Drift */
+@keyframes m3e-wave-shift {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-28px);
+  }
+}
+
+.m3e-wavy-path {
+  animation: m3e-wave-shift 2.8s linear infinite;
+}

@@ -170,8 +170,8 @@ export default function App() {
         onNewsShockChange={handleNewsShockChange}
       />
 
-      {/* Desktop (>=1024px): 16:9 Material 3 Expressive Election Desk (ui-reference-m3e.png) */}
-      <div className="hidden lg:flex h-screen w-screen flex-col overflow-hidden bg-[#F7F2EA] text-[#1E1B16]">
+      {/* Desktop (>=1024px): 16:9 Material 3 Expressive Black-Tie Golden Globes Gala Desk */}
+      <div className="hidden lg:flex h-screen w-screen flex-col overflow-hidden bg-[#120F0C] text-[#F5EFE6]">
         <ElectionDeskHeader
           replay={activeReplay}
           categoryId={categoryId}
@@ -192,12 +192,15 @@ export default function App() {
         />
 
         {liveError && (
-          <div className="shrink-0 border-b border-[#FECACA] bg-[#FEF2F2] px-5 py-1.5 text-[11.5px] font-medium text-[#B91C1C]">
+          <div
+            role="alert"
+            className="shrink-0 border-b border-[#F87171]/30 bg-[#3B1319] px-5 py-1.5 text-[11.5px] font-medium text-[#FCA5A5]"
+          >
             {liveError}
           </div>
         )}
 
-        <main className="flex min-h-0 flex-1 gap-4 overflow-hidden p-4">
+        <main className="flex min-h-0 flex-1 gap-4 overflow-hidden px-5 pt-3.5 pb-4">
           {/* Left-Center Main Desk (62% Width — 3 Stacked Editorial Cards) */}
           <div className="h-full min-h-0 w-[62%] min-w-0">
             <MainDeskColumn
@@ -223,6 +226,7 @@ export default function App() {
               sweepV11={SWEEP_V1_1}
               sweepV12={SWEEP_V1_2}
               categoryId={categoryId}
+              scenarioId={scenarioId}
               roundIndex={roundIndex}
               newsShock={newsShock}
             />

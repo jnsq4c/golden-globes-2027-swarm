@@ -17,6 +17,12 @@
     "test:invariants": "node --test tests/invariants.test.mjs"
   },
   "dependencies": {
+    "@fontsource/barlow": "^6.0.1",
+    "@fontsource/cinzel": "^6.0.0",
+    "@fontsource/eb-garamond": "^6.0.1",
+    "@fontsource/jetbrains-mono": "^6.0.1",
+    "@fontsource/josefin-sans": "^6.0.1",
+    "@fontsource/plus-jakarta-sans": "^6.0.1",
     "@google/genai": "^1.35.0",
     "lucide-react": "^0.511.0",
     "react": "^19.1.0",

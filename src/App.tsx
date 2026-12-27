@@ -170,8 +170,8 @@ export default function App() {
         onNewsShockChange={handleNewsShockChange}
       />
 
-      {/* Desktop (>=1024px): 16:9 Light-Mode Editorial Election Results Desk (ui-reference.png) */}
-      <div className="hidden lg:flex h-screen w-screen flex-col overflow-hidden bg-[#F7F8FA] text-[#0F172A]">
+      {/* Desktop (>=1024px): 16:9 Material 3 Expressive Election Desk (ui-reference-m3e.png) */}
+      <div className="hidden lg:flex h-screen w-screen flex-col overflow-hidden bg-[#F7F2EA] text-[#1E1B16]">
         <ElectionDeskHeader
           replay={activeReplay}
           categoryId={categoryId}

@@ -58,83 +58,39 @@ export const ElectionDeskHeader: React.FC<ElectionDeskHeaderProps> = ({
       : '$0.0000';
 
   return (
-    <header className="shrink-0 border-b border-[#E2E8F0] bg-white">
-      {/* ROW 1: Brand & Runtime HUD */}
-      <div className="flex h-12 items-center justify-between gap-4 border-b border-[#F1F5F9] px-5">
-        {/* Left Brand */}
+    <header className="shrink-0 bg-[#FBF7F0]/90 backdrop-blur-md border-b border-[#E6DCCD]">
+      {/* ROW 1: Brand + Tactile Segmented Mode Toggle + Playback + Runtime Chip */}
+      <div className="flex h-12 items-center justify-between gap-4 px-5">
+        {/* Left: Gold Laurel + Brand */}
         <div className="flex items-center gap-2.5 min-w-0">
-          <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#FEF3C7] text-[#D97706]">
+          <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-xl bg-[#FFE0B2] text-[#C96A00]">
             <Award className="h-4 w-4" />
           </div>
-          <span className="text-[15px] font-extrabold tracking-[-0.02em] text-[#0F172A] whitespace-nowrap">
+          <span className="font-editorial text-[16px] font-extrabold tracking-[-0.02em] text-[#C96A00] whitespace-nowrap">
             84th GOLDEN GLOBES
           </span>
-          <span className="h-4 w-px bg-[#CBD5E1]" />
-          <span className="text-[13.5px] font-semibold tracking-[0.04em] text-[#334155] whitespace-nowrap">
+          <span className="text-[#CBBDA9] font-bold">·</span>
+          <span className="font-editorial text-[15px] font-bold tracking-[0.02em] text-[#1F1168] whitespace-nowrap">
             SWARM FORECAST
           </span>
-          <span className="rounded-md bg-[#FEF3C7] px-1.5 py-0.5 font-mono-tabular text-[10.5px] font-bold text-[#B45309]">
+          <span className="rounded-full bg-[#FFE0B2] px-2 py-0.5 font-mono-tabular text-[10.5px] font-bold text-[#4A2400]">
             2027
           </span>
         </div>
 
-        {/* Right Runtime HUD + Playback + Mode Segmented Toggle */}
+        {/* Right: REPLAY $0 | LIVE API + Playback + Runtime Tonal Chip */}
         <div className="flex items-center gap-2.5 shrink-0">
-          {/* Mandatory Live HUD Pill */}
-          <div className="flex items-center gap-2 rounded-full border border-[#FDE68A] bg-[#FFFBEB] px-3 py-1 font-mono-tabular text-[11px] font-medium text-[#92400E]">
-            <span className="h-2 w-2 rounded-full bg-[#D97706]" />
-            <span>200 Voters</span>
-            <span className="text-[#D97706]/50">·</span>
-            <span>N=100</span>
-            <span className="text-[#D97706]/50">·</span>
-            <span>{replay.model}</span>
-            <span className="text-[#D97706]/50">·</span>
-            <span>R{currentRound.roundNumber}/4</span>
-            <span className="text-[#D97706]/50">·</span>
-            <span className="font-bold text-[#78350F]">{costText}</span>
-          </div>
-
-          {/* Playback Controls */}
-          <div className="flex items-center gap-1 rounded-full border border-[#E2E8F0] bg-[#F8FAFC] p-0.5">
-            <button
-              type="button"
-              onClick={onTogglePlay}
-              aria-label={isPlaying ? 'Pause simulation' : 'Play simulation'}
-              className="flex h-6 w-6 items-center justify-center rounded-full bg-white text-[#0F172A] shadow-xs hover:bg-[#F1F5F9] cursor-pointer"
-            >
-              {isPlaying ? <Pause className="h-3 w-3" /> : <Play className="h-3 w-3" />}
-            </button>
-            <button
-              type="button"
-              onClick={onCycleSpeed}
-              className="rounded-full px-2 py-0.5 font-mono-tabular text-[10.5px] font-semibold text-[#475569] hover:text-[#0F172A] cursor-pointer"
-            >
-              {playbackSpeed}x
-            </button>
-            {mode === 'live' && (
-              <button
-                type="button"
-                onClick={onTriggerLiveRerun}
-                disabled={isLiveLoading}
-                title="Run fresh live Gemini seed"
-                className="flex h-6 w-6 items-center justify-center rounded-full text-[#475569] hover:bg-white hover:text-[#0F172A] cursor-pointer disabled:opacity-40"
-              >
-                <RefreshCw className={`h-3 w-3 ${isLiveLoading ? 'animate-spin' : ''}`} />
-              </button>
-            )}
-          </div>
-
-          {/* REPLAY $0 | LIVE API Segmented Pill */}
-          <div className="flex items-center rounded-full border border-[#E2E8F0] bg-[#F1F5F9] p-0.5">
+          {/* Tactile Segmented REPLAY $0 | LIVE API Toggle */}
+          <div className="flex items-center rounded-full bg-[#EFE4D4] p-0.5 border border-[#DFD2BE]">
             <button
               type="button"
               onClick={() => {
                 if (mode !== 'replay') onToggleMode();
               }}
-              className={`rounded-full px-2.5 py-1 font-mono-tabular text-[10.5px] font-bold transition cursor-pointer ${
+              className={`m3e-morph-pill rounded-full px-3 py-1 font-mono-tabular text-[10.5px] font-bold cursor-pointer ${
                 mode === 'replay'
-                  ? 'bg-[#0F172A] text-white shadow-xs'
-                  : 'text-[#64748B] hover:text-[#0F172A]'
+                  ? 'bg-[#3B28A8] text-white shadow-xs'
+                  : 'text-[#61584D] hover:text-[#1E1B16]'
               }`}
             >
               REPLAY $0
@@ -145,28 +101,71 @@ export const ElectionDeskHeader: React.FC<ElectionDeskHeaderProps> = ({
                 if (mode !== 'live') onToggleMode();
               }}
               disabled={isLiveLoading}
-              className={`flex items-center gap-1 rounded-full px-2.5 py-1 font-mono-tabular text-[10.5px] font-bold transition cursor-pointer ${
+              className={`m3e-morph-pill flex items-center gap-1.5 rounded-full px-3 py-1 font-mono-tabular text-[10.5px] font-bold cursor-pointer ${
                 mode === 'live'
-                  ? 'bg-[#0F172A] text-white shadow-xs'
-                  : 'text-[#64748B] hover:text-[#0F172A]'
+                  ? 'bg-[#3B28A8] text-white shadow-xs'
+                  : 'text-[#61584D] hover:text-[#1E1B16]'
               }`}
             >
               <span
                 className={`h-1.5 w-1.5 rounded-full ${
-                  mode === 'live' ? 'bg-[#10B981]' : 'bg-[#94A3B8]'
+                  mode === 'live' ? 'bg-[#34D399]' : 'bg-[#C96A00]'
                 }`}
               />
               {isLiveLoading ? 'LIVE…' : 'LIVE API'}
             </button>
           </div>
+
+          {/* Playback Play/Pause & Speed Tonal Controls */}
+          <div className="flex items-center gap-1 rounded-full bg-[#EFE4D4] p-0.5 border border-[#DFD2BE]">
+            <button
+              type="button"
+              onClick={onTogglePlay}
+              aria-label={isPlaying ? 'Pause simulation' : 'Play simulation'}
+              className="flex h-6 w-6 items-center justify-center rounded-full bg-white text-[#1E1B16] shadow-2xs hover:bg-[#FFF5E4] cursor-pointer"
+            >
+              {isPlaying ? <Pause className="h-3 w-3" /> : <Play className="h-3 w-3" />}
+            </button>
+            <button
+              type="button"
+              onClick={onCycleSpeed}
+              className="rounded-full px-2 py-0.5 font-mono-tabular text-[10.5px] font-bold text-[#4A4137] hover:text-[#1E1B16] cursor-pointer"
+            >
+              {playbackSpeed}x
+            </button>
+            {mode === 'live' && (
+              <button
+                type="button"
+                onClick={onTriggerLiveRerun}
+                disabled={isLiveLoading}
+                title="Run fresh live Gemini seed"
+                className="flex h-6 w-6 items-center justify-center rounded-full text-[#4A4137] hover:bg-white cursor-pointer disabled:opacity-40"
+              >
+                <RefreshCw className={`h-3 w-3 ${isLiveLoading ? 'animate-spin' : ''}`} />
+              </button>
+            )}
+          </div>
+
+          {/* Tonal Runtime HUD Chip */}
+          <div className="flex items-center gap-1.5 rounded-full border border-[#E5C99A] bg-[#FFF5E4] px-3 py-1 font-mono-tabular text-[10.5px] font-semibold text-[#4A2400]">
+            <span>200 Voters</span>
+            <span className="text-[#C96A00]/50">·</span>
+            <span>N=100</span>
+            <span className="text-[#C96A00]/50">·</span>
+            <span>{replay.model}</span>
+            <span className="text-[#C96A00]/50">·</span>
+            <span>R{currentRound.roundNumber}/4</span>
+            <span className="text-[#C96A00]/50">·</span>
+            <span className="font-bold text-[#C96A00]">{costText}</span>
+          </div>
         </div>
       </div>
 
-      {/* ROW 2: 7 Category Tabs + Inject News Shock + 4 Scenario Toggles */}
-      <div className="flex h-11 items-center justify-between gap-3 px-5">
-        {/* 7 Horizontal Underline Category Tabs */}
+      {/* ROW 2: M3 Connected Button Group (7 Categories) + Expressive Gold Split Button + 4 Scenarios */}
+      <div className="flex h-12 items-center justify-between gap-3 px-5 pb-1.5">
+        {/* M3 Connected Button Group — shape-morphing pills -> rounded-2xl indigo-plum */}
         <nav
-          className="flex h-full items-center gap-1 overflow-x-auto scrollbar-none"
+          className="flex items-center gap-1.5 overflow-x-auto scrollbar-none"
           role="tablist"
           aria-label="Core Golden Globes film categories"
         >
@@ -179,39 +178,31 @@ export const ElectionDeskHeader: React.FC<ElectionDeskHeaderProps> = ({
                 aria-selected={active}
                 type="button"
                 onClick={() => onSelectCategory(cat.id)}
-                className={`relative flex h-full shrink-0 items-center px-2.5 text-[12.5px] transition cursor-pointer ${
+                className={`m3e-morph-pill shrink-0 px-3.5 py-1.5 text-[12px] font-semibold cursor-pointer ${
                   active
-                    ? 'font-bold text-[#0F172A] bg-[#FFFBEB]/70'
-                    : 'font-medium text-[#64748B] hover:text-[#0F172A] hover:bg-[#F8FAFC]'
+                    ? 'rounded-2xl bg-[#3B28A8] text-white shadow-sm'
+                    : 'rounded-full bg-[#EFE4D4] text-[#4A4137] hover:bg-[#E7D9C5] hover:text-[#1E1B16]'
                 }`}
               >
-                <span>{TAB_LABELS[cat.id]}</span>
-                {active && (
-                  <span className="absolute right-1.5 bottom-0 left-1.5 h-[2.5px] rounded-t-full bg-[#D97706]" />
-                )}
+                {TAB_LABELS[cat.id]}
               </button>
             );
           })}
         </nav>
 
-        {/* Right: Inject News Shock Dropdown + 4 Compact Scenario Toggles */}
+        {/* Right: Bold Gold Expressive Split Button (Inject News Shock) + 4 Scenario Toggles */}
         <div className="flex items-center gap-2 shrink-0">
-          {/* Inject News Shock Dropdown */}
           <div className="relative flex items-center">
-            <Zap
-              className={`pointer-events-none absolute left-2.5 h-3.5 w-3.5 ${
-                newsShock !== 'NONE' ? 'text-[#D97706]' : 'text-[#F59E0B]'
-              }`}
-            />
+            <Zap className="pointer-events-none absolute left-3 h-3.5 w-3.5 text-[#4A2400]" />
             <select
               id="news-shock-select"
               aria-label="Inject News Shock"
               value={newsShock}
               onChange={(e) => onNewsShockChange(e.target.value as NewsShockId)}
-              className={`h-7 appearance-none rounded-lg border pr-7 pl-7 text-[11.5px] font-semibold transition cursor-pointer focus:outline-none ${
+              className={`h-8 appearance-none rounded-2xl border pr-7 pl-8 text-[12px] font-bold transition cursor-pointer focus:outline-none shadow-xs ${
                 newsShock !== 'NONE'
-                  ? 'border-[#F59E0B] bg-[#FFFBEB] text-[#92400E]'
-                  : 'border-[#E2E8F0] bg-white text-[#334155] hover:border-[#CBD5E1]'
+                  ? 'border-[#C96A00] bg-gradient-to-b from-[#FBBF24] to-[#E58E0B] text-[#2B1600]'
+                  : 'border-[#EAB308]/70 bg-gradient-to-b from-[#FCD34D] to-[#F59E0B] text-[#3B1D00] hover:brightness-98'
               }`}
             >
               {NEWS_SHOCK_OPTIONS.map((opt) => (
@@ -220,13 +211,11 @@ export const ElectionDeskHeader: React.FC<ElectionDeskHeaderProps> = ({
                 </option>
               ))}
             </select>
-            <ChevronDown className="pointer-events-none absolute right-2 h-3.5 w-3.5 text-[#64748B]" />
+            <ChevronDown className="pointer-events-none absolute right-2.5 h-3.5 w-3.5 text-[#4A2400]" />
           </div>
 
-          <span className="h-4 w-px bg-[#E2E8F0]" />
-
-          {/* 4 Scenario Toggles */}
-          <div className="flex items-center rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-0.5">
+          {/* 4 Compact Scenario Tonal Pills */}
+          <div className="flex items-center gap-1 rounded-full bg-[#EFE4D4] p-0.5 border border-[#DFD2BE]">
             {GLOBES_DATA.scenarios.map((sc) => {
               const active = sc.id === scenarioId;
               return (
@@ -235,10 +224,10 @@ export const ElectionDeskHeader: React.FC<ElectionDeskHeaderProps> = ({
                   type="button"
                   onClick={() => onSelectScenario(sc.id)}
                   title={sc.description}
-                  className={`rounded-md px-2 py-0.5 text-[11px] font-semibold transition cursor-pointer whitespace-nowrap ${
+                  className={`m3e-morph-pill px-2.5 py-1 text-[11px] font-semibold cursor-pointer whitespace-nowrap ${
                     active
-                      ? 'bg-white text-[#0F172A] shadow-xs ring-1 ring-[#E2E8F0]'
-                      : 'text-[#64748B] hover:text-[#0F172A]'
+                      ? 'rounded-xl bg-white text-[#1E1B16] shadow-2xs'
+                      : 'rounded-full text-[#61584D] hover:text-[#1E1B16]'
                   }`}
                 >
                   {sc.shortLabel}

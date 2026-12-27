@@ -9,13 +9,13 @@ import type {
   SweepBenchmark,
 } from '../sim/types';
 
-export const NOMINEE_PALETTE = [
-  '#D97706', // #1 Frontrunner — Warm Golden Globes Amber
-  '#1E3A8A', // #2 Challenger — Deep Editorial Navy
-  '#64748B', // #3 — Muted Slate
-  '#10B981', // #4 — Emerald
-  '#EAB308', // #5 — Goldenrod
-  '#F43F5E', // #6 — Rose
+export const M3E_NOMINEE_PALETTE = [
+  '#C96A00', // #1 Frontrunner — M3E Primary Amber/Gold
+  '#3B28A8', // #2 Challenger — M3E Secondary Indigo-Plum
+  '#B8A390', // #3 — Warm Stone
+  '#10B981', // #4 — Vivid Emerald
+  '#F59E0B', // #5 — Bright Marigold
+  '#EF4444', // #6 — Coral Red
 ];
 
 interface MainDeskColumnProps {
@@ -28,100 +28,86 @@ interface MainDeskColumnProps {
   newsShock: NewsShockId;
 }
 
-/** NYT-style interactive Semicircular Forecast Needle (0% -> 100%) */
-const ForecastNeedle: React.FC<{
+/**
+ * Generates an authentic smooth 12-point Material 3 Expressive scalloped burst SVG path.
+ */
+function buildScallopedBurstPath(
+  cx: number,
+  cy: number,
+  outerR: number,
+  innerR: number,
+  points = 12
+): string {
+  const total = points * 2;
+  const coords: Array<[number, number]> = [];
+  for (let i = 0; i < total; i++) {
+    const angle = (i * Math.PI) / points - Math.PI / 2;
+    const r = i % 2 === 0 ? outerR : innerR;
+    coords.push([cx + Math.cos(angle) * r, cy + Math.sin(angle) * r]);
+  }
+  let d = '';
+  for (let i = 0; i < total; i++) {
+    const p0 = coords[(i - 1 + total) % total];
+    const p1 = coords[i];
+    const p2 = coords[(i + 1) % total];
+    const mid1x = (p0[0] + p1[0]) / 2;
+    const mid1y = (p0[1] + p1[1]) / 2;
+    const mid2x = (p1[0] + p2[0]) / 2;
+    const mid2y = (p1[1] + p2[1]) / 2;
+    if (i === 0) {
+      d += `M ${mid1x.toFixed(2)} ${mid1y.toFixed(2)} `;
+    }
+    d += `Q ${p1[0].toFixed(2)} ${p1[1].toFixed(2)} ${mid2x.toFixed(2)} ${mid2y.toFixed(2)} `;
+  }
+  return d + 'Z';
+}
+
+const SCALLOP_OUTER_PATH = buildScallopedBurstPath(82, 82, 76, 65, 12);
+const SCALLOP_INNER_PATH = buildScallopedBurstPath(82, 82, 68, 59, 12);
+
+/** M3 Expressive 12-Point Scalloped Burst Hero Badge */
+const ScallopedHeroBurst: React.FC<{
   leaderName: string;
   probability: number;
-}> = ({ leaderName, probability }) => {
-  const clamped = Math.max(0, Math.min(100, probability));
-  // Angle from -90deg (left, 0%) to +90deg (right, 100%)
-  const needleDeg = -90 + (clamped / 100) * 180;
+  animKey: string;
+}> = ({ leaderName, probability, animKey }) => {
+  const shortName = leaderName.length > 18 ? leaderName.slice(0, 16) + '…' : leaderName;
 
   return (
-    <div className="flex flex-col items-center justify-center">
-      <div className="w-full text-left text-[12px] font-bold text-[#0F172A] mb-1">
-        Forecast Needle
-      </div>
-      <div className="relative flex flex-col items-center">
-        <svg viewBox="0 0 220 122" className="w-[196px] h-[108px] overflow-visible">
-          {/* Outer segmented semicircular gauge track */}
-          {/* Left arc (0-35%, warm amber) */}
-          <path
-            d="M 24 106 A 86 86 0 0 1 73 28"
-            fill="none"
-            stroke="#F59E0B"
-            strokeWidth="12"
-            strokeLinecap="butt"
-            opacity="0.72"
-          />
-          {/* Middle arc (35-65%, light neutral slate) */}
-          <path
-            d="M 76 27 A 86 86 0 0 1 144 27"
-            fill="none"
-            stroke="#CBD5E1"
-            strokeWidth="12"
-            strokeLinecap="butt"
-          />
-          {/* Right arc (65-100%, deep editorial navy) */}
-          <path
-            d="M 147 28 A 86 86 0 0 1 196 106"
-            fill="none"
-            stroke="#1E3A8A"
-            strokeWidth="12"
-            strokeLinecap="butt"
-            opacity="0.78"
-          />
+    <div className="relative flex h-[150px] w-[150px] shrink-0 items-center justify-center">
+      <svg
+        key={animKey}
+        viewBox="0 0 164 164"
+        className="m3e-burst-animate h-full w-full drop-shadow-[0_6px_14px_rgba(201,106,0,0.22)]"
+        role="img"
+        aria-label={`${leaderName} ${probability.toFixed(1)}% Forecast Probability`}
+      >
+        <defs>
+          <linearGradient id="m3eBurstGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor="#FDE68A" />
+            <stop offset="55%" stopColor="#F5B841" />
+            <stop offset="100%" stopColor="#D97706" />
+          </linearGradient>
+        </defs>
+        <path d={SCALLOP_OUTER_PATH} fill="url(#m3eBurstGrad)" />
+        <path
+          d={SCALLOP_INNER_PATH}
+          fill="none"
+          stroke="rgba(255,255,255,0.42)"
+          strokeWidth="1.5"
+        />
+      </svg>
 
-          {/* Subtle inner guide arc */}
-          <path
-            d="M 42 106 A 68 68 0 0 1 178 106"
-            fill="none"
-            stroke="#E2E8F0"
-            strokeWidth="1.5"
-          />
-
-          {/* 50% vertical center tick */}
-          <line x1="110" y1="14" x2="110" y2="30" stroke="#94A3B8" strokeWidth="1.5" />
-
-          {/* 0% and 100% labels */}
-          <text
-            x="16"
-            y="108"
-            textAnchor="end"
-            fill="#64748B"
-            fontSize="10"
-            fontFamily="JetBrains Mono, ui-monospace, monospace"
-          >
-            0%
-          </text>
-          <text
-            x="204"
-            y="108"
-            textAnchor="start"
-            fill="#64748B"
-            fontSize="10"
-            fontFamily="JetBrains Mono, ui-monospace, monospace"
-          >
-            100%
-          </text>
-
-          {/* Animated spring-damped needle */}
-          <g
-            style={{
-              transformOrigin: '110px 106px',
-              transform: `rotate(${needleDeg}deg)`,
-              transition: 'transform 650ms cubic-bezier(0.22, 1, 0.36, 1)',
-            }}
-          >
-            <polygon points="107,106 113,106 110.8,24 109.2,24" fill="#0F172A" />
-            <circle cx="110" cy="106" r="7" fill="#0F172A" />
-            <circle cx="110" cy="106" r="2.5" fill="#F8FAFC" />
-          </g>
-        </svg>
-
-        <div className="mt-0.5 text-center text-[12px] font-bold text-[#0F172A] font-mono-tabular">
-          <span className="font-sans">{leaderName}</span> · {clamped.toFixed(1)}% Probability
-        </div>
+      <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center px-4 text-center">
+        <span className="max-w-[110px] truncate text-[11.5px] font-bold text-[#4A2400]">
+          {shortName}
+        </span>
+        <span className="m3e-hero-numeral mt-0.5 text-[32px] leading-none text-[#2B1400]">
+          {probability.toFixed(1)}%
+        </span>
+        <span className="mt-1 text-[9.5px] font-semibold text-[#5C3100]/90">
+          Forecast Probability
+        </span>
       </div>
     </div>
   );
@@ -140,7 +126,6 @@ export const MainDeskColumn: React.FC<MainDeskColumnProps> = ({
   const currentRound = replay.rounds[roundIndex] ?? replay.rounds[0];
   const activeShockMeta = NEWS_SHOCK_OPTIONS.find((s) => s.id === newsShock);
 
-  // Use N=100 v1.2 Sweep for Baseline + NONE shock; use dynamic scenarioWinProbs for stress tests / shocks
   const activeWinProbs = useMemo(() => {
     if (
       scenarioId === 'baseline-consensus' &&
@@ -163,27 +148,33 @@ export const MainDeskColumn: React.FC<MainDeskColumnProps> = ({
 
   const leader = sortedNominees[0];
   const runnerUp = sortedNominees[1];
-  const third = sortedNominees[2];
-
-  // Blend slightly toward round shares during R1-R3 so the needle visibly breathes as rounds advance,
-  // settling cleanly on exact N=100 probability at R4!
-  const roundShares = currentRound.categoryShares[categoryId];
   const leaderSwarmPct = activeWinProbs[leader.id] ?? 0;
-  const leaderRoundShare = roundShares[leader.id] ?? leaderSwarmPct;
-  const needleProb =
-    roundIndex === replay.rounds.length - 1
-      ? leaderSwarmPct
-      : Number((leaderSwarmPct * 0.72 + leaderRoundShare * 0.28).toFixed(1));
+  const runnerUpSwarmPct = runnerUp ? activeWinProbs[runnerUp.id] ?? 0 : 0;
 
-  // Build trajectory series across Round 1 -> Round 4 for top 3 contenders
+  // Split bar segments normalized cleanly to 100%
+  const splitSegments = useMemo(() => {
+    const raw = sortedNominees.map((nom, idx) => ({
+      nom,
+      color: M3E_NOMINEE_PALETTE[idx] ?? '#94A3B8',
+      pct: activeWinProbs[nom.id] ?? 0,
+    }));
+    const sum = raw.reduce((a, s) => a + s.pct, 0) || 100;
+    return raw.map((s) => ({
+      ...s,
+      widthPct: (s.pct / sum) * 100,
+    }));
+  }, [sortedNominees, activeWinProbs]);
+
+  const leaderWidthPct = splitSegments[0]?.widthPct ?? 50;
+
+  // Trajectory across Rounds 1 -> 4 for top 2 contenders
   const trajectoryData = useMemo(() => {
-    const topIds = [leader.id, runnerUp?.id, third?.id].filter(Boolean) as string[];
+    const topIds = [leader.id, runnerUp?.id].filter(Boolean) as string[];
     const rounds = replay.rounds.map((r, idx) => {
       const shares = r.categoryShares[categoryId];
       const vals: Record<string, number> = {};
       for (const id of topIds) {
         const shareVal = shares[id] ?? 0;
-        // Anchor Round 4 to activeWinProbs for seamless visual alignment with the table & split bar
         vals[id] =
           idx === replay.rounds.length - 1
             ? activeWinProbs[id] ?? shareVal
@@ -198,17 +189,18 @@ export const MainDeskColumn: React.FC<MainDeskColumnProps> = ({
         vals,
       };
     });
-    return { topIds, rounds };
-  }, [replay.rounds, categoryId, leader.id, runnerUp?.id, third?.id, activeWinProbs, roundIndex]);
+    return { rounds };
+  }, [replay.rounds, categoryId, leader.id, runnerUp?.id, activeWinProbs, roundIndex]);
 
   // SVG Chart Geometry
   const chartW = 760;
-  const chartH = 166;
-  const padL = 42;
-  const padR = 58;
-  const padT = 16;
-  const padB = 26;
-  const plotW = chartW - padL - padR;
+  const chartH = 160;
+  const padL = 46;
+  const padR = 64;
+  const padT = 18;
+  const padB = 24;
+  const plotLeftInset = 22;
+  const plotW = chartW - padL - padR - plotLeftInset;
   const plotH = chartH - padT - padB;
 
   const maxDataVal = useMemo(() => {
@@ -217,16 +209,16 @@ export const MainDeskColumn: React.FC<MainDeskColumnProps> = ({
       for (const v of Object.values(r.vals)) m = Math.max(m, v);
     }
     m = Math.max(m, leader.kalshi, runnerUp?.kalshi ?? 0);
-    return Math.min(100, Math.ceil((m + 8) / 10) * 10);
+    return Math.min(100, Math.ceil((m + 10) / 10) * 10);
   }, [trajectoryData, leader.kalshi, runnerUp?.kalshi]);
 
   const xForIdx = (idx: number) =>
-    padL + (idx / Math.max(1, trajectoryData.rounds.length - 1)) * plotW;
+    padL + plotLeftInset + (idx / Math.max(1, trajectoryData.rounds.length - 1)) * plotW;
   const yForVal = (val: number) =>
     padT + plotH - (Math.max(0, Math.min(maxDataVal, val)) / maxDataVal) * plotH;
 
   const yTicks = useMemo(() => {
-    const step = maxDataVal <= 60 ? 10 : 20;
+    const step = maxDataVal <= 60 ? 20 : 20;
     const arr: number[] = [];
     for (let v = 0; v <= maxDataVal; v += step) arr.push(v);
     return arr;
@@ -234,7 +226,10 @@ export const MainDeskColumn: React.FC<MainDeskColumnProps> = ({
 
   const makePath = (nomId: string) =>
     trajectoryData.rounds
-      .map((r, i) => `${i === 0 ? 'M' : 'L'} ${xForIdx(i).toFixed(1)} ${yForVal(r.vals[nomId] ?? 0).toFixed(1)}`)
+      .map(
+        (r, i) =>
+          `${i === 0 ? 'M' : 'L'} ${xForIdx(i).toFixed(1)} ${yForVal(r.vals[nomId] ?? 0).toFixed(1)}`
+      )
       .join(' ');
 
   const leaderAreaPath = useMemo(() => {
@@ -245,85 +240,90 @@ export const MainDeskColumn: React.FC<MainDeskColumnProps> = ({
     return `${line} L ${lastX} ${baseY} L ${firstX} ${baseY} Z`;
   }, [trajectoryData, leader.id, maxDataVal]);
 
-  // Split bar display values (normalized to 100% cleanly across all 6 nominees)
-  const splitSegments = useMemo(() => {
-    const raw = sortedNominees.map((nom, idx) => ({
-      nom,
-      color: NOMINEE_PALETTE[idx] ?? '#94A3B8',
-      pct: activeWinProbs[nom.id] ?? 0,
-    }));
-    const sum = raw.reduce((a, s) => a + s.pct, 0) || 100;
-    return raw.map((s) => ({
-      ...s,
-      widthPct: (s.pct / sum) * 100,
-    }));
-  }, [sortedNominees, activeWinProbs]);
+  // Build wavy SVG polyline path for M3E wavy-linear-indicator under leader segment
+  const wavyPathD = useMemo(() => {
+    const parts: string[] = ['M 0 5'];
+    for (let x = 0; x <= 320; x += 16) {
+      parts.push(`Q ${x + 4} 1, ${x + 8} 5 T ${x + 16} 5`);
+    }
+    return parts.join(' ');
+  }, []);
 
   return (
     <div className="flex h-full min-h-0 flex-col gap-3.5">
-      {/* CARD 1: HEADLINE RACE & FORECAST NEEDLE */}
-      <section className="card-editorial shrink-0 px-5 py-3.5">
-        <div className="flex items-start justify-between gap-3 border-b border-[#F1F5F9] pb-2.5">
+      {/* CARD 1: M3 EXPRESSIVE HERO MOMENT CARD */}
+      <section className="m3e-hero-card shrink-0 px-5 py-3.5">
+        <div className="flex items-start justify-between gap-3">
           <div>
-            <h1 className="font-editorial text-[20px] font-bold leading-tight text-[#0F172A]">
+            <h1 className="font-editorial text-[20px] font-extrabold leading-tight text-[#1E1B16]">
               {category.name.replace('–', '—')}
             </h1>
-            <p className="mt-0.5 text-[12px] text-[#64748B]">
+            <p className="mt-0.5 text-[12px] text-[#61584D]">
               84th Golden Globes · Swarm Consensus vs Market Pricing · Round{' '}
               {currentRound.roundNumber} of {replay.rounds.length}
               {newsShock !== 'NONE' && activeShockMeta && (
-                <span className="ml-2 rounded bg-[#FEF3C7] px-1.5 py-0.5 font-mono-tabular text-[10.5px] font-semibold text-[#B45309]">
-                  Shock: {activeShockMeta.shortLabel}
+                <span className="ml-2 rounded-full bg-[#FFE0B2] px-2 py-0.5 font-mono-tabular text-[10px] font-bold text-[#4A2400]">
+                  ⚡ {activeShockMeta.shortLabel}
                 </span>
               )}
             </p>
           </div>
 
-          <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[#A7F3D0] bg-[#ECFDF5] px-2.5 py-1 font-mono-tabular text-[10.5px] font-bold tracking-wider text-[#059669]">
-            <span className="h-2 w-2 rounded-full bg-[#10B981] animate-pulse" />
+          <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#10B981] px-3 py-1 font-mono-tabular text-[10.5px] font-bold tracking-wider text-white shadow-xs">
+            <span className="h-2 w-2 rounded-full bg-white animate-pulse" />
             LIVE FORECAST
           </span>
         </div>
 
-        <div className="mt-3 grid grid-cols-12 items-center gap-4">
-          {/* Left 4 cols: Semicircular Forecast Needle */}
-          <div className="col-span-4 border-r border-[#F1F5F9] pr-4">
-            <ForecastNeedle leaderName={leader.name} probability={needleProb} />
-          </div>
+        <div className="mt-2.5 flex items-center gap-5">
+          {/* Left: 12-Point M3E Scalloped Burst Hero Badge */}
+          <ScallopedHeroBurst
+            leaderName={leader.name}
+            probability={leaderSwarmPct}
+            animKey={`${categoryId}-${leader.id}-${roundIndex}`}
+          />
 
-          {/* Right 8 cols: Election-Desk Probability Split Bar */}
-          <div className="col-span-8 flex flex-col justify-center">
-            <div className="text-[12px] font-bold text-[#0F172A]">
+          {/* Right: Election-Desk Probability Split Bar + Wavy Linear Progress Accent */}
+          <div className="min-w-0 flex-1">
+            <div className="text-[12.5px] font-bold text-[#1E1B16]">
               Election-Desk Probability Split
             </div>
 
-            {/* 6-Nominee Color Legend */}
-            <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1">
+            {/* Soft Tonal Pill Legend */}
+            <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
               {splitSegments.map(({ nom, color, pct }) => (
-                <div key={nom.id} className="flex items-center gap-1.5 text-[11px] text-[#334155]">
+                <div
+                  key={nom.id}
+                  className="flex items-center gap-1.5 rounded-full bg-white/80 border border-[#E6DCCD]/70 px-2 py-0.5 text-[10.5px]"
+                >
                   <span
                     className="h-2 w-2 shrink-0 rounded-full"
                     style={{ backgroundColor: color }}
                   />
-                  <span className="font-medium text-[#0F172A]">{nom.name}</span>
-                  <span className="font-mono-tabular text-[#64748B]">({pct.toFixed(1)}%)</span>
+                  <span className="font-semibold text-[#1E1B16]">{nom.name}</span>
+                  <span className="font-mono-tabular font-semibold text-[#61584D]">
+                    {pct.toFixed(1)}%
+                  </span>
                 </div>
               ))}
             </div>
 
-            {/* Segmented Horizontal Stacked Bar */}
-            <div className="mt-3 flex h-12 w-full overflow-hidden rounded-lg border border-[#E2E8F0] bg-[#F1F5F9]">
+            {/* Chunky Rounded-2xl Segmented Probability Bar */}
+            <div className="mt-2.5 flex h-12 w-full overflow-hidden rounded-2xl bg-[#EFE4D4] shadow-inner">
               {splitSegments
                 .filter((s) => s.widthPct > 0.3)
-                .map(({ nom, color, pct, widthPct }) => (
+                .map(({ nom, color, pct, widthPct }, idx) => (
                   <div
                     key={nom.id}
                     style={{
                       width: `${widthPct}%`,
                       backgroundColor: color,
+                      transition: 'width 520ms var(--md-sys-motion-spring-fast)',
                     }}
                     title={`${nom.name}: ${pct.toFixed(1)}%`}
-                    className="flex h-full flex-col justify-center overflow-hidden border-r border-white/25 px-2.5 text-white transition-all duration-500 last:border-r-0"
+                    className={`flex h-full flex-col justify-center overflow-hidden border-r border-white/30 px-3 last:border-r-0 ${
+                      idx === 2 ? 'text-[#1E1B16]' : 'text-white'
+                    }`}
                   >
                     {widthPct >= 17 ? (
                       <>
@@ -342,60 +342,84 @@ export const MainDeskColumn: React.FC<MainDeskColumnProps> = ({
                   </div>
                 ))}
             </div>
+
+            {/* M3 Expressive Wavy Linear Indicator under leader segment */}
+            <div className="mt-1.5 h-[10px] w-full overflow-hidden">
+              <div
+                className="h-full overflow-hidden"
+                style={{
+                  width: `${Math.min(100, Math.max(12, leaderWidthPct))}%`,
+                  transition: 'width 520ms var(--md-sys-motion-spring-fast)',
+                }}
+              >
+                <svg
+                  className="h-[10px] w-[320px] min-w-full"
+                  viewBox="0 0 320 10"
+                  preserveAspectRatio="none"
+                  aria-hidden="true"
+                >
+                  <path
+                    d={wavyPathD}
+                    fill="none"
+                    stroke="#C96A00"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    className="m3e-wavy-path"
+                  />
+                </svg>
+              </div>
+            </div>
           </div>
         </div>
       </section>
 
       {/* CARD 2: PROBABILITY TRAJECTORY · KALSHI MARKET BENCHMARK OVERLAP */}
-      <section className="card-editorial shrink-0 px-5 py-3">
-        <div className="flex items-center justify-between gap-3">
-          <h2 className="text-[13.5px] font-bold text-[#0F172A]">
+      <section className="m3e-card shrink-0 px-5 py-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-[13.5px] font-bold text-[#1E1B16]">
             Probability Trajectory · Kalshi Market Benchmark Overlap
           </h2>
 
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-0.5 text-[11px]">
-            <span className="flex items-center gap-1.5 font-medium text-[#0F172A]">
-              <span className="h-2 w-2 rounded-full bg-[#D97706]" />
-              {leader.name} (Swarm){' '}
-              <strong className="font-mono-tabular">{leaderSwarmPct.toFixed(1)}%</strong>
+          <div className="flex flex-wrap items-center gap-1.5 text-[10.5px]">
+            <span className="flex items-center gap-1 rounded-full bg-[#FFF5E4] px-2.5 py-0.5 font-semibold text-[#4A2400]">
+              <span className="h-2 w-2 rounded-full bg-[#C96A00]" />
+              {leader.name} (Swarm) <strong className="font-mono-tabular">{leaderSwarmPct.toFixed(1)}%</strong>
             </span>
-            {runnerUp && (
-              <span className="flex items-center gap-1.5 font-medium text-[#0F172A]">
-                <span className="h-2 w-2 rounded-full bg-[#1E3A8A]" />
-                {runnerUp.name} (Swarm){' '}
-                <strong className="font-mono-tabular">
-                  {(activeWinProbs[runnerUp.id] ?? 0).toFixed(1)}%
-                </strong>
-              </span>
-            )}
-            <span className="flex items-center gap-1.5 text-[#64748B]">
-              <span className="inline-block w-3.5 border-t border-dashed border-[#D97706]" />
+            <span className="flex items-center gap-1 rounded-full bg-[#F4ECE0] px-2 py-0.5 text-[#61584D]">
+              <span className="inline-block w-3 border-t border-dashed border-[#C96A00]" />
               Kalshi Ref ({leader.kalshi}%)
             </span>
             {runnerUp && (
-              <span className="flex items-center gap-1.5 text-[#64748B]">
-                <span className="inline-block w-3.5 border-t border-dashed border-[#1E3A8A]" />
-                Kalshi Ref ({runnerUp.kalshi}%)
-              </span>
+              <>
+                <span className="flex items-center gap-1 rounded-full bg-[#E5DEFF]/70 px-2.5 py-0.5 font-semibold text-[#1F1168]">
+                  <span className="h-2 w-2 rounded-full bg-[#3B28A8]" />
+                  {runnerUp.name} (Swarm){' '}
+                  <strong className="font-mono-tabular">{runnerUpSwarmPct.toFixed(1)}%</strong>
+                </span>
+                <span className="flex items-center gap-1 rounded-full bg-[#F4ECE0] px-2 py-0.5 text-[#61584D]">
+                  <span className="inline-block w-3 border-t border-dashed border-[#3B28A8]" />
+                  Kalshi Ref ({runnerUp.kalshi}%)
+                </span>
+              </>
             )}
           </div>
         </div>
 
-        <div className="mt-2 w-full">
+        <div className="mt-1.5 w-full">
           <svg
             viewBox={`0 0 ${chartW} ${chartH}`}
-            className="h-[164px] w-full select-none"
+            className="h-[156px] w-full select-none"
             role="img"
             aria-label="Probability trajectory across Rounds 1 to 4 with Kalshi benchmarks"
           >
             <defs>
-              <linearGradient id="leaderAreaGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#D97706" stopOpacity="0.16" />
-                <stop offset="100%" stopColor="#D97706" stopOpacity="0.01" />
+              <linearGradient id="m3eAreaAmber" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="#C96A00" stopOpacity="0.16" />
+                <stop offset="100%" stopColor="#C96A00" stopOpacity="0.01" />
               </linearGradient>
             </defs>
 
-            {/* Horizontal grid lines & Y axis labels */}
+            {/* Horizontal grid lines & Y axis */}
             {yTicks.map((val) => {
               const y = yForVal(val);
               return (
@@ -405,14 +429,14 @@ export const MainDeskColumn: React.FC<MainDeskColumnProps> = ({
                     y1={y}
                     x2={chartW - padR}
                     y2={y}
-                    stroke="#F1F5F9"
+                    stroke="#EFE4D4"
                     strokeWidth="1"
                   />
                   <text
                     x={padL - 8}
                     y={y + 3.5}
                     textAnchor="end"
-                    fill="#94A3B8"
+                    fill="#8A7E70"
                     fontSize="10"
                     fontFamily="JetBrains Mono, ui-monospace, monospace"
                   >
@@ -422,173 +446,110 @@ export const MainDeskColumn: React.FC<MainDeskColumnProps> = ({
               );
             })}
 
-            {/* Active Round vertical highlight band */}
+            {/* Horizontal dashed Kalshi Market Ref lines */}
             <line
-              x1={xForIdx(roundIndex)}
-              y1={padT}
-              x2={xForIdx(roundIndex)}
-              y2={padT + plotH}
-              stroke="#E2E8F0"
-              strokeWidth="1.5"
-              strokeDasharray="3 3"
+              x1={padL}
+              y1={yForVal(leader.kalshi)}
+              x2={chartW - padR}
+              y2={yForVal(leader.kalshi)}
+              stroke="#C96A00"
+              strokeWidth="1.2"
+              strokeDasharray="4 4"
+              opacity="0.6"
             />
-
-            {/* Horizontal dashed Kalshi Market Ref lines (Top 2, with anti-collision label spacing) */}
-            {(() => {
-              const yLeaderRef = yForVal(leader.kalshi);
-              const yRunnerRef = runnerUp ? yForVal(runnerUp.kalshi) : null;
-              let leaderLabelY =
-                yRunnerRef !== null && yLeaderRef > yRunnerRef
-                  ? Math.min(padT + plotH - 3, yLeaderRef + 11)
-                  : Math.max(padT + 9, yLeaderRef - 4);
-              let runnerLabelY =
-                yRunnerRef !== null
-                  ? yRunnerRef > yLeaderRef
-                    ? Math.min(padT + plotH - 3, yRunnerRef + 11)
-                    : Math.max(padT + 9, yRunnerRef - 4)
-                  : 0;
-              if (yRunnerRef !== null && Math.abs(leaderLabelY - runnerLabelY) < 14) {
-                const mid = (leaderLabelY + runnerLabelY) / 2;
-                if (leaderLabelY <= runnerLabelY) {
-                  leaderLabelY = Math.max(padT + 9, mid - 7.5);
-                  runnerLabelY = Math.min(padT + plotH - 3, mid + 7.5);
-                } else {
-                  runnerLabelY = Math.max(padT + 9, mid - 7.5);
-                  leaderLabelY = Math.min(padT + plotH - 3, mid + 7.5);
-                }
-              }
-
-              return (
-                <>
-                  <g>
-                    <line
-                      x1={padL}
-                      y1={yLeaderRef}
-                      x2={chartW - padR}
-                      y2={yLeaderRef}
-                      stroke="#D97706"
-                      strokeWidth="1.2"
-                      strokeDasharray="4 4"
-                      opacity="0.7"
-                    />
-                    <text
-                      x={padL + 4}
-                      y={leaderLabelY}
-                      fill="#B45309"
-                      fontSize="9.5"
-                      fontWeight="600"
-                      fontFamily="JetBrains Mono, ui-monospace, monospace"
-                    >
-                      Kalshi Ref: {leader.kalshi.toFixed(1)}%
-                    </text>
-                  </g>
-
-                  {runnerUp && yRunnerRef !== null && (
-                    <g>
-                      <line
-                        x1={padL}
-                        y1={yRunnerRef}
-                        x2={chartW - padR}
-                        y2={yRunnerRef}
-                        stroke="#1E3A8A"
-                        strokeWidth="1.2"
-                        strokeDasharray="4 4"
-                        opacity="0.65"
-                      />
-                      <text
-                        x={padL + 4}
-                        y={runnerLabelY}
-                        fill="#1E3A8A"
-                        fontSize="9.5"
-                        fontWeight="600"
-                        fontFamily="JetBrains Mono, ui-monospace, monospace"
-                      >
-                        Kalshi Ref: {runnerUp.kalshi.toFixed(1)}%
-                      </text>
-                    </g>
-                  )}
-                </>
-              );
-            })()}
+            {runnerUp && (
+              <line
+                x1={padL}
+                y1={yForVal(runnerUp.kalshi)}
+                x2={chartW - padR}
+                y2={yForVal(runnerUp.kalshi)}
+                stroke="#3B28A8"
+                strokeWidth="1.2"
+                strokeDasharray="4 4"
+                opacity="0.55"
+              />
+            )}
 
             {/* Leader translucent area fill */}
-            <path d={leaderAreaPath} fill="url(#leaderAreaGrad)" />
+            <path d={leaderAreaPath} fill="url(#m3eAreaAmber)" />
 
-            {/* 3rd contender subtle dashed trajectory */}
-            {third && (
-              <path
-                d={makePath(third.id)}
-                fill="none"
-                stroke="#94A3B8"
-                strokeWidth="1.5"
-                strokeDasharray="4 3"
-              />
-            )}
-
-            {/* Runner-up trajectory */}
+            {/* Runner-up curve */}
             {runnerUp && (
-              <path
-                d={makePath(runnerUp.id)}
-                fill="none"
-                stroke="#1E3A8A"
-                strokeWidth="2.2"
-              />
+              <path d={makePath(runnerUp.id)} fill="none" stroke="#3B28A8" strokeWidth="2.4" />
             )}
 
-            {/* Leader trajectory */}
-            <path d={makePath(leader.id)} fill="none" stroke="#D97706" strokeWidth="2.5" />
+            {/* Leader curve */}
+            <path d={makePath(leader.id)} fill="none" stroke="#C96A00" strokeWidth="2.6" />
 
-            {/* Interactive data points & X-axis round labels */}
+            {/* Interactive Round points & X labels (crossing-aware non-overlapping labels) */}
             {trajectoryData.rounds.map((r, i) => {
               const cx = xForIdx(i);
               const isCur = i === roundIndex;
+              const v1 = r.vals[leader.id] ?? 0;
+              const v2 = runnerUp ? r.vals[runnerUp.id] ?? 0 : 0;
+              const y1 = yForVal(v1);
+              const y2 = runnerUp ? yForVal(v2) : 0;
+              const v1IsHigher = !runnerUp || v1 >= v2;
+              const labelY1 = v1IsHigher
+                ? Math.max(padT + 8, y1 - 9)
+                : Math.min(padT + plotH - 2, y1 + 15);
+              const labelY2 = v1IsHigher
+                ? Math.min(padT + plotH - 2, y2 + 15)
+                : Math.max(padT + 8, y2 - 9);
               return (
-                <g
-                  key={r.roundNumber}
-                  onClick={() => onRoundChange(i)}
-                  className="cursor-pointer"
-                >
-                  {/* Invisible hit column */}
-                  <rect
-                    x={cx - 42}
-                    y={padT}
-                    width={84}
-                    height={plotH + padB}
-                    fill="transparent"
-                  />
-                  {third && (
-                    <circle
-                      cx={cx}
-                      cy={yForVal(r.vals[third.id] ?? 0)}
-                      r={isCur ? 4 : 3}
-                      fill="#64748B"
-                      stroke="#FFFFFF"
-                      strokeWidth="1.5"
-                    />
-                  )}
+                <g key={r.roundNumber} onClick={() => onRoundChange(i)} className="cursor-pointer">
+                  <rect x={cx - 44} y={padT} width={88} height={plotH + padB} fill="transparent" />
                   {runnerUp && (
-                    <circle
-                      cx={cx}
-                      cy={yForVal(r.vals[runnerUp.id] ?? 0)}
-                      r={isCur ? 5 : 3.8}
-                      fill="#1E3A8A"
-                      stroke="#FFFFFF"
-                      strokeWidth="1.8"
-                    />
+                    <>
+                      <circle
+                        cx={cx}
+                        cy={y2}
+                        r={isCur ? 5 : 3.8}
+                        fill="#3B28A8"
+                        stroke="#FFFFFF"
+                        strokeWidth="2"
+                      />
+                      {i < trajectoryData.rounds.length - 1 && (
+                        <text
+                          x={cx}
+                          y={labelY2}
+                          textAnchor="middle"
+                          fill="#3B28A8"
+                          fontSize="9.5"
+                          fontWeight="700"
+                          fontFamily="JetBrains Mono, ui-monospace, monospace"
+                        >
+                          {v2.toFixed(0)}%
+                        </text>
+                      )}
+                    </>
                   )}
                   <circle
                     cx={cx}
-                    cy={yForVal(r.vals[leader.id] ?? 0)}
+                    cy={y1}
                     r={isCur ? 5.5 : 4}
-                    fill="#D97706"
+                    fill="#C96A00"
                     stroke="#FFFFFF"
                     strokeWidth="2"
                   />
+                  {i < trajectoryData.rounds.length - 1 && (
+                    <text
+                      x={cx}
+                      y={labelY1}
+                      textAnchor="middle"
+                      fill="#C96A00"
+                      fontSize="9.5"
+                      fontWeight="700"
+                      fontFamily="JetBrains Mono, ui-monospace, monospace"
+                    >
+                      {v1.toFixed(0)}%
+                    </text>
+                  )}
                   <text
                     x={cx}
-                    y={chartH - 6}
+                    y={chartH - 5}
                     textAnchor="middle"
-                    fill={isCur ? '#0F172A' : '#64748B'}
+                    fill={isCur ? '#1E1B16' : '#8A7E70'}
                     fontSize="10.5"
                     fontWeight={isCur ? '700' : '500'}
                   >
@@ -598,44 +559,52 @@ export const MainDeskColumn: React.FC<MainDeskColumnProps> = ({
               );
             })}
 
-            {/* Right-hand bold end labels (with anti-collision spacing >= 16px) */}
+            {/* Right-hand M3E Pill End-Cap Value Tags (anti-collision >= 22px) */}
             {(() => {
               const lastRound = trajectoryData.rounds[trajectoryData.rounds.length - 1];
-              let y1 = yForVal(lastRound.vals[leader.id] ?? 0) + 4;
-              let y2 = runnerUp ? yForVal(lastRound.vals[runnerUp.id] ?? 0) + 4 : 0;
-              if (runnerUp && Math.abs(y1 - y2) < 16) {
+              let y1 = yForVal(lastRound.vals[leader.id] ?? 0);
+              let y2 = runnerUp ? yForVal(lastRound.vals[runnerUp.id] ?? 0) : 0;
+              if (runnerUp && Math.abs(y1 - y2) < 22) {
                 const mid = (y1 + y2) / 2;
                 if (y1 <= y2) {
-                  y1 = Math.max(padT + 10, mid - 8.5);
-                  y2 = Math.min(padT + plotH, mid + 8.5);
+                  y1 = Math.max(padT + 10, mid - 11.5);
+                  y2 = Math.min(padT + plotH - 6, mid + 11.5);
                 } else {
-                  y2 = Math.max(padT + 10, mid - 8.5);
-                  y1 = Math.min(padT + plotH, mid + 8.5);
+                  y2 = Math.max(padT + 10, mid - 11.5);
+                  y1 = Math.min(padT + plotH - 6, mid + 11.5);
                 }
               }
               return (
                 <>
-                  <text
-                    x={chartW - padR + 8}
-                    y={y1}
-                    fill="#D97706"
-                    fontSize="12"
-                    fontWeight="800"
-                    fontFamily="JetBrains Mono, ui-monospace, monospace"
-                  >
-                    {leaderSwarmPct.toFixed(1)}%
-                  </text>
-                  {runnerUp && (
+                  <g transform={`translate(${chartW - padR + 8}, ${y1 - 9})`}>
+                    <rect width="48" height="18" rx="9" fill="#C96A00" />
                     <text
-                      x={chartW - padR + 8}
-                      y={y2}
-                      fill="#1E3A8A"
-                      fontSize="12"
-                      fontWeight="800"
+                      x="24"
+                      y="12.5"
+                      textAnchor="middle"
+                      fill="#FFFFFF"
+                      fontSize="10"
+                      fontWeight="700"
                       fontFamily="JetBrains Mono, ui-monospace, monospace"
                     >
-                      {(activeWinProbs[runnerUp.id] ?? 0).toFixed(1)}%
+                      {leaderSwarmPct.toFixed(1)}%
                     </text>
+                  </g>
+                  {runnerUp && (
+                    <g transform={`translate(${chartW - padR + 8}, ${y2 - 9})`}>
+                      <rect width="48" height="18" rx="9" fill="#3B28A8" />
+                      <text
+                        x="24"
+                        y="12.5"
+                        textAnchor="middle"
+                        fill="#FFFFFF"
+                        fontSize="10"
+                        fontWeight="700"
+                        fontFamily="JetBrains Mono, ui-monospace, monospace"
+                      >
+                        {runnerUpSwarmPct.toFixed(1)}%
+                      </text>
+                    </g>
                   )}
                 </>
               );
@@ -645,85 +614,84 @@ export const MainDeskColumn: React.FC<MainDeskColumnProps> = ({
       </section>
 
       {/* CARD 3: ELECTION RESULTS & MARKET PRICING MATRIX */}
-      <section className="card-editorial flex min-h-0 flex-1 flex-col overflow-hidden px-5 py-3">
-        <div className="mb-2 flex items-baseline justify-between gap-2 shrink-0">
+      <section className="m3e-card flex min-h-0 flex-1 flex-col overflow-hidden px-5 py-3">
+        <div className="mb-1.5 flex items-baseline justify-between gap-2 shrink-0">
           <div>
-            <h2 className="text-[13.5px] font-bold text-[#0F172A]">
+            <h2 className="text-[13.5px] font-bold text-[#1E1B16]">
               Election Results & Market Pricing Matrix
             </h2>
-            <p className="text-[11px] text-[#64748B]">
+            <p className="text-[11px] text-[#61584D]">
               N=200 Voters · {scenarioId === 'baseline-consensus' && newsShock === 'NONE' ? 'N=100 Monte Carlo Lock' : 'Live Scenario Rollout'} · Kalshi Vol {category.kalshiVolume}
             </p>
           </div>
-          <span className="font-mono-tabular text-[10.5px] text-[#64748B]">
-            Pre-Jan 2 KPMG Cutoff
+          <span className="rounded-full bg-[#F4ECE0] px-2.5 py-0.5 font-mono-tabular text-[10px] font-semibold text-[#61584D]">
+            Pre-Jan 2 KPMG Lock
           </span>
         </div>
 
         <div className="min-h-0 flex-1 overflow-y-auto">
-          <table className="w-full border-collapse text-left">
-            <thead>
-              <tr className="border-y border-[#E2E8F0] bg-[#F8FAFC] font-mono-tabular text-[10px] font-bold uppercase tracking-wider text-[#64748B]">
-                <th className="py-1.5 pl-2.5 pr-2">Nominee</th>
-                <th className="py-1.5 px-2 text-right">Swarm %</th>
-                <th className="py-1.5 px-2 text-right">Kalshi %</th>
-                <th className="py-1.5 px-2 text-right">Polymarket %</th>
-                <th className="py-1.5 pl-2 pr-2.5 text-right">Edge (vs Kalshi)</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[#F1F5F9]">
-              {sortedNominees.map((nom, idx) => {
-                const swarmPct = activeWinProbs[nom.id] ?? 0;
-                const edge = Number((swarmPct - nom.kalshi).toFixed(1));
-                const dotColor = NOMINEE_PALETTE[idx] ?? '#94A3B8';
-                const isPos = edge >= 0;
+          <div className="grid grid-cols-[1fr_84px_84px_100px_112px] items-center rounded-xl bg-[#F4ECE0]/85 px-3 py-1.5 font-mono-tabular text-[10px] font-bold uppercase tracking-wider text-[#61584D]">
+            <span>Nominee</span>
+            <span className="text-right">Swarm %</span>
+            <span className="text-right">Kalshi %</span>
+            <span className="text-right">Polymarket %</span>
+            <span className="text-right">Edge (vs Kalshi)</span>
+          </div>
 
-                return (
-                  <tr
-                    key={nom.id}
-                    className="transition hover:bg-[#F8FAFC]"
-                    title={`${nom.precursors} — ${nom.winPath}`}
-                  >
-                    <td className="py-2 pl-2.5 pr-2">
-                      <div className="flex items-center gap-2">
-                        <span
-                          className="h-2.5 w-2.5 shrink-0 rounded-full"
-                          style={{ backgroundColor: dotColor }}
-                        />
-                        <span className="text-[12.5px] font-semibold text-[#0F172A]">
-                          {nom.name}
-                        </span>
-                        {nom.film !== nom.name && (
-                          <span className="hidden xl:inline text-[11px] text-[#64748B]">
-                            · {nom.film}
-                          </span>
-                        )}
-                      </div>
-                    </td>
-                    <td className="py-2 px-2 text-right font-mono-tabular text-[12.5px] font-bold text-[#0F172A]">
-                      {swarmPct.toFixed(1)}%
-                    </td>
-                    <td className="py-2 px-2 text-right font-mono-tabular text-[12px] text-[#475569]">
-                      {nom.kalshi.toFixed(1)}%
-                    </td>
-                    <td className="py-2 px-2 text-right font-mono-tabular text-[12px] text-[#475569]">
-                      {nom.polymarket != null ? `${nom.polymarket.toFixed(1)}%` : '—'}
-                    </td>
-                    <td className="py-2 pl-2 pr-2.5 text-right">
-                      <span
-                        className={`inline-block min-w-[62px] rounded-full px-2 py-0.5 text-center font-mono-tabular text-[11px] font-bold text-white ${
-                          isPos ? 'bg-[#10B981]' : 'bg-[#EF4444]'
-                        }`}
-                      >
-                        {isPos ? '+' : ''}
-                        {edge.toFixed(1)}pp
+          <div className="mt-1 space-y-0.5">
+            {sortedNominees.map((nom, idx) => {
+              const swarmPct = activeWinProbs[nom.id] ?? 0;
+              const edge = Number((swarmPct - nom.kalshi).toFixed(1));
+              const dotColor = M3E_NOMINEE_PALETTE[idx] ?? '#94A3B8';
+              const isPos = edge >= 0;
+
+              return (
+                <div
+                  key={nom.id}
+                  title={`${nom.precursors} — ${nom.winPath}`}
+                  className={`grid grid-cols-[1fr_84px_84px_100px_112px] items-center rounded-xl px-3 py-1.5 transition ${
+                    idx === 0
+                      ? 'bg-[#FFF5E4]/85 hover:bg-[#FFE0B2]/50'
+                      : 'hover:bg-[#F4ECE0]/60'
+                  }`}
+                >
+                  <div className="flex items-center gap-2 min-w-0">
+                    <span
+                      className="h-2.5 w-2.5 shrink-0 rounded-full"
+                      style={{ backgroundColor: dotColor }}
+                    />
+                    <span className="truncate text-[12.5px] font-bold text-[#1E1B16]">
+                      {nom.name}
+                    </span>
+                    {nom.film !== nom.name && (
+                      <span className="hidden xl:inline truncate text-[11px] text-[#61584D]">
+                        · {nom.film}
                       </span>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
+                    )}
+                  </div>
+                  <div className="text-right font-mono-tabular text-[12.5px] font-extrabold text-[#1E1B16]">
+                    {swarmPct.toFixed(1)}%
+                  </div>
+                  <div className="text-right font-mono-tabular text-[12px] text-[#61584D]">
+                    {nom.kalshi.toFixed(1)}%
+                  </div>
+                  <div className="text-right font-mono-tabular text-[12px] text-[#61584D]">
+                    {nom.polymarket != null ? `${nom.polymarket.toFixed(1)}%` : '—'}
+                  </div>
+                  <div className="text-right">
+                    <span
+                      className={`inline-block min-w-[60px] rounded-full px-2.5 py-0.5 text-center font-mono-tabular text-[10.5px] font-bold text-white ${
+                        isPos ? 'bg-[#15803D]' : 'bg-[#DC2626]'
+                      }`}
+                    >
+                      {isPos ? '+' : ''}
+                      {edge.toFixed(1)}pp
+                    </span>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
         </div>
       </section>
     </div>

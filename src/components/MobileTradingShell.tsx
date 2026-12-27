@@ -364,7 +364,7 @@ export const MobileTradingShell: React.FC<MobileTradingShellProps> = ({
   const selectedBlocMeta = getBloc(selectedBlocId);
 
   return (
-    <div className="relative flex h-[100dvh] w-full flex-col bg-[#F7F8FA] text-[#0F172A] lg:hidden">
+    <div className="relative flex h-[100dvh] w-full flex-col bg-[#F7F2EA] text-[#1E1B16] lg:hidden">
       {/* TOP LIGHT-MODE ELECTION DESK HEADER */}
       <header className="shrink-0 border-b border-[#E2E8F0] bg-white px-3.5 pt-2.5 pb-2 shadow-2xs">
         <div className="flex items-center justify-between gap-2">
@@ -455,7 +455,7 @@ export const MobileTradingShell: React.FC<MobileTradingShellProps> = ({
         {/* === TAB 1: ELECTION RESULTS === */}
         {activeTab === 'results' && (
           <div className="space-y-3 pb-4">
-            <section className="card-editorial overflow-hidden">
+            <section className="m3e-card overflow-hidden">
               <div className="px-3.5 pt-3 pb-2.5">
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-[11px] font-bold uppercase tracking-[0.05em] text-[#64748B]">
@@ -566,7 +566,7 @@ export const MobileTradingShell: React.FC<MobileTradingShellProps> = ({
             </section>
 
             {/* CANDIDATE RESULTS TABLE */}
-            <section className="card-editorial overflow-hidden">
+            <section className="m3e-card overflow-hidden">
               <div className="grid grid-cols-[1fr_54px_50px_54px] items-center gap-1 border-b border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2 font-mono-tabular text-[9.5px] font-bold uppercase tracking-wider text-[#64748B]">
                 <span>Nominee</span>
                 <span className="text-right">Swarm</span>
@@ -651,7 +651,7 @@ export const MobileTradingShell: React.FC<MobileTradingShellProps> = ({
             </section>
 
             {/* NEWS SHOCKS 2-COLUMN GRID */}
-            <section className="card-editorial p-2.5">
+            <section className="m3e-card p-2.5">
               <div className="mb-1.5 flex items-center justify-between">
                 <span className="flex items-center gap-1 font-mono-tabular text-[10px] font-bold uppercase tracking-[0.06em] text-[#B45309]">
                   <Zap className="h-3 w-3 text-[#D97706]" />
@@ -681,7 +681,7 @@ export const MobileTradingShell: React.FC<MobileTradingShellProps> = ({
             </section>
 
             {/* SCENARIO MODELS */}
-            <section className="card-editorial p-2.5">
+            <section className="m3e-card p-2.5">
               <div className="mb-1.5 flex items-center gap-1 font-mono-tabular text-[10px] font-bold uppercase tracking-[0.06em] text-[#64748B]">
                 <Sliders className="h-3 w-3 text-[#1E3A8A]" />
                 Electorate Scenarios
@@ -712,7 +712,7 @@ export const MobileTradingShell: React.FC<MobileTradingShellProps> = ({
         {/* === TAB 2: SWARM === */}
         {activeTab === 'swarm' && (
           <div className="flex h-full flex-col gap-2 pb-2">
-            <div className="card-editorial p-2 space-y-1.5">
+            <div className="m3e-card p-2 space-y-1.5">
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-1.5">
                   <button
@@ -758,7 +758,7 @@ export const MobileTradingShell: React.FC<MobileTradingShellProps> = ({
               </div>
             </div>
 
-            <div className="card-editorial relative min-h-[240px] flex-1 overflow-hidden">
+            <div className="m3e-card relative min-h-[240px] flex-1 overflow-hidden">
               <MobileSwarmViewport
                 voters={voters}
                 categoryId={categoryId}
@@ -797,7 +797,7 @@ export const MobileTradingShell: React.FC<MobileTradingShellProps> = ({
               </div>
 
               {selectedBlocSnap && (
-                <div className="card-editorial p-2.5 text-[11px]">
+                <div className="m3e-card p-2.5 text-[11px]">
                   <div className="flex items-center justify-between">
                     <span className="font-bold text-[#0F172A]">
                       {selectedBlocMeta.name} ({selectedBlocMeta.share}%)
@@ -819,7 +819,7 @@ export const MobileTradingShell: React.FC<MobileTradingShellProps> = ({
         {/* === TAB 3: PRECINCTS === */}
         {activeTab === 'precincts' && (
           <div className="space-y-2.5 pb-4">
-            <div className="card-editorial flex items-center justify-between px-3 py-2">
+            <div className="m3e-card flex items-center justify-between px-3 py-2">
               <div>
                 <div className="font-mono-tabular text-[10px] font-bold uppercase text-[#B45309]">
                   Live Ballot Wire · Round {currentRound.roundNumber}/4
@@ -832,7 +832,7 @@ export const MobileTradingShell: React.FC<MobileTradingShellProps> = ({
             {currentRound.blocSnapshots.map((snap) => {
               const bloc = getBloc(snap.blocId);
               return (
-                <article key={snap.blocId} className="card-editorial p-3 space-y-2">
+                <article key={snap.blocId} className="m3e-card p-3 space-y-2">
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2 min-w-0">
                       <span
@@ -875,7 +875,7 @@ export const MobileTradingShell: React.FC<MobileTradingShellProps> = ({
         {activeTab === 'diff' && (
           <div className="space-y-3 pb-4">
             <div className="grid grid-cols-2 gap-2">
-              <div className="card-editorial p-3">
+              <div className="m3e-card p-3">
                 <div className="font-mono-tabular text-[9.5px] uppercase text-[#64748B]">
                   Overall MAE vs Kalshi
                 </div>
@@ -889,7 +889,7 @@ export const MobileTradingShell: React.FC<MobileTradingShellProps> = ({
                 </div>
               </div>
 
-              <div className="card-editorial p-3">
+              <div className="m3e-card p-3">
                 <div className="font-mono-tabular text-[9.5px] uppercase text-[#64748B]">
                   Brier Distance (N=100)
                 </div>
@@ -904,7 +904,7 @@ export const MobileTradingShell: React.FC<MobileTradingShellProps> = ({
               </div>
             </div>
 
-            <div className="card-editorial overflow-hidden">
+            <div className="m3e-card overflow-hidden">
               <div className="grid grid-cols-[1fr_42px_42px_48px_46px] gap-1 border-b border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2 font-mono-tabular text-[9.5px] font-bold uppercase text-[#64748B]">
                 <span>Nominee</span>
                 <span className="text-right">v1.0</span>

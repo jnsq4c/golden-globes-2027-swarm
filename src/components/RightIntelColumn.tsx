@@ -33,7 +33,7 @@ const COMPACT_BLOC_LABELS: Record<BlocId, string> = {
   BLOC_09: 'US Indie',
 };
 
-interface LightCluster {
+interface TonalCluster {
   id: string;
   label: string;
   x: number;
@@ -41,9 +41,10 @@ interface LightCluster {
   radius: number;
   count: number;
   pct: number;
-  strokeColor: string;
-  fillTint: string;
+  innerColor: string;
+  outerColor: string;
   dotColor: string;
+  ribbonColor: string;
 }
 
 export const RightIntelColumn: React.FC<RightIntelColumnProps> = ({
@@ -64,13 +65,12 @@ export const RightIntelColumn: React.FC<RightIntelColumnProps> = ({
   const canvasWrapRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const votersRef = useRef<SyntheticVoter[]>(voters);
-  const [dims, setDims] = useState({ width: 660, height: 380 });
+  const [dims, setDims] = useState({ width: 660, height: 370 });
 
   const category = getCategory(categoryId);
   const currentRound = replay.rounds[roundIndex] ?? replay.rounds[0];
   const roundShares = currentRound.categoryShares[categoryId];
 
-  // Top 2 contenders in the active round + Others cluster (exact visual layout of ui-reference.png)
   const topTwo = useMemo(() => {
     const sorted = [...category.nominees].sort(
       (a, b) => (roundShares[b.id] ?? 0) - (roundShares[a.id] ?? 0) || b.kalshi - a.kalshi
@@ -78,7 +78,6 @@ export const RightIntelColumn: React.FC<RightIntelColumnProps> = ({
     return { first: sorted[0], second: sorted[1] };
   }, [category, roundShares]);
 
-  // Preserve smooth voter particle positions across round updates
   useEffect(() => {
     const prevById = new Map(votersRef.current.map((v) => [v.id, v]));
     votersRef.current = voters.map((v, i) => {
@@ -86,7 +85,6 @@ export const RightIntelColumn: React.FC<RightIntelColumnProps> = ({
       if (prev) {
         return { ...v, x: prev.x, y: prev.y, vx: prev.vx, vy: prev.vy };
       }
-      // Initial scatter inside canvas bounds so Frame 1 immediately flows inward
       const angle = (i * 137.5 * Math.PI) / 180;
       return {
         ...v,
@@ -112,8 +110,7 @@ export const RightIntelColumn: React.FC<RightIntelColumnProps> = ({
     return () => ro.disconnect();
   }, []);
 
-  // Compute the 3 clean clusters (#1 Frontrunner, #2 Challenger, Others)
-  const clusters = useMemo<LightCluster[]>(() => {
+  const clusters = useMemo<TonalCluster[]>(() => {
     let c1 = 0;
     let c2 = 0;
     let cOther = 0;
@@ -129,9 +126,9 @@ export const RightIntelColumn: React.FC<RightIntelColumnProps> = ({
     const pO = Math.max(0, 100 - p1 - p2);
 
     const minDim = Math.min(dims.width, dims.height);
-    const r1 = Math.max(54, Math.min(minDim * 0.27, 46 + Math.sqrt(p1) * 6.5));
-    const r2 = Math.max(46, Math.min(minDim * 0.22, 38 + Math.sqrt(p2) * 5.8));
-    const rO = Math.max(36, Math.min(minDim * 0.16, 30 + Math.sqrt(pO) * 4.5));
+    const r1 = Math.max(58, Math.min(minDim * 0.29, 48 + Math.sqrt(p1) * 6.8));
+    const r2 = Math.max(48, Math.min(minDim * 0.23, 40 + Math.sqrt(p2) * 5.8));
+    const rO = Math.max(38, Math.min(minDim * 0.17, 32 + Math.sqrt(pO) * 4.6));
 
     return [
       {
@@ -142,38 +139,41 @@ export const RightIntelColumn: React.FC<RightIntelColumnProps> = ({
         radius: r1,
         count: c1,
         pct: p1,
-        strokeColor: '#D97706',
-        fillTint: 'rgba(254, 243, 199, 0.34)',
-        dotColor: '#D97706',
+        innerColor: 'rgba(255, 224, 178, 0.78)',
+        outerColor: 'rgba(255, 224, 178, 0.22)',
+        dotColor: '#C96A00',
+        ribbonColor: 'rgba(201, 106, 0, 0.16)',
       },
       {
         id: topTwo.second.id,
         label: topTwo.second.name,
         x: dims.width * 0.74,
-        y: dims.height * 0.50,
+        y: dims.height * 0.49,
         radius: r2,
         count: c2,
         pct: p2,
-        strokeColor: '#1E3A8A',
-        fillTint: 'rgba(219, 234, 254, 0.32)',
-        dotColor: '#1E3A8A',
+        innerColor: 'rgba(229, 222, 255, 0.84)',
+        outerColor: 'rgba(229, 222, 255, 0.24)',
+        dotColor: '#3B28A8',
+        ribbonColor: 'rgba(59, 40, 168, 0.16)',
       },
       {
         id: '__others__',
         label: 'Others',
-        x: dims.width * 0.46,
-        y: dims.height * 0.78,
+        x: dims.width * 0.47,
+        y: dims.height * 0.79,
         radius: rO,
         count: cOther,
         pct: pO,
-        strokeColor: '#94A3B8',
-        fillTint: 'rgba(241, 245, 249, 0.65)',
-        dotColor: '#64748B',
+        innerColor: 'rgba(231, 217, 197, 0.78)',
+        outerColor: 'rgba(231, 217, 197, 0.24)',
+        dotColor: '#8A7968',
+        ribbonColor: 'rgba(138, 121, 104, 0.15)',
       },
     ];
   }, [voters, categoryId, topTwo, dims]);
 
-  // 60fps Light-Mode Precinct Swarm Animation Loop
+  // 60fps Material 3 Expressive Warm Tonal Swarm Canvas Loop
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
@@ -191,82 +191,61 @@ export const RightIntelColumn: React.FC<RightIntelColumnProps> = ({
     let frame = 0;
     let rafId = 0;
 
-    const drawRoundedPill = (
-      x: number,
-      y: number,
-      w: number,
-      h: number,
-      r: number
-    ) => {
-      ctx.beginPath();
-      ctx.roundRect(x, y, w, h, r);
-      ctx.fill();
-      ctx.stroke();
-    };
-
     const render = () => {
       frame += 1;
       ctx.clearRect(0, 0, dims.width, dims.height);
 
-      // 1. Subtle light alabaster dot-grid background (#F8FAFC + #CBD5E1 dots)
-      ctx.fillStyle = '#F8FAFC';
+      // 1. Warm Cream Tonal Surface (#FBF7F0)
+      ctx.fillStyle = '#FBF7F0';
       ctx.fillRect(0, 0, dims.width, dims.height);
-      ctx.fillStyle = '#CBD5E1';
-      for (let gx = 16; gx < dims.width; gx += 18) {
-        for (let gy = 16; gy < dims.height; gy += 18) {
-          ctx.fillRect(gx, gy, 1.3, 1.3);
-        }
-      }
 
-      // 2. Curved Bezier flow ribbons between clusters (matching ui-reference.png aesthetic)
+      // 2. Curved Bezier flow arcs connecting voters into tonal clusters
       const list = votersRef.current;
-      ctx.lineWidth = 1;
+      ctx.lineWidth = 1.1;
       for (let i = 0; i < list.length; i += 6) {
         const v = list[i];
         const pick = v.currentBallot[categoryId];
         const target =
           pick === cFirst.id ? cFirst : pick === cSecond.id ? cSecond : cOthers;
         const speed = Math.hypot(v.vx, v.vy);
-        if (speed > 0.15 || i % 12 === 0) {
+        if (speed > 0.12 || i % 12 === 0) {
           const midX = (v.x + target.x) * 0.5;
-          const midY = (v.y + target.y) * 0.5 - ((i % 2 === 0 ? 1 : -1) * 18);
+          const midY = (v.y + target.y) * 0.5 - ((i % 2 === 0 ? 1 : -1) * 20);
           ctx.beginPath();
           ctx.moveTo(v.x, v.y);
           ctx.quadraticCurveTo(midX, midY, target.x, target.y);
-          ctx.strokeStyle =
-            target.id === cFirst.id
-              ? 'rgba(217, 119, 6, 0.13)'
-              : target.id === cSecond.id
-              ? 'rgba(30, 58, 138, 0.14)'
-              : 'rgba(100, 116, 139, 0.11)';
+          ctx.strokeStyle = target.ribbonColor;
           ctx.stroke();
         }
       }
 
-      // 3. Dashed circular nominee cluster rings
+      // 3. Soft Radial Tonal Circles (M3 Expressive — no harsh wireframe borders)
       for (const cl of clusters) {
-        ctx.save();
+        const grad = ctx.createRadialGradient(
+          cl.x,
+          cl.y,
+          cl.radius * 0.12,
+          cl.x,
+          cl.y,
+          cl.radius
+        );
+        grad.addColorStop(0, cl.innerColor);
+        grad.addColorStop(1, cl.outerColor);
         ctx.beginPath();
         ctx.arc(cl.x, cl.y, cl.radius, 0, Math.PI * 2);
-        ctx.fillStyle = cl.fillTint;
+        ctx.fillStyle = grad;
         ctx.fill();
-        ctx.setLineDash([4, 4]);
-        ctx.lineWidth = 1.6;
-        ctx.strokeStyle = cl.strokeColor;
-        ctx.stroke();
-        ctx.restore();
       }
 
-      // 4. Update physics & draw 200 voter dots
+      // 4. Update physics & draw 200 color-coded voter dots
       for (let i = 0; i < list.length; i++) {
         const v = list[i];
         const pick = v.currentBallot[categoryId];
         const cl =
           pick === cFirst.id ? cFirst : pick === cSecond.id ? cSecond : cOthers;
 
-        // Golden-angle spiral packing inside cluster ring + gentle breathing motion
         const goldenAngle = i * 2.39996 + frame * 0.0025 * (i % 2 === 0 ? 1 : -1);
-        const radialNorm = 0.24 + ((i * 37) % 68) / 100;
+        const radialNorm = 0.25 + ((i * 37) % 68) / 100;
         const tx = cl.x + Math.cos(goldenAngle) * (cl.radius - 7) * radialNorm;
         const ty = cl.y + Math.sin(goldenAngle) * (cl.radius - 7) * radialNorm;
 
@@ -279,15 +258,14 @@ export const RightIntelColumn: React.FC<RightIntelColumnProps> = ({
         const isSelected = selectedVoter?.id === v.id;
 
         ctx.beginPath();
-        ctx.arc(v.x, v.y, isSelected ? 5.2 : 3.4, 0, Math.PI * 2);
-        // Color by cluster when unfiltered for crisp election-map clarity, or by bloc color when filtering!
+        ctx.arc(v.x, v.y, isSelected ? 5.2 : 3.5, 0, Math.PI * 2);
         ctx.fillStyle =
           activeBlocFilter !== null
             ? v.blocColor
             : cl.id === cFirst.id
-            ? '#D97706'
+            ? '#C96A00'
             : cl.id === cSecond.id
-            ? '#1E3A8A'
+            ? '#3B28A8'
             : v.blocColor;
         ctx.globalAlpha = isDimmed ? 0.14 : 0.92;
         ctx.fill();
@@ -295,60 +273,42 @@ export const RightIntelColumn: React.FC<RightIntelColumnProps> = ({
         if (isSelected) {
           ctx.globalAlpha = 1;
           ctx.lineWidth = 2;
-          ctx.strokeStyle = '#0F172A';
+          ctx.strokeStyle = '#1E1B16';
           ctx.stroke();
         }
       }
       ctx.globalAlpha = 1;
 
-      // 5. Crisp floating white editorial labels over each cluster
+      // 5. Floating Crisp White M3E Pill Summary Labels
       for (const cl of clusters) {
-        const isOthers = cl.id === '__others__';
-        if (isOthers) {
-          const text = `Others (${cl.count} Voters · ${cl.pct}%)`;
-          ctx.font = '600 10.5px Inter, -apple-system, sans-serif';
-          const tw = ctx.measureText(text).width;
-          const pw = tw + 16;
-          const ph = 22;
-          const px = cl.x - pw / 2;
-          const py = cl.y + cl.radius + 6;
-          ctx.fillStyle = 'rgba(255, 255, 255, 0.96)';
-          ctx.strokeStyle = '#E2E8F0';
-          ctx.lineWidth = 1;
-          drawRoundedPill(px, py, pw, ph, 6);
-          ctx.fillStyle = '#475569';
-          ctx.textAlign = 'center';
-          ctx.fillText(text, cl.x, py + 14.5);
-        } else {
-          const line1 = cl.label.length > 20 ? cl.label.slice(0, 18) + '…' : cl.label;
-          const line2 = `${cl.count} Voters · ${cl.pct}%`;
-          ctx.font = '700 11.5px Inter, -apple-system, sans-serif';
-          const w1 = ctx.measureText(line1).width;
-          ctx.font = '600 10px JetBrains Mono, ui-monospace, monospace';
-          const w2 = ctx.measureText(line2).width;
-          const pw = Math.max(w1, w2) + 20;
-          const ph = 36;
-          const px = cl.x - pw / 2;
-          const py = cl.y - ph / 2;
+        const line1 = cl.label.length > 18 ? cl.label.slice(0, 16) + '…' : cl.label;
+        const line2 = `${cl.count} Voters (${cl.pct}%)`;
+        ctx.font = '700 11.5px "Roboto Flex", -apple-system, sans-serif';
+        const w1 = ctx.measureText(line1).width;
+        ctx.font = '600 10px "JetBrains Mono", ui-monospace, monospace';
+        const w2 = ctx.measureText(line2).width;
+        const pw = Math.max(w1, w2) + 22;
+        const ph = 38;
+        const px = cl.x - pw / 2;
+        const py = cl.y - ph / 2;
 
-          ctx.save();
-          ctx.shadowColor = 'rgba(15, 23, 42, 0.08)';
-          ctx.shadowBlur = 8;
-          ctx.shadowOffsetY = 2;
-          ctx.fillStyle = 'rgba(255, 255, 255, 0.96)';
-          ctx.strokeStyle = '#E2E8F0';
-          ctx.lineWidth = 1;
-          drawRoundedPill(px, py, pw, ph, 8);
-          ctx.restore();
+        ctx.save();
+        ctx.shadowColor = 'rgba(74, 36, 0, 0.10)';
+        ctx.shadowBlur = 10;
+        ctx.shadowOffsetY = 3;
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.96)';
+        ctx.beginPath();
+        ctx.roundRect(px, py, pw, ph, 14);
+        ctx.fill();
+        ctx.restore();
 
-          ctx.textAlign = 'center';
-          ctx.fillStyle = '#0F172A';
-          ctx.font = '700 11.5px Inter, -apple-system, sans-serif';
-          ctx.fillText(line1, cl.x, py + 14.5);
-          ctx.fillStyle = '#475569';
-          ctx.font = '600 10px JetBrains Mono, ui-monospace, monospace';
-          ctx.fillText(line2, cl.x, py + 28.5);
-        }
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#1E1B16';
+        ctx.font = '700 11.5px "Roboto Flex", -apple-system, sans-serif';
+        ctx.fillText(line1, cl.x, py + 15);
+        ctx.fillStyle = '#61584D';
+        ctx.font = '600 10px "JetBrains Mono", ui-monospace, monospace';
+        ctx.fillText(line2, cl.x, py + 29);
       }
 
       rafId = window.requestAnimationFrame(render);
@@ -378,7 +338,6 @@ export const RightIntelColumn: React.FC<RightIntelColumnProps> = ({
     setSelectedVoter(nearest);
   };
 
-  // Build chronological Live Ballot Wire (newest round first, updated live as rounds advance)
   const ballotWireEntries = useMemo(() => {
     const entries: Array<{
       key: string;
@@ -388,7 +347,6 @@ export const RightIntelColumn: React.FC<RightIntelColumnProps> = ({
       blocName: string;
       blocColor: string;
       quote: string;
-      publicBuzz: string;
     }> = [];
     for (let r = roundIndex; r >= 0; r--) {
       const roundObj = replay.rounds[r];
@@ -404,14 +362,12 @@ export const RightIntelColumn: React.FC<RightIntelColumnProps> = ({
           blocName: bloc.name,
           blocColor: bloc.color,
           quote: snap.privateSecretBallot,
-          publicBuzz: snap.publicBuzz,
         });
       }
     }
     return entries;
   }, [replay.rounds, roundIndex, activeBlocFilter]);
 
-  // Build 3-stage Calibration Diff rows (v1.0 -> v1.1 -> v1.2 N=100 vs. Kalshi)
   const diffRows = useMemo(() => {
     if (!sweepV10 || !sweepV11 || !sweepV12) return [];
     const rows: Array<{
@@ -421,7 +377,6 @@ export const RightIntelColumn: React.FC<RightIntelColumnProps> = ({
       p11: number;
       p12: number;
       kalshi: number;
-      edge12: number;
     }> = [];
     for (const cat of GLOBES_DATA.categories) {
       const w10 = sweepV10.categories[cat.id]?.winPct ?? {};
@@ -435,15 +390,13 @@ export const RightIntelColumn: React.FC<RightIntelColumnProps> = ({
         )
         .slice(0, cat.id === 'picture-comedy' ? 3 : 2);
       for (const nom of ranked) {
-        const p12 = w12[nom.id] ?? 0;
         rows.push({
           catShort: cat.shortName,
           nomName: nom.name,
           p10: w10[nom.id] ?? 0,
           p11: w11[nom.id] ?? 0,
-          p12,
+          p12: w12[nom.id] ?? 0,
           kalshi: nom.kalshi,
-          edge12: Number((p12 - nom.kalshi).toFixed(1)),
         });
       }
     }
@@ -479,24 +432,24 @@ export const RightIntelColumn: React.FC<RightIntelColumnProps> = ({
 
   return (
     <div className="flex h-full min-h-0 flex-col gap-3.5">
-      {/* TOP CARD (~58%): PRECINCT-STYLE VOTER SWARM CLUSTER VISUALIZATION */}
-      <section className="card-editorial flex min-h-0 flex-[1.35] flex-col overflow-hidden">
-        <div className="shrink-0 px-4 pt-3 pb-2">
+      {/* TOP CARD (~58%): M3E WARM TONAL VOTER SWARM CLUSTER VISUALIZATION */}
+      <section className="m3e-swarm-card flex min-h-0 flex-[1.35] flex-col overflow-hidden">
+        <div className="shrink-0 px-5 pt-3.5 pb-2">
           <div className="flex items-start justify-between gap-2">
             <div>
-              <h2 className="text-[14px] font-bold text-[#0F172A]">
+              <h2 className="text-[14px] font-bold text-[#1E1B16]">
                 Voter Swarm Cluster Visualization
               </h2>
-              <p className="text-[11px] text-[#64748B]">
+              <p className="text-[11px] text-[#61584D]">
                 200 International Journalists flow toward Nominee Clusters
               </p>
             </div>
-            <span className="shrink-0 rounded-full border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-0.5 font-mono-tabular text-[10.5px] font-semibold text-[#475569]">
-              N=200 Voters
+            <span className="shrink-0 rounded-full bg-[#EFE4D4] px-2.5 py-0.5 font-mono-tabular text-[10px] font-bold text-[#4A4137]">
+              N=200
             </span>
           </div>
 
-          {/* Regional Bloc Filter Pills */}
+          {/* Interactive M3E Regional Bloc Filter Chips */}
           <div className="mt-2 flex flex-wrap items-center gap-1">
             {GLOBES_DATA.blocs.map((b) => {
               const active = activeBlocFilter === b.id;
@@ -508,18 +461,22 @@ export const RightIntelColumn: React.FC<RightIntelColumnProps> = ({
                     setActiveBlocFilter(active ? null : b.id);
                     setSelectedVoter(null);
                   }}
-                  className={`flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10.5px] font-medium transition cursor-pointer ${
+                  className={`m3e-morph-pill flex items-center gap-1 px-2.5 py-0.5 text-[10.5px] font-semibold cursor-pointer ${
                     active
-                      ? 'border-[#D97706] bg-[#FFFBEB] font-bold text-[#92400E]'
-                      : 'border-[#E2E8F0] bg-[#F8FAFC] text-[#475569] hover:border-[#CBD5E1] hover:text-[#0F172A]'
+                      ? 'rounded-xl bg-[#3B28A8] text-white shadow-xs'
+                      : 'rounded-full bg-[#EFE4D4] text-[#4A4137] hover:bg-[#E7D9C5]'
                   }`}
                 >
                   <span
                     className="h-1.5 w-1.5 rounded-full"
-                    style={{ backgroundColor: b.color }}
+                    style={{ backgroundColor: active ? '#FFE0B2' : b.color }}
                   />
                   <span>{COMPACT_BLOC_LABELS[b.id]}</span>
-                  <span className="font-mono-tabular text-[9.5px] text-[#64748B]">
+                  <span
+                    className={`font-mono-tabular text-[9.5px] ${
+                      active ? 'text-[#E5DEFF]' : 'text-[#61584D]'
+                    }`}
+                  >
                     ({b.voterCount})
                   </span>
                 </button>
@@ -528,39 +485,35 @@ export const RightIntelColumn: React.FC<RightIntelColumnProps> = ({
           </div>
         </div>
 
-        {/* Light-Mode Dot-Grid HTML5 Canvas */}
-        <div
-          ref={canvasWrapRef}
-          className="relative min-h-0 flex-1 border-t border-[#F1F5F9]"
-        >
+        {/* Warm Tonal HTML5 Canvas */}
+        <div ref={canvasWrapRef} className="relative min-h-0 flex-1">
           <canvas
             ref={canvasRef}
             onClick={handleCanvasClick}
             className="block h-full w-full cursor-pointer"
           />
 
-          {/* Subtle Click Hint */}
           {!inspectedBloc && (
-            <div className="pointer-events-none absolute right-2.5 bottom-2 rounded-md border border-[#E2E8F0] bg-white/90 px-2 py-0.5 text-[10px] text-[#64748B] shadow-xs">
-              Click any voter dot or bloc pill for God’s-Eye ballot
+            <div className="pointer-events-none absolute right-3 bottom-2.5 rounded-full bg-white/90 px-2.5 py-0.5 text-[10px] font-medium text-[#61584D] shadow-xs">
+              Click any voter dot or bloc chip for God’s-Eye ballot
             </div>
           )}
 
-          {/* Clickable God's-Eye Voter/Bloc Inspection Tooltip */}
+          {/* Clickable God's-Eye Voter/Bloc Inspection Card */}
           {inspectedBloc && inspectedSnap && (
-            <div className="absolute right-3 bottom-3 left-3 z-20 rounded-xl border border-[#CBD5E1] bg-white/98 p-3 shadow-lg backdrop-blur-sm">
+            <div className="absolute right-3.5 bottom-3 left-3.5 z-20 rounded-2xl border border-[#DFD2BE] bg-white/98 p-3 shadow-lg backdrop-blur-sm">
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-1.5 min-w-0">
                   <span
                     className="h-2.5 w-2.5 shrink-0 rounded-full"
                     style={{ backgroundColor: inspectedBloc.color }}
                   />
-                  <span className="truncate text-[12px] font-bold text-[#0F172A]">
+                  <span className="truncate text-[12px] font-bold text-[#1E1B16]">
                     {selectedVoter
                       ? `${selectedVoter.handle} (${selectedVoter.outletRegion})`
                       : `${inspectedBloc.name} (${inspectedBloc.voterCount} voters)`}
                   </span>
-                  <span className="rounded bg-[#FEF3C7] px-1.5 py-0.5 font-mono-tabular text-[9px] font-bold text-[#92400E]">
+                  <span className="rounded-full bg-[#E5DEFF] px-2 py-0.5 font-mono-tabular text-[9px] font-bold text-[#3B28A8]">
                     R{currentRound.roundNumber}
                   </span>
                 </div>
@@ -571,29 +524,29 @@ export const RightIntelColumn: React.FC<RightIntelColumnProps> = ({
                     setActiveBlocFilter(null);
                   }}
                   aria-label="Close voter inspector"
-                  className="rounded p-0.5 text-[#64748B] hover:bg-[#F1F5F9] hover:text-[#0F172A] cursor-pointer"
+                  className="rounded-full p-1 text-[#61584D] hover:bg-[#F4ECE0] cursor-pointer"
                 >
                   <X className="h-3.5 w-3.5" />
                 </button>
               </div>
 
               <div className="mt-2 grid grid-cols-2 gap-2 text-[11px]">
-                <div className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-2">
-                  <div className="mb-0.5 flex items-center gap-1 font-mono-tabular text-[9px] font-bold uppercase text-[#1E3A8A]">
+                <div className="rounded-xl bg-[#F4ECE0] p-2">
+                  <div className="mb-0.5 flex items-center gap-1 font-mono-tabular text-[9px] font-bold uppercase text-[#3B28A8]">
                     <Eye className="h-3 w-3" />
                     Public Screening Buzz
                   </div>
-                  <p className="leading-snug text-[#334155]">
+                  <p className="leading-snug text-[#1E1B16]">
                     “{selectedVoter ? selectedVoter.publicWhisper : inspectedSnap.publicBuzz}”
                   </p>
                 </div>
 
-                <div className="rounded-lg border border-[#FDE68A] bg-[#FFFBEB] p-2">
-                  <div className="mb-0.5 flex items-center gap-1 font-mono-tabular text-[9px] font-bold uppercase text-[#B45309]">
+                <div className="rounded-xl bg-[#FFF5E4] p-2">
+                  <div className="mb-0.5 flex items-center gap-1 font-mono-tabular text-[9px] font-bold uppercase text-[#C96A00]">
                     <EyeOff className="h-3 w-3" />
                     Private Secret Ballot (KPMG)
                   </div>
-                  <p className="leading-snug text-[#78350F]">
+                  <p className="leading-snug text-[#4A2400]">
                     “{selectedVoter ? selectedVoter.privateNote : inspectedSnap.privateSecretBallot}”
                   </p>
                 </div>
@@ -603,24 +556,23 @@ export const RightIntelColumn: React.FC<RightIntelColumnProps> = ({
         </div>
       </section>
 
-      {/* BOTTOM CARD (~42%): TABBED INTELLIGENCE PANEL (Live Ballot Wire | v1.0 -> v1.2 Calibration Diff) */}
-      <section className="card-editorial flex min-h-0 flex-1 flex-col overflow-hidden">
-        {/* Tab Header + Persistent Brier Badge */}
-        <div className="flex shrink-0 items-center justify-between gap-2 border-b border-[#E2E8F0] px-4 pt-2">
-          <div className="flex items-center gap-4">
+      {/* BOTTOM CARD (~42%): TABBED INTELLIGENCE PANEL (Live Ballot Wire | v1.0 -> v1.2 Diff) */}
+      <section className="m3e-card flex min-h-0 flex-1 flex-col overflow-hidden">
+        <div className="flex shrink-0 items-center justify-between gap-2 border-b border-[#EFE4D4] px-5 pt-2.5">
+          <div className="flex items-center gap-5">
             <button
               id="tab-live-ballot-wire"
               type="button"
               onClick={() => setIntelTab('wire')}
               className={`relative pb-2 text-[12.5px] transition cursor-pointer ${
                 intelTab === 'wire'
-                  ? 'font-bold text-[#0F172A]'
-                  : 'font-medium text-[#64748B] hover:text-[#0F172A]'
+                  ? 'font-bold text-[#1E1B16]'
+                  : 'font-medium text-[#61584D] hover:text-[#1E1B16]'
               }`}
             >
               Live Ballot Wire
               {intelTab === 'wire' && (
-                <span className="absolute right-0 bottom-0 left-0 h-[2.5px] rounded-t-full bg-[#D97706]" />
+                <span className="absolute right-0 bottom-0 left-0 h-[3px] rounded-t-full bg-[#C96A00]" />
               )}
             </button>
             <button
@@ -629,73 +581,71 @@ export const RightIntelColumn: React.FC<RightIntelColumnProps> = ({
               onClick={() => setIntelTab('diff')}
               className={`relative pb-2 text-[12.5px] transition cursor-pointer ${
                 intelTab === 'diff'
-                  ? 'font-bold text-[#0F172A]'
-                  : 'font-medium text-[#64748B] hover:text-[#0F172A]'
+                  ? 'font-bold text-[#1E1B16]'
+                  : 'font-medium text-[#61584D] hover:text-[#1E1B16]'
               }`}
             >
-              v1.0 → v1.2 Calibration Diff
+              v1.0 → v1.2 Diff
               {intelTab === 'diff' && (
-                <span className="absolute right-0 bottom-0 left-0 h-[2.5px] rounded-t-full bg-[#D97706]" />
+                <span className="absolute right-0 bottom-0 left-0 h-[3px] rounded-t-full bg-[#C96A00]" />
               )}
             </button>
           </div>
 
-          <span className="mb-1.5 rounded-md border border-[#FDE68A] bg-[#FEF3C7] px-2 py-0.5 font-mono-tabular text-[10.5px] font-bold text-[#92400E]">
+          <span className="mb-1.5 rounded-full bg-[#FFE0B2] px-2.5 py-0.5 font-mono-tabular text-[10.5px] font-bold text-[#4A2400]">
             Brier {brierVal.toFixed(4)}
           </span>
         </div>
 
-        {/* TAB CONTENT */}
         {intelTab === 'wire' ? (
-          <div className="min-h-0 flex-1 overflow-y-auto divide-y divide-[#F1F5F9] px-4 py-1">
+          <div className="min-h-0 flex-1 overflow-y-auto space-y-2 px-4 py-2.5">
             {newsShock !== 'NONE' && (
-              <div className="my-1.5 rounded-lg border border-[#FDE68A] bg-[#FFFBEB] px-2.5 py-1.5 text-[11px] font-medium text-[#92400E]">
+              <div className="rounded-2xl bg-[#FFE0B2]/75 px-3 py-2 text-[11px] font-semibold text-[#4A2400]">
                 ⚡ Active News Shock injected before Round 3: <strong>{newsShock}</strong>
               </div>
             )}
             {ballotWireEntries.map((item) => (
-              <article key={item.key} className="py-2.5">
+              <article key={item.key} className="m3e-quote-card px-3.5 py-2.5">
                 <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-1.5 font-mono-tabular text-[10.5px] text-[#64748B]">
+                  <div className="flex items-center gap-1.5 font-mono-tabular text-[10.5px]">
                     <span
                       className="h-2 w-2 rounded-full"
                       style={{ backgroundColor: item.blocColor }}
                     />
-                    <span className="font-semibold text-[#334155]">
+                    <span className="font-bold text-[#4A2400]">
                       Round {item.roundNumber} · {item.blocName}
                     </span>
                   </div>
-                  <span className="flex items-center gap-1 font-mono-tabular text-[9.5px] text-[#94A3B8]">
-                    <Lock className="h-2.5 w-2.5 text-[#D97706]" />
+                  <span className="flex items-center gap-1 font-mono-tabular text-[9.5px] text-[#61584D]">
+                    <Lock className="h-2.5 w-2.5 text-[#C96A00]" />
                     {item.phaseLabel}
                   </span>
                 </div>
-                <p className="mt-1 text-[12px] leading-snug text-[#0F172A]">
+                <p className="mt-1 text-[11.5px] leading-snug text-[#1E1B16]">
                   “{item.quote}”
                 </p>
               </article>
             ))}
           </div>
         ) : (
-          <div className="flex min-h-0 flex-1 flex-col overflow-hidden px-4 py-2">
-            {/* Compact Calibration KPI + Sub-view Switcher */}
+          <div className="flex min-h-0 flex-1 flex-col overflow-hidden px-4 py-2.5">
             <div className="mb-2 flex shrink-0 items-center justify-between gap-2">
-              <div className="font-mono-tabular text-[10.5px] text-[#475569]">
+              <div className="font-mono-tabular text-[10.5px] text-[#61584D]">
                 MAE:{' '}
-                <strong className="text-[#059669]">
+                <strong className="text-[#15803D]">
                   {sweepV10?.calibration?.overall?.maeVsKalshi.toFixed(2)} →{' '}
                   {sweepV11?.calibration?.overall?.maeVsKalshi.toFixed(2)} →{' '}
                   {sweepV12?.calibration?.overall?.maeVsKalshi.toFixed(2)}pp
                 </strong>
               </div>
-              <div className="flex rounded-md border border-[#E2E8F0] bg-[#F8FAFC] p-0.5 text-[10px] font-semibold">
+              <div className="flex rounded-full bg-[#EFE4D4] p-0.5 text-[10px] font-bold">
                 <button
                   type="button"
                   onClick={() => setDiffSubView('contenders')}
-                  className={`rounded px-2 py-0.5 cursor-pointer ${
+                  className={`rounded-full px-2.5 py-0.5 cursor-pointer ${
                     diffSubView === 'contenders'
-                      ? 'bg-white text-[#0F172A] shadow-xs'
-                      : 'text-[#64748B]'
+                      ? 'bg-[#3B28A8] text-white'
+                      : 'text-[#61584D]'
                   }`}
                 >
                   Contenders
@@ -703,10 +653,10 @@ export const RightIntelColumn: React.FC<RightIntelColumnProps> = ({
                 <button
                   type="button"
                   onClick={() => setDiffSubView('categories')}
-                  className={`rounded px-2 py-0.5 cursor-pointer ${
+                  className={`rounded-full px-2.5 py-0.5 cursor-pointer ${
                     diffSubView === 'categories'
-                      ? 'bg-white text-[#0F172A] shadow-xs'
-                      : 'text-[#64748B]'
+                      ? 'bg-[#3B28A8] text-white'
+                      : 'text-[#61584D]'
                   }`}
                 >
                   Per-Category
@@ -718,29 +668,29 @@ export const RightIntelColumn: React.FC<RightIntelColumnProps> = ({
               {diffSubView === 'contenders' ? (
                 <table className="w-full border-collapse text-left font-mono-tabular text-[11px]">
                   <thead>
-                    <tr className="border-y border-[#E2E8F0] bg-[#F8FAFC] text-[9.5px] font-bold uppercase text-[#64748B]">
-                      <th className="py-1 pl-1.5">Contender</th>
-                      <th className="py-1 text-right">v1.0</th>
-                      <th className="py-1 text-right">v1.1</th>
-                      <th className="py-1 text-right text-[#B45309]">v1.2</th>
-                      <th className="py-1 pr-1.5 text-right">Kalshi</th>
+                    <tr className="rounded-lg bg-[#F4ECE0] text-[9.5px] font-bold uppercase text-[#61584D]">
+                      <th className="py-1.5 pl-2">Contender</th>
+                      <th className="py-1.5 text-right">v1.0</th>
+                      <th className="py-1.5 text-right">v1.1</th>
+                      <th className="py-1.5 text-right text-[#C96A00]">v1.2</th>
+                      <th className="py-1.5 pr-2 text-right">Kalshi</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#F1F5F9]">
+                  <tbody className="divide-y divide-[#F4ECE0]">
                     {diffRows.map((row) => (
-                      <tr key={`${row.catShort}-${row.nomName}`} className="hover:bg-[#F8FAFC]">
-                        <td className="py-1.5 pl-1.5 font-sans">
-                          <div className="truncate font-semibold text-[#0F172A] max-w-[175px]">
+                      <tr key={`${row.catShort}-${row.nomName}`} className="hover:bg-[#FBF7F0]">
+                        <td className="py-1.5 pl-2 font-sans">
+                          <div className="truncate font-bold text-[#1E1B16] max-w-[170px]">
                             {row.nomName}
                           </div>
-                          <div className="text-[9.5px] text-[#64748B]">{row.catShort}</div>
+                          <div className="text-[9.5px] text-[#61584D]">{row.catShort}</div>
                         </td>
-                        <td className="py-1.5 text-right text-[#64748B]">{row.p10.toFixed(0)}%</td>
-                        <td className="py-1.5 text-right text-[#475569]">{row.p11.toFixed(0)}%</td>
-                        <td className="py-1.5 text-right font-bold text-[#0F172A]">
+                        <td className="py-1.5 text-right text-[#8A7E70]">{row.p10.toFixed(0)}%</td>
+                        <td className="py-1.5 text-right text-[#61584D]">{row.p11.toFixed(0)}%</td>
+                        <td className="py-1.5 text-right font-extrabold text-[#1E1B16]">
                           {row.p12.toFixed(0)}%
                         </td>
-                        <td className="py-1.5 pr-1.5 text-right text-[#475569]">{row.kalshi}%</td>
+                        <td className="py-1.5 pr-2 text-right text-[#61584D]">{row.kalshi}%</td>
                       </tr>
                     ))}
                   </tbody>
@@ -748,26 +698,26 @@ export const RightIntelColumn: React.FC<RightIntelColumnProps> = ({
               ) : (
                 <table className="w-full border-collapse text-left font-mono-tabular text-[11px]">
                   <thead>
-                    <tr className="border-y border-[#E2E8F0] bg-[#F8FAFC] text-[9.5px] font-bold uppercase text-[#64748B]">
-                      <th className="py-1 pl-1.5">Category</th>
-                      <th className="py-1 text-right">v1.0 MAE</th>
-                      <th className="py-1 text-right">v1.1 MAE</th>
-                      <th className="py-1 text-right text-[#059669]">v1.2 MAE</th>
-                      <th className="py-1 pr-1.5 text-right">Brier</th>
+                    <tr className="rounded-lg bg-[#F4ECE0] text-[9.5px] font-bold uppercase text-[#61584D]">
+                      <th className="py-1.5 pl-2">Category</th>
+                      <th className="py-1.5 text-right">v1.0</th>
+                      <th className="py-1.5 text-right">v1.1</th>
+                      <th className="py-1.5 text-right text-[#15803D]">v1.2 MAE</th>
+                      <th className="py-1.5 pr-2 text-right">Brier</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#F1F5F9]">
+                  <tbody className="divide-y divide-[#F4ECE0]">
                     {categoryCalibrationRows.map((c) => (
-                      <tr key={c.catId} className="hover:bg-[#F8FAFC]">
-                        <td className="py-1.5 pl-1.5 font-sans font-semibold text-[#0F172A]">
+                      <tr key={c.catId} className="hover:bg-[#FBF7F0]">
+                        <td className="py-1.5 pl-2 font-sans font-bold text-[#1E1B16]">
                           {c.catShort}
                         </td>
-                        <td className="py-1.5 text-right text-[#64748B]">{c.mae10.toFixed(2)}</td>
-                        <td className="py-1.5 text-right text-[#475569]">{c.mae11.toFixed(2)}</td>
-                        <td className="py-1.5 text-right font-bold text-[#059669]">
+                        <td className="py-1.5 text-right text-[#8A7E70]">{c.mae10.toFixed(2)}</td>
+                        <td className="py-1.5 text-right text-[#61584D]">{c.mae11.toFixed(2)}</td>
+                        <td className="py-1.5 text-right font-extrabold text-[#15803D]">
                           {c.mae12.toFixed(2)}pp
                         </td>
-                        <td className="py-1.5 pr-1.5 text-right text-[#0F172A]">
+                        <td className="py-1.5 pr-2 text-right text-[#1E1B16]">
                           {c.brier12.toFixed(4)}
                         </td>
                       </tr>

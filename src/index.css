@@ -1,22 +1,7 @@
 @import "tailwindcss";
+@import "./styles/m3-expressive-tokens.css";
 
 @layer base {
-  :root {
-    --bg-canvas: #f7f8fa;
-    --bg-card: #ffffff;
-    --bg-subtle: #f8fafc;
-    --border-hairline: #e2e8f0;
-    --text-primary: #0f172a;
-    --text-secondary: #64748b;
-    --accent-gold: #d97706;
-    --accent-gold-soft: #fef3c7;
-    --accent-navy: #1e3a8a;
-    --accent-emerald: #10b981;
-    --accent-coral: #ef4444;
-    --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', 'Segoe UI', Roboto, Arial, sans-serif;
-    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  }
-
   html,
   body,
   #root {
@@ -25,31 +10,25 @@
     margin: 0;
     padding: 0;
     overflow: hidden;
-    background-color: var(--bg-canvas);
-    color: var(--text-primary);
-    font-family: var(--font-sans);
+    background-color: var(--md-sys-color-surface);
+    color: var(--md-sys-color-on-surface);
+    font-family: var(--md-sys-typescale-brand);
     -webkit-font-smoothing: antialiased;
   }
 }
 
 .font-editorial {
-  font-family: var(--font-sans);
+  font-family: var(--md-sys-typescale-brand);
+  font-variation-settings: 'wght' 760, 'wdth' 102, 'opsz' 36;
   letter-spacing: -0.02em;
 }
 
 .font-mono-tabular {
-  font-family: var(--font-mono);
+  font-family: var(--md-sys-typescale-mono);
   font-variant-numeric: tabular-nums;
 }
 
-.card-editorial {
-  background-color: #ffffff;
-  border: 1px solid #e2e8f0;
-  border-radius: 12px;
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
-}
-
-/* Subtle light-mode scrollbars */
+/* Warm subtle M3E scrollbars */
 ::-webkit-scrollbar {
   width: 5px;
   height: 5px;
@@ -58,11 +37,11 @@
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(100, 116, 139, 0.25);
+  background: rgba(97, 88, 77, 0.25);
   border-radius: 999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(15, 23, 42, 0.35);
+  background: rgba(201, 106, 0, 0.4);
 }
 
 .scrollbar-none {

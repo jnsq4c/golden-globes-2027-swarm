@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { SwarmCanvas } from './components/SwarmCanvas';
 import { ScorecardPanel } from './components/ScorecardPanel';
+import { MobileTradingShell } from './components/MobileTradingShell';
 import { PREBAKED_REPLAYS, SWEEP_V1_0, SWEEP_V1_1, SWEEP_V1_2 } from './data/replays';
 import { applyNewsShockToReplay, buildHydratedVoters } from './sim/engine';
 import type {
@@ -139,48 +140,79 @@ export default function App() {
   }, []);
 
   return (
-    <main className="flex h-screen w-screen overflow-hidden bg-[#0B0C0F] text-[#F2EDE4]">
-      {/* Left 60%: Live Animated Voter Swarm HTML5 Canvas */}
-      <section className="h-full w-[60%] min-w-0">
-        <SwarmCanvas
-          replay={activeReplay}
-          voters={voters}
-          categoryId={categoryId}
-          roundIndex={roundIndex}
-          onRoundChange={(idx) => {
-            setRoundIndex(idx);
-            setIsPlaying(false);
-          }}
-          isPlaying={isPlaying}
-          onTogglePlay={() => setIsPlaying((p) => !p)}
-          playbackSpeed={playbackSpeed}
-          onCycleSpeed={handleCycleSpeed}
-          mode={mode}
-          isLiveLoading={isLiveLoading}
-          liveError={liveError}
-          onToggleMode={handleToggleMode}
-          onTriggerLiveRerun={() => void runLiveSimulation(scenarioId, newsShock)}
-          newsShock={newsShock}
-          onNewsShockChange={handleNewsShockChange}
-        />
-      </section>
+    <>
+      {/* Mobile (<1024px): Native Trading-App UI Shell */}
+      <MobileTradingShell
+        replay={activeReplay}
+        voters={voters}
+        sweepV10={SWEEP_V1_0}
+        sweepV11={SWEEP_V1_1}
+        sweepV12={SWEEP_V1_2}
+        categoryId={categoryId}
+        onSelectCategory={setCategoryId}
+        scenarioId={scenarioId}
+        onSelectScenario={handleSelectScenario}
+        roundIndex={roundIndex}
+        onRoundChange={(idx) => {
+          setRoundIndex(idx);
+          setIsPlaying(false);
+        }}
+        isPlaying={isPlaying}
+        onTogglePlay={() => setIsPlaying((p) => !p)}
+        playbackSpeed={playbackSpeed}
+        onCycleSpeed={handleCycleSpeed}
+        mode={mode}
+        isLiveLoading={isLiveLoading}
+        liveError={liveError}
+        onToggleMode={handleToggleMode}
+        newsShock={newsShock}
+        onNewsShockChange={handleNewsShockChange}
+      />
 
-      {/* Right 40%: Live Scorecard HUD + v1.0 -> v1.1 -> v1.2 Diff */}
-      <section className="h-full w-[40%] min-w-[420px]">
-        <ScorecardPanel
-          replay={activeReplay}
-          sweepV10={SWEEP_V1_0}
-          sweepV11={SWEEP_V1_1}
-          sweepV12={SWEEP_V1_2}
-          categoryId={categoryId}
-          onSelectCategory={setCategoryId}
-          scenarioId={scenarioId}
-          onSelectScenario={handleSelectScenario}
-          roundIndex={roundIndex}
-          isLiveLoading={isLiveLoading}
-          newsShock={newsShock}
-        />
-      </section>
-    </main>
+      {/* Desktop (>=1024px): 16:9 Split-Screen X Recording Layout */}
+      <main className="hidden lg:flex h-screen w-screen overflow-hidden bg-[#0B0C0F] text-[#F2EDE4]">
+        {/* Left 60%: Live Animated Voter Swarm HTML5 Canvas */}
+        <section className="h-full w-[60%] min-w-0">
+          <SwarmCanvas
+            replay={activeReplay}
+            voters={voters}
+            categoryId={categoryId}
+            roundIndex={roundIndex}
+            onRoundChange={(idx) => {
+              setRoundIndex(idx);
+              setIsPlaying(false);
+            }}
+            isPlaying={isPlaying}
+            onTogglePlay={() => setIsPlaying((p) => !p)}
+            playbackSpeed={playbackSpeed}
+            onCycleSpeed={handleCycleSpeed}
+            mode={mode}
+            isLiveLoading={isLiveLoading}
+            liveError={liveError}
+            onToggleMode={handleToggleMode}
+            onTriggerLiveRerun={() => void runLiveSimulation(scenarioId, newsShock)}
+            newsShock={newsShock}
+            onNewsShockChange={handleNewsShockChange}
+          />
+        </section>
+
+        {/* Right 40%: Live Scorecard HUD + v1.0 -> v1.1 -> v1.2 Diff */}
+        <section className="h-full w-[40%] min-w-[420px]">
+          <ScorecardPanel
+            replay={activeReplay}
+            sweepV10={SWEEP_V1_0}
+            sweepV11={SWEEP_V1_1}
+            sweepV12={SWEEP_V1_2}
+            categoryId={categoryId}
+            onSelectCategory={setCategoryId}
+            scenarioId={scenarioId}
+            onSelectScenario={handleSelectScenario}
+            roundIndex={roundIndex}
+            isLiveLoading={isLiveLoading}
+            newsShock={newsShock}
+          />
+        </section>
+      </main>
+    </>
   );
 }

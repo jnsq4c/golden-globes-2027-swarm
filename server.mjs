@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
+  NEWS_SHOCKS,
   PHASE_DEFINITIONS,
   buildNeutralRoundPrompt,
   computeScenarioWinProbs,
@@ -18,10 +19,16 @@ import {
 } from './shared/gemini-client.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const DIST_DIR = path.join(__dirname, 'dist');
+const DIST_DIR = path.resolve(__dirname, 'dist');
 const DATASET_PATH = path.join(__dirname, 'data', 'globes2027.json');
 const PORT = Number(process.env.PORT || 8080);
 const LIVE_MODEL = 'gemini-3.5-flash-lite';
+
+const MAX_JSON_BODY_BYTES = 8_192;
+const RATE_LIMIT_WINDOW_MS = 60_000;
+const RATE_LIMIT_MAX_REQUESTS = 6;
+const VALID_SHOCK_IDS = new Set(Object.keys(NEWS_SHOCKS));
+const liveRateLimiter = new Map();
 
 const dataset = JSON.parse(fs.readFileSync(DATASET_PATH, 'utf8'));
 
@@ -36,33 +43,125 @@ const MIME_TYPES = {
   '.ico': 'image/x-icon',
 };
 
-function sendJson(res, status, payload) {
+const SECURITY_HEADERS = {
+  'X-Content-Type-Options': 'nosniff',
+  'X-Frame-Options': 'DENY',
+  'Referrer-Policy': 'strict-origin-when-cross-origin',
+  'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=()',
+  'Strict-Transport-Security': 'max-age=31536000; includeSubDomains',
+  'Content-Security-Policy': [
+    "default-src 'self'",
+    "script-src 'self'",
+    "style-src 'self' 'unsafe-inline'",
+    "img-src 'self' data:",
+    "font-src 'self' data:",
+    "connect-src 'self'",
+    "frame-ancestors 'none'",
+    "base-uri 'self'",
+    "form-action 'self'",
+  ].join('; '),
+};
+
+function sendJson(res, status, payload, extraHeaders = {}) {
   res.writeHead(status, {
+    ...SECURITY_HEADERS,
     'Content-Type': 'application/json; charset=utf-8',
     'Cache-Control': 'no-store',
+    ...extraHeaders,
   });
   res.end(JSON.stringify(payload));
 }
 
+function getClientIp(req) {
+  const xff = req.headers['x-forwarded-for'];
+  if (typeof xff === 'string' && xff.trim()) {
+    return xff.split(',')[0].trim();
+  }
+  return req.socket?.remoteAddress || 'unknown';
+}
+
+function checkRateLimit(ip) {
+  const now = Date.now();
+  const timestamps = (liveRateLimiter.get(ip) || []).filter(
+    (ts) => now - ts < RATE_LIMIT_WINDOW_MS
+  );
+  if (timestamps.length >= RATE_LIMIT_MAX_REQUESTS) {
+    liveRateLimiter.set(ip, timestamps);
+    return false;
+  }
+  timestamps.push(now);
+  liveRateLimiter.set(ip, timestamps);
+  // Prevent unbounded map growth under rotating IPs
+  if (liveRateLimiter.size > 1000) {
+    for (const [key, list] of liveRateLimiter.entries()) {
+      if (list.every((ts) => now - ts >= RATE_LIMIT_WINDOW_MS)) {
+        liveRateLimiter.delete(key);
+      }
+    }
+  }
+  return true;
+}
+
+class HttpError extends Error {
+  constructor(status, message) {
+    super(message);
+    this.status = status;
+  }
+}
+
 async function readJsonBody(req) {
   let raw = '';
+  let bytes = 0;
   for await (const chunk of req) {
+    bytes += Buffer.byteLength(chunk);
+    if (bytes > MAX_JSON_BODY_BYTES) {
+      throw new HttpError(413, 'Request body too large');
+    }
     raw += chunk;
-    if (raw.length > 1_000_000) throw new Error('Payload too large');
   }
-  return raw ? JSON.parse(raw) : {};
+  if (!raw) return {};
+  try {
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+      throw new HttpError(400, 'Request body must be a JSON object');
+    }
+    return parsed;
+  } catch (err) {
+    if (err instanceof HttpError) throw err;
+    throw new HttpError(400, 'Invalid JSON payload');
+  }
 }
 
 async function handleLiveSim(req, res) {
   try {
+    if (!resolveApiKey()) {
+      return sendJson(res, 503, {
+        error: 'Live API mode is disabled on this public deployment. Use $0.00 Replay mode.',
+      });
+    }
+
+    const clientIp = getClientIp(req);
+    if (!checkRateLimit(clientIp)) {
+      return sendJson(
+        res,
+        429,
+        { error: 'Rate limit exceeded. Please wait a minute before starting another live run.' },
+        { 'Retry-After': '60' }
+      );
+    }
+
     const body = await readJsonBody(req);
     const scenario =
       dataset.scenarios.find((s) => s.id === body.scenarioId) || dataset.scenarios[0];
     const enableDiscourseLayer = body.enableDiscourseLayer !== false;
-    const newsShock = typeof body.newsShock === 'string' ? body.newsShock : 'NONE';
-    const seed = Number.isInteger(body.seed)
-      ? body.seed
-      : Math.floor(10000 + Math.random() * 89000);
+    const newsShock =
+      typeof body.newsShock === 'string' && VALID_SHOCK_IDS.has(body.newsShock)
+        ? body.newsShock
+        : 'NONE';
+    const seed =
+      Number.isInteger(body.seed) && body.seed >= 1 && body.seed <= 999_999
+        ? body.seed
+        : Math.floor(10000 + Math.random() * 89000);
 
     const ai = createGeminiClient();
     const voters = generateSyntheticVoters(dataset, seed);
@@ -91,6 +190,7 @@ async function handleLiveSim(req, res) {
         models: [LIVE_MODEL, 'gemini-3-flash-preview'],
         prompt,
         temperature: 0.85,
+        timeoutMs: 45_000,
       });
 
       totalInputTokens += llmRes.usage.inputTokens;
@@ -190,17 +290,28 @@ async function handleLiveSim(req, res) {
       scenarioWinProbs,
     });
   } catch (err) {
+    if (err instanceof HttpError) {
+      return sendJson(res, err.status, { error: err.message });
+    }
     console.error('[server] /api/live-sim error:', err);
     sendJson(res, 500, {
-      error: err?.message || 'Live simulation failed',
+      error: 'Live simulation failed. Please try again or continue in $0.00 Replay mode.',
     });
   }
 }
 
 const server = http.createServer(async (req, res) => {
-  const url = new URL(req.url || '/', `http://127.0.0.1:${PORT}`);
+  let url;
+  try {
+    url = new URL(req.url || '/', `http://127.0.0.1:${PORT}`);
+  } catch {
+    return sendJson(res, 400, { error: 'Malformed request URL' });
+  }
 
-  if (req.method === 'GET' && url.pathname === '/api/health') {
+  if (url.pathname === '/api/health') {
+    if (req.method !== 'GET' && req.method !== 'HEAD') {
+      return sendJson(res, 405, { error: 'Method not allowed' }, { Allow: 'GET, HEAD' });
+    }
     return sendJson(res, 200, {
       ok: true,
       liveApiConfigured: Boolean(resolveApiKey()),
@@ -208,19 +319,47 @@ const server = http.createServer(async (req, res) => {
     });
   }
 
-  if (req.method === 'POST' && url.pathname === '/api/live-sim') {
+  if (url.pathname === '/api/live-sim') {
+    if (req.method !== 'POST') {
+      return sendJson(res, 405, { error: 'Method not allowed' }, { Allow: 'POST' });
+    }
     return handleLiveSim(req, res);
+  }
+
+  if (req.method !== 'GET' && req.method !== 'HEAD') {
+    return sendJson(res, 405, { error: 'Method not allowed' }, { Allow: 'GET, HEAD' });
   }
 
   // Static serving for production Cloud Run deployments (dist/)
   if (fs.existsSync(DIST_DIR)) {
-    const relPath = url.pathname === '/' ? 'index.html' : url.pathname.replace(/^\/+/, '');
-    let filePath = path.join(DIST_DIR, relPath);
-    if (!filePath.startsWith(DIST_DIR) || !fs.existsSync(filePath) || fs.statSync(filePath).isDirectory()) {
+    let decodedPath;
+    try {
+      decodedPath = decodeURIComponent(url.pathname);
+    } catch {
+      return sendJson(res, 400, { error: 'Invalid URL encoding' });
+    }
+    if (decodedPath.includes('\0')) {
+      return sendJson(res, 400, { error: 'Invalid path' });
+    }
+
+    const relPath = decodedPath === '/' ? 'index.html' : decodedPath.replace(/^\/+/, '');
+    let filePath = path.resolve(DIST_DIR, relPath);
+    const isInsideDist =
+      filePath === DIST_DIR || filePath.startsWith(DIST_DIR + path.sep);
+    if (!isInsideDist || !fs.existsSync(filePath) || fs.statSync(filePath).isDirectory()) {
       filePath = path.join(DIST_DIR, 'index.html');
     }
     const ext = path.extname(filePath);
-    res.writeHead(200, { 'Content-Type': MIME_TYPES[ext] || 'application/octet-stream' });
+    const isHashedAsset = filePath.startsWith(path.join(DIST_DIR, 'assets') + path.sep);
+    res.writeHead(200, {
+      ...SECURITY_HEADERS,
+      'Content-Type': MIME_TYPES[ext] || 'application/octet-stream',
+      'Cache-Control': isHashedAsset ? 'public, max-age=31536000, immutable' : 'no-cache',
+    });
+    if (req.method === 'HEAD') {
+      res.end();
+      return;
+    }
     fs.createReadStream(filePath).pipe(res);
     return;
   }
@@ -229,5 +368,7 @@ const server = http.createServer(async (req, res) => {
 });
 
 server.listen(PORT, '0.0.0.0', () => {
-  console.log(`[golden-globes-2027-swarm] API/App server listening on http://0.0.0.0:${PORT} (live API ready: ${Boolean(resolveApiKey())})`);
+  console.log(
+    `[golden-globes-2027-swarm] API/App server listening on http://0.0.0.0:${PORT} (live API ready: ${Boolean(resolveApiKey())})`
+  );
 });

@@ -1,4 +1,5 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
+import { Info } from 'lucide-react';
 import { getCategory } from '../data/globes2027';
 import { NEWS_SHOCK_OPTIONS } from '../sim/engine';
 import type {
@@ -8,6 +9,7 @@ import type {
   ScenarioId,
   SweepBenchmark,
 } from '../sim/types';
+import { ROUND_EXPLAINER_ITEMS, RoundsExplainerPopover } from './RoundsExplainerPopover';
 
 /**
  * Black-Tie Golden Globes Dark Gala Nominee Palette
@@ -152,6 +154,7 @@ export const MainDeskColumn: React.FC<MainDeskColumnProps> = ({
   const category = getCategory(categoryId);
   const currentRound = replay.rounds[roundIndex] ?? replay.rounds[0];
   const activeShockMeta = NEWS_SHOCK_OPTIONS.find((s) => s.id === newsShock);
+  const [roundsHelpOpen, setRoundsHelpOpen] = useState(false);
 
   const activeWinProbs = useMemo(() => {
     if (
@@ -213,17 +216,18 @@ export const MainDeskColumn: React.FC<MainDeskColumnProps> = ({
             ? activeWinProbs[id] ?? shareVal
             : Number((shareVal * 0.65 + (activeWinProbs[id] ?? shareVal) * 0.35).toFixed(1));
       }
+      const shortPhase =
+        r.phaseName === 'KPMG Ballot Lock' ? 'Ballot Lock' : r.phaseName;
+      const meta = ROUND_EXPLAINER_ITEMS[idx];
       return {
         roundNumber: r.roundNumber,
-        label:
-          idx === roundIndex
-            ? `Round ${r.roundNumber} (Current)`
-            : `Round ${r.roundNumber}`,
+        label: `R${r.roundNumber} · ${shortPhase}`,
+        tooltip: `R${r.roundNumber} — ${r.phaseName} (${r.dateLabel}): ${meta?.summary ?? r.headline}`,
         vals,
       };
     });
     return { rounds };
-  }, [replay.rounds, categoryId, leader.id, runnerUp?.id, activeWinProbs, roundIndex]);
+  }, [replay.rounds, categoryId, leader.id, runnerUp?.id, activeWinProbs]);
 
   // SVG Chart Geometry (matched to 62% column aspect ratio for crisp edge-to-edge fit)
   const chartW = 1080;
@@ -308,7 +312,8 @@ export const MainDeskColumn: React.FC<MainDeskColumnProps> = ({
               84th Golden Globes · Swarm Consensus vs Market Pricing · Round{' '}
               <span className="font-mono-tabular text-[#E5D5BE]">
                 {currentRound.roundNumber} of {replay.rounds.length}
-              </span>
+              </span>{' '}
+              <span className="text-[#D6C5AE]">· {currentRound.phaseName}</span>
               {newsShock !== 'NONE' && activeShockMeta && (
                 <span className="m3e-shock-pulse ml-2.5 inline-flex items-center gap-1 rounded-full border border-[#E5B94E]/45 bg-[#4A121C] px-2.5 py-0.5 font-mono-tabular text-[10px] font-semibold text-[#FFF2C2]">
                   ⚡ {activeShockMeta.shortLabel}
@@ -469,16 +474,38 @@ export const MainDeskColumn: React.FC<MainDeskColumnProps> = ({
       {/* CARD 2: PROBABILITY TRAJECTORY · KALSHI MARKET BENCHMARK OVERLAP */}
       <section className="m3e-gala-card shrink-0 px-6 py-3.5">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-baseline gap-2 min-w-0">
+          <div className="flex items-center gap-2 min-w-0">
             <h2 className="text-[14px] font-semibold tracking-[-0.01em] text-[#F5EFE6]">
               Probability Trajectory · Kalshi Market Benchmark Overlap
             </h2>
-            <span
-              className="hidden 2xl:inline text-[10.5px] text-[#9E8F7D]"
-              title="Rounds 1–3 blend single-run ballot momentum (65%) with Monte Carlo win probability (35%), converging to full Monte Carlo win probability at Round 4."
-            >
-              R1–R3 Momentum → R4 Win Prob
-            </span>
+            <div className="relative">
+              <button
+                id="trajectory-rounds-trigger"
+                type="button"
+                onClick={() => setRoundsHelpOpen((open) => !open)}
+                aria-expanded={roundsHelpOpen}
+                aria-haspopup="dialog"
+                title="Rounds 1–3 blend single-run ballot momentum (65%) with Monte Carlo win probability (35%), converging to full Monte Carlo win probability at Round 4. Click for full R1–R4 timeline."
+                className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 font-mono-tabular text-[10px] font-semibold transition cursor-pointer whitespace-nowrap ${
+                  roundsHelpOpen
+                    ? 'border-[#E5B94E]/55 bg-[#2A2014] text-[#FFF2C2]'
+                    : 'border-[rgba(212,175,55,0.22)] bg-[#211B16] text-[#C8B9A3] hover:border-[#E5B94E]/45 hover:text-[#FFF2C2]'
+                }`}
+              >
+                <Info className="h-2.5 w-2.5 text-[#E5B94E]" />
+                <span>What are R1–R4?</span>
+              </button>
+
+              <RoundsExplainerPopover
+                isOpen={roundsHelpOpen}
+                onClose={() => setRoundsHelpOpen(false)}
+                currentRoundIndex={roundIndex}
+                rounds={replay.rounds}
+                onSelectRound={onRoundChange}
+                variant="desktop-left"
+                triggerSelector="#trajectory-rounds-trigger"
+              />
+            </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-1.5 text-[10.5px]">
@@ -735,6 +762,7 @@ export const MainDeskColumn: React.FC<MainDeskColumnProps> = ({
                   }}
                   className="cursor-pointer"
                 >
+                  <title>{r.tooltip}</title>
                   <rect x={cx - 48} y={padT} width={96} height={plotH + padB} fill="transparent" />
                   {runnerUp && (
                     <>

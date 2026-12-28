@@ -340,6 +340,10 @@ export default function App() {
         scenarioId={scenarioId}
         onSelectScenario={handleSelectScenario}
         roundIndex={roundIndex}
+        onRoundChange={(idx) => {
+          setRoundIndex(idx);
+          setIsPlaying(false);
+        }}
         isPlaying={isPlaying}
         onTogglePlay={() => setIsPlaying((p) => !p)}
         playbackSpeed={playbackSpeed}

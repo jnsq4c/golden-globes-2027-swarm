@@ -1,10 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Check, ChevronDown, KeyRound, Pause, Play, RefreshCw, Zap } from 'lucide-react';
+import { Check, ChevronDown, Info, KeyRound, Pause, Play, RefreshCw, Zap } from 'lucide-react';
 import { GLOBES_DATA } from '../data/globes2027';
 import { NEWS_SHOCK_OPTIONS } from '../sim/engine';
 import type { CategoryId, NewsShockId, ReplaySeed, ScenarioId } from '../sim/types';
 import { GoldenGlobesMasthead } from './GoldenGlobesMasthead';
 import { LiveApiKeyPopover } from './LiveApiKeyPopover';
+import { RoundsExplainerPopover } from './RoundsExplainerPopover';
 
 const TAB_LABELS: Record<CategoryId, string> = {
   'picture-drama': 'Picture – Drama',
@@ -30,6 +31,7 @@ interface ElectionDeskHeaderProps {
   scenarioId: ScenarioId;
   onSelectScenario: (id: ScenarioId) => void;
   roundIndex: number;
+  onRoundChange: (idx: number) => void;
   isPlaying: boolean;
   onTogglePlay: () => void;
   playbackSpeed: 0.5 | 1 | 2;
@@ -57,6 +59,7 @@ export const ElectionDeskHeader: React.FC<ElectionDeskHeaderProps> = ({
   scenarioId,
   onSelectScenario,
   roundIndex,
+  onRoundChange,
   isPlaying,
   onTogglePlay,
   playbackSpeed,
@@ -77,6 +80,7 @@ export const ElectionDeskHeader: React.FC<ElectionDeskHeaderProps> = ({
   onNewsShockChange,
 }) => {
   const [shockMenuOpen, setShockMenuOpen] = useState(false);
+  const [roundsHelpOpen, setRoundsHelpOpen] = useState(false);
   const shockMenuRef = useRef<HTMLDivElement | null>(null);
 
   const currentRound = replay.rounds[roundIndex] ?? replay.rounds[0];
@@ -238,30 +242,53 @@ export const ElectionDeskHeader: React.FC<ElectionDeskHeaderProps> = ({
           </div>
 
           {/* Gold-Trimmed Tonal Runtime HUD Pill (Model · Voters · Trials · Round · Cost) */}
-          <div
-            className="flex items-center gap-1.5 rounded-full border border-[#E5B94E]/45 bg-gradient-to-b from-[#261E14] to-[#1A140D] px-3.5 py-1 font-mono-tabular text-[11px] font-semibold text-[#F5DF9F] shadow-[0_0_16px_rgba(229,185,78,0.10)]"
-            title={`Model: ${replay.model} · Voters: ${voterCount} · Monte Carlo Trials: N=${trialCount} · Estimated API Cost: ${mode === 'live' ? costText : '$0.0000'}`}
-          >
-            {/* Tiny Gold Laurel Crest */}
-            <svg viewBox="0 0 16 14" className="h-3.5 w-3.5 shrink-0 text-[#E5B94E]" aria-hidden="true">
-              <path
-                d="M5 12C2.3 10.2 1.8 6.4 3.4 3.2M11 12c2.7-1.8 3.2-5.6 1.6-8.8"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.5"
-                strokeLinecap="round"
-              />
-              <circle cx="8" cy="6.5" r="2.2" fill="currentColor" />
-            </svg>
-            <span>{voterCount} Voters</span>
-            <span className="text-[#E5B94E]/70" aria-hidden="true">·</span>
-            <span>N={trialCount}</span>
-            <span className="text-[#E5B94E]/70" aria-hidden="true">·</span>
-            <span className="text-[#D4C3A8]">R{currentRound.roundNumber}/{replay.rounds.length}</span>
-            <span className="hidden xl:inline text-[#E5B94E]/70" aria-hidden="true">·</span>
-            <span className="hidden xl:inline text-[#C8B9A3]">{replay.model}</span>
-            <span className="text-[#E5B94E]/70" aria-hidden="true">·</span>
-            <span className="font-bold text-[#F6D87A]">{costText}</span>
+          <div className="relative">
+            <div
+              className="flex items-center gap-1.5 rounded-full border border-[#E5B94E]/45 bg-gradient-to-b from-[#261E14] to-[#1A140D] px-3.5 py-1 font-mono-tabular text-[11px] font-semibold text-[#F5DF9F] shadow-[0_0_16px_rgba(229,185,78,0.10)]"
+              title={`Model: ${replay.model} · Voters: ${voterCount} · Monte Carlo Trials: N=${trialCount} · Round ${currentRound.roundNumber}: ${currentRound.phaseName} (${currentRound.dateLabel}) · Estimated API Cost: ${mode === 'live' ? costText : '$0.0000'}`}
+            >
+              {/* Tiny Gold Laurel Crest */}
+              <svg viewBox="0 0 16 14" className="h-3.5 w-3.5 shrink-0 text-[#E5B94E]" aria-hidden="true">
+                <path
+                  d="M5 12C2.3 10.2 1.8 6.4 3.4 3.2M11 12c2.7-1.8 3.2-5.6 1.6-8.8"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                  strokeLinecap="round"
+                />
+                <circle cx="8" cy="6.5" r="2.2" fill="currentColor" />
+              </svg>
+              <span>{voterCount} Voters</span>
+              <span className="text-[#E5B94E]/70" aria-hidden="true">·</span>
+              <span>N={trialCount}</span>
+              <span className="text-[#E5B94E]/70" aria-hidden="true">·</span>
+              <button
+                id="hud-rounds-trigger"
+                type="button"
+                onClick={() => setRoundsHelpOpen((open) => !open)}
+                aria-expanded={roundsHelpOpen}
+                aria-haspopup="dialog"
+                title="What are R1–R4? Click to view the 4 voting milestones."
+                className="inline-flex items-center gap-1 rounded-md px-1 -mx-1 text-[#F5DF9F] underline decoration-[#E5B94E]/45 decoration-dotted underline-offset-2 hover:bg-[#3A2B14]/70 hover:text-[#FFF2C2] transition cursor-pointer"
+              >
+                <span>R{currentRound.roundNumber}/{replay.rounds.length}</span>
+                <Info className="h-2.5 w-2.5 text-[#E5B94E]" />
+              </button>
+              <span className="hidden xl:inline text-[#E5B94E]/70" aria-hidden="true">·</span>
+              <span className="hidden xl:inline text-[#C8B9A3]">{replay.model}</span>
+              <span className="text-[#E5B94E]/70" aria-hidden="true">·</span>
+              <span className="font-bold text-[#F6D87A]">{costText}</span>
+            </div>
+
+            <RoundsExplainerPopover
+              isOpen={roundsHelpOpen}
+              onClose={() => setRoundsHelpOpen(false)}
+              currentRoundIndex={roundIndex}
+              rounds={replay.rounds}
+              onSelectRound={onRoundChange}
+              variant="desktop-right"
+              triggerSelector="#hud-rounds-trigger"
+            />
           </div>
         </div>
       </div>

@@ -10,6 +10,7 @@ import {
   Eye,
   EyeOff,
   GitCompareArrows,
+  Info,
   LayoutGrid,
   Lock,
   Pause,
@@ -34,6 +35,7 @@ import type {
   SyntheticVoter,
 } from '../sim/types';
 import { LiveApiKeyPopover } from './LiveApiKeyPopover';
+import { RoundsExplainerPopover } from './RoundsExplainerPopover';
 
 type MobileTab = 'results' | 'swarm' | 'precincts' | 'diff';
 
@@ -433,6 +435,7 @@ export const MobileTradingShell: React.FC<MobileTradingShellProps> = ({
   const [expandedNomId, setExpandedNomId] = useState<string | null>(null);
   const [selectedBlocId, setSelectedBlocId] = useState<BlocId>('BLOC_01');
   const [isRaceDrawerOpen, setIsRaceDrawerOpen] = useState<boolean>(false);
+  const [isRoundsHelpOpen, setIsRoundsHelpOpen] = useState<boolean>(false);
 
   // Close All-7 Races Drawer on Escape
   useEffect(() => {
@@ -545,9 +548,21 @@ export const MobileTradingShell: React.FC<MobileTradingShellProps> = ({
               <span className="font-masthead text-[11.5px] font-bold uppercase tracking-[0.10em] text-[#F6D87A]">
                 84th Globes
               </span>
-              <span className="rounded-full border border-[#E5B94E]/35 bg-[#382B14] px-2 py-0.5 font-mono-tabular text-[9.5px] font-bold text-[#FFF2C2]">
-                R{currentRound.roundNumber}/{replay.rounds.length}
-              </span>
+              <button
+                id="mobile-rounds-trigger"
+                type="button"
+                onClick={() => {
+                  if (isByokOpen) onCloseByok();
+                  setIsRoundsHelpOpen((open) => !open);
+                }}
+                aria-expanded={isRoundsHelpOpen}
+                aria-haspopup="dialog"
+                title="What are R1–R4? Tap to view the 4 voting milestones."
+                className="inline-flex items-center gap-1 rounded-full border border-[#E5B94E]/40 bg-[#382B14] px-2 py-0.5 font-mono-tabular text-[9.5px] font-bold text-[#FFF2C2] active:bg-[#4A381A]"
+              >
+                <span>R{currentRound.roundNumber}/{replay.rounds.length}</span>
+                <Info className="h-2.5 w-2.5 text-[#E5B94E]" />
+              </button>
             </div>
             <div className="mt-0.5 whitespace-nowrap font-mono-tabular text-[10px] text-[#B8AA98]">
               {voterCount}v · N={trialCount} · {replay.model.replace('gemini-', '')} · {apiCostLabel}
@@ -557,7 +572,10 @@ export const MobileTradingShell: React.FC<MobileTradingShellProps> = ({
           <button
             id="mobile-mode-toggle"
             type="button"
-            onClick={onToggleMode}
+            onClick={() => {
+              if (isRoundsHelpOpen) setIsRoundsHelpOpen(false);
+              onToggleMode();
+            }}
             disabled={isLiveLoading}
             aria-expanded={isByokOpen}
             aria-haspopup="dialog"
@@ -626,6 +644,16 @@ export const MobileTradingShell: React.FC<MobileTradingShellProps> = ({
           onSubmitKey={onSubmitByokKey}
           onClearKey={onClearByokKey}
           variant="mobile"
+        />
+
+        <RoundsExplainerPopover
+          isOpen={isRoundsHelpOpen && !isByokOpen}
+          onClose={() => setIsRoundsHelpOpen(false)}
+          currentRoundIndex={roundIndex}
+          rounds={replay.rounds}
+          onSelectRound={onRoundChange}
+          variant="mobile"
+          triggerSelector="#mobile-rounds-trigger"
         />
 
         {liveToast && !isByokOpen && (

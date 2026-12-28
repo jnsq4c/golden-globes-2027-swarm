@@ -14,6 +14,7 @@ import {
 import {
   createGeminiClient,
   generateStructuredJson,
+  isAuthOrInvalidKeyError,
   normalizeRoundOutput,
   resolveApiKey,
 } from './shared/gemini-client.mjs';
@@ -135,11 +136,29 @@ async function readJsonBody(req) {
   }
 }
 
+function extractUserApiKey(req) {
+  const raw = req.headers['x-gemini-api-key'];
+  if (typeof raw !== 'string' || !raw.trim()) return '';
+  const key = raw.trim();
+  if (key.length < 16 || key.length > 256 || !/^[\x21-\x7E]+$/.test(key)) {
+    throw new HttpError(
+      400,
+      'That does not look like a valid Gemini API key. Check the key or continue in $0.00 Replay mode.'
+    );
+  }
+  return key;
+}
+
 async function handleLiveSim(req, res) {
   try {
-    if (!resolveApiKey()) {
-      return sendJson(res, 503, {
-        error: 'Live API mode is disabled on this public deployment. Use $0.00 Replay mode.',
+    const userApiKey = extractUserApiKey(req);
+    const serverApiKey = resolveApiKey();
+    const effectiveApiKey = userApiKey || serverApiKey;
+
+    if (!effectiveApiKey) {
+      return sendJson(res, 401, {
+        code: 'API_KEY_REQUIRED',
+        error: 'Add a Gemini API key to run live simulations, or continue in $0.00 Replay mode.',
       });
     }
 
@@ -148,7 +167,10 @@ async function handleLiveSim(req, res) {
       return sendJson(
         res,
         429,
-        { error: 'Rate limit exceeded. Please wait a minute before starting another live run.' },
+        {
+          code: 'RATE_LIMITED',
+          error: 'Too many live runs in the last minute. Please pause briefly or continue in $0.00 Replay mode.',
+        },
         { 'Retry-After': '60' }
       );
     }
@@ -166,7 +188,7 @@ async function handleLiveSim(req, res) {
         ? body.seed
         : Math.floor(10000 + Math.random() * 89000);
 
-    const ai = createGeminiClient();
+    const ai = createGeminiClient(effectiveApiKey);
     const voters = generateSyntheticVoters(dataset, seed);
 
     const rounds = [];
@@ -294,11 +316,25 @@ async function handleLiveSim(req, res) {
     });
   } catch (err) {
     if (err instanceof HttpError) {
-      return sendJson(res, err.status, { error: err.message });
+      return sendJson(res, err.status, {
+        code: err.status === 400 ? 'INVALID_API_KEY' : 'REQUEST_ERROR',
+        error: err.message,
+      });
     }
-    console.error('[server] /api/live-sim error:', err);
+    if (isAuthOrInvalidKeyError(err)) {
+      return sendJson(res, 401, {
+        code: 'INVALID_API_KEY',
+        error: 'That Gemini API key was rejected. Double-check the key or continue in $0.00 Replay mode.',
+      });
+    }
+    const safeMsg = String(err?.message || err || 'Unknown error').replace(
+      /AIza[0-9A-Za-z_-]{10,}/g,
+      '[REDACTED]'
+    );
+    console.error('[server] /api/live-sim error:', safeMsg.slice(0, 300));
     sendJson(res, 500, {
-      error: 'Live simulation failed. Please try again or continue in $0.00 Replay mode.',
+      code: 'LIVE_SIM_ERROR',
+      error: 'Live simulation hit a temporary issue. Please try again or continue in $0.00 Replay mode.',
     });
   }
 }
@@ -318,6 +354,7 @@ const server = http.createServer(async (req, res) => {
     return sendJson(res, 200, {
       ok: true,
       liveApiConfigured: Boolean(resolveApiKey()),
+      byokSupported: true,
       liveModel: LIVE_MODEL,
     });
   }

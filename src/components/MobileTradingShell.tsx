@@ -33,6 +33,7 @@ import type {
   SweepBenchmark,
   SyntheticVoter,
 } from '../sim/types';
+import { LiveApiKeyPopover } from './LiveApiKeyPopover';
 
 type MobileTab = 'results' | 'swarm' | 'precincts' | 'diff';
 
@@ -85,7 +86,14 @@ interface MobileTradingShellProps {
   onCycleSpeed: () => void;
   mode: 'replay' | 'live';
   isLiveLoading: boolean;
-  liveError: string | null;
+  liveToast: string | null;
+  onDismissToast: () => void;
+  byokKey: string;
+  isByokOpen: boolean;
+  byokNotice: string | null;
+  onCloseByok: () => void;
+  onSubmitByokKey: (apiKey: string) => void;
+  onClearByokKey: () => void;
   onToggleMode: () => void;
   newsShock: NewsShockId;
   onNewsShockChange: (shock: NewsShockId) => void;
@@ -409,7 +417,14 @@ export const MobileTradingShell: React.FC<MobileTradingShellProps> = ({
   onCycleSpeed,
   mode,
   isLiveLoading,
-  liveError,
+  liveToast,
+  onDismissToast,
+  byokKey,
+  isByokOpen,
+  byokNotice,
+  onCloseByok,
+  onSubmitByokKey,
+  onClearByokKey,
   onToggleMode,
   newsShock,
   onNewsShockChange,
@@ -540,9 +555,12 @@ export const MobileTradingShell: React.FC<MobileTradingShellProps> = ({
           </div>
 
           <button
+            id="mobile-mode-toggle"
             type="button"
             onClick={onToggleMode}
             disabled={isLiveLoading}
+            aria-expanded={isByokOpen}
+            aria-haspopup="dialog"
             className={`shrink-0 flex min-h-[36px] items-center gap-1.5 rounded-full border px-3 py-1.5 font-mono-tabular text-[10.5px] font-bold transition ${
               mode === 'live'
                 ? 'border-[#10B981]/60 bg-[#0D2A20] text-[#34D399]'
@@ -599,12 +617,31 @@ export const MobileTradingShell: React.FC<MobileTradingShellProps> = ({
           </button>
         </div>
 
-        {liveError && (
+        <LiveApiKeyPopover
+          isOpen={isByokOpen}
+          onClose={onCloseByok}
+          currentKey={byokKey}
+          isLoading={isLiveLoading}
+          inlineNotice={byokNotice}
+          onSubmitKey={onSubmitByokKey}
+          onClearKey={onClearByokKey}
+          variant="mobile"
+        />
+
+        {liveToast && !isByokOpen && (
           <div
-            role="alert"
-            className="mt-2 rounded-xl border border-[#F87171]/35 bg-[#3B1319] px-2.5 py-1.5 text-[11px] text-[#FCA5A5]"
+            role="status"
+            className="mt-2 flex items-center justify-between gap-2 rounded-xl border border-[rgba(229,185,78,0.28)] bg-[#211B16] px-2.5 py-1.5 text-[11px] text-[#E8DCC8]"
           >
-            {liveError}
+            <span>{liveToast}</span>
+            <button
+              type="button"
+              onClick={onDismissToast}
+              aria-label="Dismiss notice"
+              className="shrink-0 text-[#9B8E7E] hover:text-[#F5EFE6]"
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
           </div>
         )}
       </header>

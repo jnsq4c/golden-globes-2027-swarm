@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { X } from 'lucide-react';
 import { ElectionDeskHeader } from './components/ElectionDeskHeader';
 import { MainDeskColumn } from './components/MainDeskColumn';
 import { RightIntelColumn } from './components/RightIntelColumn';
@@ -49,7 +50,36 @@ export default function App() {
   });
   const [liveReplays, setLiveReplays] = useState<Record<string, ReplaySeed>>({});
   const [isLiveLoading, setIsLiveLoading] = useState<boolean>(false);
-  const [liveError, setLiveError] = useState<string | null>(null);
+  const [serverLiveReady, setServerLiveReady] = useState<boolean>(false);
+  const [byokKey, setByokKey] = useState<string>('');
+  const [isByokOpen, setIsByokOpen] = useState<boolean>(false);
+  const [byokNotice, setByokNotice] = useState<string | null>(null);
+  const [liveToast, setLiveToast] = useState<string | null>(null);
+
+  // Quietly probe /api/health so clicking LIVE API on public deployments opens the BYOK popover cleanly without a failed request
+  useEffect(() => {
+    let cancelled = false;
+    void fetch('/api/health')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!cancelled && data && typeof data.liveApiConfigured === 'boolean') {
+          setServerLiveReady(data.liveApiConfigured);
+        }
+      })
+      .catch(() => {
+        // Silent fallback: public/static mode defaults to BYOK popover
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  // Auto-dismiss subtle transient toast notices after 6s
+  useEffect(() => {
+    if (!liveToast) return;
+    const timer = window.setTimeout(() => setLiveToast(null), 6000);
+    return () => window.clearTimeout(timer);
+  }, [liveToast]);
 
   // Lazy-load secondary scenario replays when selected
   useEffect(() => {
@@ -103,51 +133,129 @@ export default function App() {
   }, [isPlaying, playbackSpeed, activeReplay.rounds.length]);
 
   const runLiveSimulation = useCallback(
-    async (targetScenario: ScenarioId, targetShock: NewsShockId) => {
+    async (
+      targetScenario: ScenarioId,
+      targetShock: NewsShockId,
+      keyOverride?: string
+    ) => {
+      const effectiveKey = (keyOverride ?? byokKey).trim();
       setIsLiveLoading(true);
-      setLiveError(null);
+      setByokNotice(null);
+      setLiveToast(null);
       try {
+        const headers: Record<string, string> = {
+          'Content-Type': 'application/json',
+        };
+        if (effectiveKey) {
+          headers['X-Gemini-Api-Key'] = effectiveKey;
+        }
         const resp = await fetch('/api/live-sim', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers,
           body: JSON.stringify({
             scenarioId: targetScenario,
             newsShock: targetShock,
             enableDiscourseLayer: true,
           }),
         });
-        const data = await resp.json();
+        let data: Record<string, unknown> | null = null;
+        try {
+          data = (await resp.json()) as Record<string, unknown>;
+        } catch {
+          data = null;
+        }
         if (!resp.ok) {
-          throw new Error(data?.error || `HTTP ${resp.status}`);
+          const code = typeof data?.code === 'string' ? data.code : '';
+          const msg =
+            typeof data?.error === 'string'
+              ? data.error
+              : 'Live run could not start right now. Continuing in $0.00 Replay mode.';
+          if (
+            code === 'API_KEY_REQUIRED' ||
+            code === 'INVALID_API_KEY' ||
+            resp.status === 401
+          ) {
+            if (!serverLiveReady) setByokKey('');
+            setIsByokOpen(true);
+            setByokNotice(msg);
+          } else if (isByokOpen || Boolean(keyOverride)) {
+            setByokNotice(msg);
+          } else {
+            setLiveToast(msg);
+          }
+          setMode('replay');
+          return;
         }
         const key = `${targetScenario}::${targetShock}`;
-        setLiveReplays((prev) => ({ ...prev, [key]: data as ReplaySeed }));
+        if (effectiveKey) {
+          setByokKey(effectiveKey);
+        }
+        setLiveReplays((prev) => ({ ...prev, [key]: data as unknown as ReplaySeed }));
+        setMode('live');
+        setIsByokOpen(false);
+        setByokNotice(null);
         setRoundIndex(targetShock !== 'NONE' ? 2 : 0);
         setIsPlaying(true);
-      } catch (err) {
-        const msg = err instanceof Error ? err.message : String(err);
-        setLiveError(
-          `Live API unavailable (${msg}). Start server.mjs with GEMINI_API_KEY configured, or continue in $0.00 Replay mode.`
-        );
+      } catch {
+        const msg = 'Live connection interrupted. Continuing smoothly in $0.00 Replay mode.';
+        if (isByokOpen || Boolean(keyOverride)) {
+          setByokNotice(msg);
+        } else {
+          setLiveToast(msg);
+        }
         setMode('replay');
       } finally {
         setIsLiveLoading(false);
       }
     },
-    []
+    [byokKey, isByokOpen, serverLiveReady]
   );
 
   const handleToggleMode = useCallback(() => {
     if (mode === 'replay') {
-      setMode('live');
-      if (!liveReplays[liveKey]) {
+      if (liveReplays[liveKey]) {
+        setMode('live');
+        setIsByokOpen(false);
+        setLiveToast(null);
+        return;
+      }
+      if (serverLiveReady || byokKey.trim().length > 0) {
+        setMode('live');
         void runLiveSimulation(scenarioId, newsShock);
+      } else {
+        setByokNotice(null);
+        setIsByokOpen((open) => !open);
       }
     } else {
       setMode('replay');
-      setLiveError(null);
+      setIsByokOpen(false);
+      setLiveToast(null);
     }
-  }, [mode, liveReplays, liveKey, scenarioId, newsShock, runLiveSimulation]);
+  }, [mode, liveReplays, liveKey, serverLiveReady, byokKey, scenarioId, newsShock, runLiveSimulation]);
+
+  const handleSubmitByokKey = useCallback(
+    (apiKey: string) => {
+      const cleaned = apiKey.trim();
+      if (!cleaned) return;
+      if (cleaned.length < 16 || /\s/.test(cleaned)) {
+        setByokNotice(
+          'That does not look like a valid Gemini API key. Check the key or continue in $0.00 Replay mode.'
+        );
+        return;
+      }
+      setByokNotice(null);
+      void runLiveSimulation(scenarioId, newsShock, cleaned);
+    },
+    [scenarioId, newsShock, runLiveSimulation]
+  );
+
+  const handleClearByokKey = useCallback(() => {
+    setByokKey('');
+    setByokNotice(null);
+    if (!serverLiveReady && mode === 'live') {
+      setMode('replay');
+    }
+  }, [serverLiveReady, mode]);
 
   const handleSelectScenario = useCallback(
     (nextScenario: ScenarioId) => {
@@ -204,7 +312,17 @@ export default function App() {
         onCycleSpeed={handleCycleSpeed}
         mode={mode}
         isLiveLoading={isLiveLoading}
-        liveError={liveError}
+        liveToast={liveToast}
+        onDismissToast={() => setLiveToast(null)}
+        byokKey={byokKey}
+        isByokOpen={isByokOpen}
+        byokNotice={byokNotice}
+        onCloseByok={() => {
+          setIsByokOpen(false);
+          setByokNotice(null);
+        }}
+        onSubmitByokKey={handleSubmitByokKey}
+        onClearByokKey={handleClearByokKey}
         onToggleMode={handleToggleMode}
         newsShock={newsShock}
         onNewsShockChange={handleNewsShockChange}
@@ -230,18 +348,23 @@ export default function App() {
         isLiveLoading={isLiveLoading}
         onToggleMode={handleToggleMode}
         onTriggerLiveRerun={() => void runLiveSimulation(scenarioId, newsShock)}
+        byokKey={byokKey}
+        serverLiveReady={serverLiveReady}
+        isByokOpen={isByokOpen}
+        byokNotice={byokNotice}
+        onOpenByok={() => {
+          setByokNotice(null);
+          setIsByokOpen(true);
+        }}
+        onCloseByok={() => {
+          setIsByokOpen(false);
+          setByokNotice(null);
+        }}
+        onSubmitByokKey={handleSubmitByokKey}
+        onClearByokKey={handleClearByokKey}
         newsShock={newsShock}
         onNewsShockChange={handleNewsShockChange}
       />
-
-      {liveError && (
-        <div
-          role="alert"
-          className="shrink-0 border-b border-[#F87171]/30 bg-[#3B1319] px-5 py-1.5 text-[11.5px] font-medium text-[#FCA5A5]"
-        >
-          {liveError}
-        </div>
-      )}
 
       <main className="flex flex-1 items-stretch gap-4 px-5 pt-3.5 pb-6">
         {/* Left-Center Main Desk (62% Width — 3 Stacked Editorial Cards) */}
@@ -275,6 +398,23 @@ export default function App() {
           />
         </div>
       </main>
+
+      {liveToast && (
+        <div
+          role="status"
+          className="fixed bottom-4 right-5 z-50 flex max-w-sm items-center gap-2.5 rounded-2xl border border-[rgba(229,185,78,0.32)] bg-[#1B1612]/96 px-3.5 py-2.5 text-[11.5px] text-[#E8DCC8] shadow-[0_14px_34px_rgba(0,0,0,0.68)] backdrop-blur-xl"
+        >
+          <span>{liveToast}</span>
+          <button
+            type="button"
+            onClick={() => setLiveToast(null)}
+            aria-label="Dismiss notice"
+            className="shrink-0 rounded-full p-0.5 text-[#9B8E7E] hover:bg-[#2C241D] hover:text-[#F5EFE6] transition cursor-pointer"
+          >
+            <X className="h-3.5 w-3.5" />
+          </button>
+        </div>
+      )}
     </div>
   );
 }

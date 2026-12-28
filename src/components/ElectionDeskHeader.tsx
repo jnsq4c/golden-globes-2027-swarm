@@ -1,9 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Check, ChevronDown, Pause, Play, RefreshCw, Zap } from 'lucide-react';
+import { Check, ChevronDown, KeyRound, Pause, Play, RefreshCw, Zap } from 'lucide-react';
 import { GLOBES_DATA } from '../data/globes2027';
 import { NEWS_SHOCK_OPTIONS } from '../sim/engine';
 import type { CategoryId, NewsShockId, ReplaySeed, ScenarioId } from '../sim/types';
 import { GoldenGlobesMasthead } from './GoldenGlobesMasthead';
+import { LiveApiKeyPopover } from './LiveApiKeyPopover';
 
 const TAB_LABELS: Record<CategoryId, string> = {
   'picture-drama': 'Picture – Drama',
@@ -37,6 +38,14 @@ interface ElectionDeskHeaderProps {
   isLiveLoading: boolean;
   onToggleMode: () => void;
   onTriggerLiveRerun: () => void;
+  byokKey: string;
+  serverLiveReady: boolean;
+  isByokOpen: boolean;
+  byokNotice: string | null;
+  onOpenByok: () => void;
+  onCloseByok: () => void;
+  onSubmitByokKey: (apiKey: string) => void;
+  onClearByokKey: () => void;
   newsShock: NewsShockId;
   onNewsShockChange: (shock: NewsShockId) => void;
 }
@@ -56,6 +65,14 @@ export const ElectionDeskHeader: React.FC<ElectionDeskHeaderProps> = ({
   isLiveLoading,
   onToggleMode,
   onTriggerLiveRerun,
+  byokKey,
+  serverLiveReady,
+  isByokOpen,
+  byokNotice,
+  onOpenByok,
+  onCloseByok,
+  onSubmitByokKey,
+  onClearByokKey,
   newsShock,
   onNewsShockChange,
 }) => {
@@ -112,48 +129,66 @@ export const ElectionDeskHeader: React.FC<ElectionDeskHeaderProps> = ({
 
         {/* Right: REPLAY $0 | LIVE API + Compact Playback Controls + Gold-Trimmed Runtime Pill */}
         <div className="flex items-center gap-2.5 shrink-0">
-          {/* Tactile Segmented REPLAY $0 | LIVE API Toggle Pill */}
-          <div
-            className="flex items-center rounded-full border border-[rgba(212,175,55,0.20)] bg-[#191511] p-0.5"
-            role="group"
-            aria-label="Simulation data source mode"
-          >
-            <button
-              id="mode-toggle-replay"
-              type="button"
-              onClick={() => {
-                if (mode !== 'replay') onToggleMode();
-              }}
-              className={`m3e-morph-pill rounded-full px-3 py-1 font-mono-tabular text-[11px] font-semibold cursor-pointer whitespace-nowrap ${
-                mode === 'replay'
-                  ? 'bg-[#2C241D] text-[#FFF2C2] border border-[rgba(229,185,78,0.38)] shadow-[0_0_10px_rgba(229,185,78,0.12)]'
-                  : 'border border-transparent text-[#9B8E7E] hover:text-[#F5EFE6]'
-              }`}
+          {/* Tactile Segmented REPLAY $0 | LIVE API Toggle Pill + Optional BYOK Popover */}
+          <div className="relative">
+            <div
+              className="flex items-center rounded-full border border-[rgba(212,175,55,0.20)] bg-[#191511] p-0.5"
+              role="group"
+              aria-label="Simulation data source mode"
             >
-              REPLAY $0
-            </button>
-            <button
-              id="mode-toggle-live"
-              type="button"
-              onClick={() => {
-                if (mode !== 'live') onToggleMode();
-              }}
-              disabled={isLiveLoading}
-              className={`m3e-morph-pill flex items-center gap-1.5 rounded-full px-3 py-1 font-mono-tabular text-[11px] font-semibold cursor-pointer whitespace-nowrap disabled:opacity-60 ${
-                mode === 'live'
-                  ? 'bg-[#3A2B14] text-[#FFF2C2] border border-[#E5B94E]/60 shadow-[0_0_12px_rgba(229,185,78,0.20)]'
-                  : 'border border-transparent text-[#9B8E7E] hover:text-[#F5EFE6]'
-              }`}
-            >
-              <span
-                className={`h-1.5 w-1.5 rounded-full ${
-                  mode === 'live'
-                    ? 'bg-[#10B981] shadow-[0_0_6px_#10B981]'
-                    : 'bg-[#E5B94E]'
+              <button
+                id="mode-toggle-replay"
+                type="button"
+                onClick={() => {
+                  if (mode !== 'replay') onToggleMode();
+                  else if (isByokOpen) onCloseByok();
+                }}
+                className={`m3e-morph-pill rounded-full px-3 py-1 font-mono-tabular text-[11px] font-semibold cursor-pointer whitespace-nowrap ${
+                  mode === 'replay'
+                    ? 'bg-[#2C241D] text-[#FFF2C2] border border-[rgba(229,185,78,0.38)] shadow-[0_0_10px_rgba(229,185,78,0.12)]'
+                    : 'border border-transparent text-[#9B8E7E] hover:text-[#F5EFE6]'
                 }`}
-              />
-              {isLiveLoading ? 'LIVE…' : 'LIVE API'}
-            </button>
+              >
+                REPLAY $0
+              </button>
+              <button
+                id="mode-toggle-live"
+                type="button"
+                onClick={() => {
+                  if (mode !== 'live') onToggleMode();
+                }}
+                disabled={isLiveLoading}
+                aria-expanded={isByokOpen}
+                aria-haspopup="dialog"
+                className={`m3e-morph-pill flex items-center gap-1.5 rounded-full px-3 py-1 font-mono-tabular text-[11px] font-semibold cursor-pointer whitespace-nowrap disabled:opacity-60 ${
+                  mode === 'live'
+                    ? 'bg-[#3A2B14] text-[#FFF2C2] border border-[#E5B94E]/60 shadow-[0_0_12px_rgba(229,185,78,0.20)]'
+                    : isByokOpen
+                    ? 'bg-[#241E18] text-[#F5DF9F] border border-[rgba(229,185,78,0.32)]'
+                    : 'border border-transparent text-[#9B8E7E] hover:text-[#F5EFE6]'
+                }`}
+              >
+                <span
+                  className={`h-1.5 w-1.5 rounded-full ${
+                    mode === 'live'
+                      ? 'bg-[#10B981] shadow-[0_0_6px_#10B981]'
+                      : 'bg-[#E5B94E]'
+                  }`}
+                />
+                {isLiveLoading ? 'LIVE…' : 'LIVE API'}
+              </button>
+            </div>
+
+            <LiveApiKeyPopover
+              isOpen={isByokOpen}
+              onClose={onCloseByok}
+              currentKey={byokKey}
+              isLoading={isLiveLoading}
+              inlineNotice={byokNotice}
+              onSubmitKey={onSubmitByokKey}
+              onClearKey={onClearByokKey}
+              variant="desktop"
+            />
           </div>
 
           {/* Compact Playback Play/Pause & Speed Controls */}
@@ -175,16 +210,30 @@ export const ElectionDeskHeader: React.FC<ElectionDeskHeaderProps> = ({
               {playbackSpeed}x
             </button>
             {mode === 'live' && (
-              <button
-                type="button"
-                onClick={onTriggerLiveRerun}
-                disabled={isLiveLoading}
-                aria-label="Run fresh live Gemini seed"
-                title="Run fresh live Gemini seed"
-                className="flex h-6 w-6 items-center justify-center rounded-full text-[#C8B9A3] hover:bg-[#2C241D] hover:text-[#FFF2C2] transition cursor-pointer disabled:opacity-40"
-              >
-                <RefreshCw className={`h-3 w-3 ${isLiveLoading ? 'animate-spin' : ''}`} />
-              </button>
+              <>
+                <button
+                  type="button"
+                  onClick={onTriggerLiveRerun}
+                  disabled={isLiveLoading}
+                  aria-label="Run fresh live Gemini seed"
+                  title="Run fresh live Gemini seed"
+                  className="flex h-6 w-6 items-center justify-center rounded-full text-[#C8B9A3] hover:bg-[#2C241D] hover:text-[#FFF2C2] transition cursor-pointer disabled:opacity-40"
+                >
+                  <RefreshCw className={`h-3 w-3 ${isLiveLoading ? 'animate-spin' : ''}`} />
+                </button>
+                {!serverLiveReady && byokKey && (
+                  <button
+                    type="button"
+                    onClick={onOpenByok}
+                    disabled={isLiveLoading}
+                    aria-label="Manage session Gemini API key"
+                    title="Manage session Gemini API key"
+                    className="flex h-6 w-6 items-center justify-center rounded-full text-[#E5B94E] hover:bg-[#2C241D] hover:text-[#FFF2C2] transition cursor-pointer disabled:opacity-40"
+                  >
+                    <KeyRound className="h-3 w-3" />
+                  </button>
+                )}
+              </>
             )}
           </div>
 

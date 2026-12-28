@@ -27,8 +27,9 @@ export function resolveApiKey() {
   return process.env.GEMINI_AQ_API_KEY || process.env.GEMINI_API_KEY || '';
 }
 
-export function createGeminiClient() {
-  const apiKey = resolveApiKey();
+export function createGeminiClient(overrideApiKey) {
+  const apiKey =
+    (typeof overrideApiKey === 'string' && overrideApiKey.trim()) || resolveApiKey();
   if (!apiKey) {
     throw new Error('Missing GEMINI_API_KEY. Set GEMINI_API_KEY in .env or environment.');
   }
@@ -37,6 +38,19 @@ export function createGeminiClient() {
 
 function sleep(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+export function isAuthOrInvalidKeyError(err) {
+  const msg = String(err?.message || err || '');
+  return (
+    msg.includes('API_KEY_INVALID') ||
+    msg.includes('API key not valid') ||
+    msg.includes('API key expired') ||
+    msg.includes('INVALID_API_KEY') ||
+    msg.includes('PERMISSION_DENIED') ||
+    msg.includes('UNAUTHENTICATED') ||
+    /\b(401|403)\b/.test(msg)
+  );
 }
 
 function isQuotaOrRateError(err) {
@@ -50,6 +64,7 @@ function isQuotaOrRateError(err) {
 }
 
 function isRetryableError(err) {
+  if (isAuthOrInvalidKeyError(err)) return false;
   const msg = String(err?.message || err || '');
   return (
     isQuotaOrRateError(err) ||
@@ -162,6 +177,9 @@ export async function generateStructuredJson({
         };
       } catch (err) {
         lastError = err;
+        if (isAuthOrInvalidKeyError(err)) {
+          throw err;
+        }
         // If primary model hits timeout or quota/429 and we have a fallback model, switch immediately
         if ((isTimeoutError(err) || isQuotaOrRateError(err)) && mIdx < modelList.length - 1) {
           const reason = isTimeoutError(err) ? `timed out (${timeoutMs}ms)` : 'rate/quota-limited (429)';

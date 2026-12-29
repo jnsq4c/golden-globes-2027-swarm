@@ -11,7 +11,7 @@ import type { SeasonViewId } from '../data/seasonLedger';
 const EVENT_SWITCHER_TABS: Array<{ id: SeasonViewId; label: string; shortLabel: string }> = [
   { id: 'golden-globes-2027', label: 'Golden Globes (Locked)', shortLabel: 'Globes (Locked)' },
   { id: 'oscar-noms-2027', label: 'Oscar Noms (Jan 21)', shortLabel: 'Oscar Noms' },
-  { id: 'grammys-2027', label: 'Grammys (Feb 7)', shortLabel: 'Grammys' },
+  { id: 'grammys-2027', label: 'Grammys (Locked)', shortLabel: 'Grammys (Locked)' },
   { id: 'season-scoreboard', label: '2027 Scoreboard', shortLabel: 'Scoreboard' },
 ];
 

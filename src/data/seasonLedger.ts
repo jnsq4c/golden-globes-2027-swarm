@@ -1,5 +1,6 @@
 import rawLedger from '../../public/data/season-ledger.json';
 import rawGlobesLock from '../../public/data/locks/golden-globes-2027-lock.json';
+import rawGrammysLock from '../../public/data/locks/grammys-2027-lock.json';
 // @ts-expect-error Pure ESM event registry module
 import { EVENT_PLUGINS, SEASON_2027_TIMELINE } from '../../events/registry.mjs';
 
@@ -178,6 +179,7 @@ export interface EventPluginSummary {
 export const SEASON_LEDGER = rawLedger as unknown as SeasonLedger;
 export const LOCK_RECEIPTS: Record<string, LockReceipt> = {
   'golden-globes-2027': rawGlobesLock as unknown as LockReceipt,
+  'grammys-2027': rawGrammysLock as unknown as LockReceipt,
 };
 export const TIMELINE_EVENTS = SEASON_2027_TIMELINE as Array<{
   id: string;

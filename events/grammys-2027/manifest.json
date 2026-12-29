@@ -12,7 +12,8 @@
   "dataVintage": "2026-12-28 (Verified 69th Grammy Nominees)",
   "host": "TBD",
   "venue": "Crypto.com Arena, Los Angeles",
-  "status": "SCAFFOLD",
-  "activeVersion": "1.0.0-dossier",
-  "marketCount": 8
+  "status": "LOCKED",
+  "activeVersion": "1.0.0",
+  "marketCount": 8,
+  "sweepPath": "public/data/sweep_grammys-2027_dev_n100.json"
 }

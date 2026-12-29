@@ -46,6 +46,10 @@ export const ScaffoldEventView: React.FC<ScaffoldEventViewProps> = ({
       ? 'Preferential IRV Ranked-Choice'
       : 'Single-Choice Plurality';
 
+  const isVerifiedDossier = categories.categories.every(
+    (c) => c.nominees.length > 0 && c.nominees[0]?.status !== 'SCAFFOLD'
+  );
+
   return (
     <main className="mx-auto flex w-full max-w-[1680px] flex-1 flex-col gap-4 px-5 pt-4 pb-8">
       {/* Top Hero Banner */}
@@ -60,15 +64,36 @@ export const ScaffoldEventView: React.FC<ScaffoldEventViewProps> = ({
               <Vote className="h-3 w-3 text-[#E5B94E]" />
               {votingLabel}
             </span>
-            <span className="inline-flex items-center gap-1 rounded-full border border-amber-400/30 bg-amber-500/12 px-2.5 py-0.5 font-mono-tabular text-[10.5px] font-semibold text-amber-200">
-              STATUS: SCAFFOLD · RESEARCH IN PROGRESS
+            <span
+              className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 font-mono-tabular text-[10.5px] font-semibold ${
+                isVerifiedDossier
+                  ? 'border-emerald-400/35 bg-emerald-500/12 text-emerald-200'
+                  : 'border-amber-400/30 bg-amber-500/12 text-amber-200'
+              }`}
+            >
+              {isVerifiedDossier
+                ? 'DOSSIER VERIFIED · READY FOR N=100 SWEEP & LOCK'
+                : 'STATUS: SCAFFOLD · RESEARCH IN PROGRESS'}
             </span>
           </div>
           <h1 className="mt-2.5 font-editorial text-[28px] leading-tight font-semibold text-[#F5EFE6]">
             {manifest.title}
           </h1>
           <p className="mt-1.5 text-[13px] leading-relaxed text-[#C8B9A3]">
-            Electorate architecture, voting mechanics, and zero-leak causal cutoff ({formatUtcDate(manifest.ballotLockUtc)}) are wired and invariant-tested. Contender dossiers remain flagged <code className="rounded bg-[#2C241D] px-1.5 py-0.5 font-mono-tabular text-[11px] text-[#F5DF9F]">SCAFFOLD</code> until verified pre-cutoff precursors are locked.
+            {isVerifiedDossier ? (
+              <>
+                Verified pre-cutoff contenders, electorate blocs, and voting mechanics (cutoff{' '}
+                {formatUtcDate(manifest.ballotLockUtc)}) are loaded and invariant-tested at{' '}
+                <code className="rounded bg-[#2C241D] px-1.5 py-0.5 font-mono-tabular text-[11px] text-[#F5DF9F]">
+                  $0.00
+                </code>{' '}
+                spend. Ready for <code className="rounded bg-[#2C241D] px-1.5 py-0.5 font-mono-tabular text-[11px] text-[#F5DF9F]">npm run sweep -- --event {eventId}</code> and SHA-256 lock on approval.
+              </>
+            ) : (
+              <>
+                Electorate architecture, voting mechanics, and zero-leak causal cutoff ({formatUtcDate(manifest.ballotLockUtc)}) are wired and invariant-tested. Contender dossiers remain flagged <code className="rounded bg-[#2C241D] px-1.5 py-0.5 font-mono-tabular text-[11px] text-[#F5DF9F]">SCAFFOLD</code> until verified pre-cutoff precursors are locked.
+              </>
+            )}
           </p>
         </div>
 
@@ -134,7 +159,7 @@ export const ScaffoldEventView: React.FC<ScaffoldEventViewProps> = ({
             <div className="flex items-center gap-2">
               <Layers className="h-4 w-4 text-[#E5B94E]" />
               <h2 className="font-eyebrow text-[11px] font-semibold text-[#E5B94E]">
-                Configured Markets ({categories.categories.length} Categories · Ready for Dossier Lock)
+                Configured Markets ({categories.categories.length} Categories · {isVerifiedDossier ? 'Verified Contenders' : 'Ready for Dossier Lock'})
               </h2>
             </div>
             <span className="inline-flex items-center gap-1 font-mono-tabular text-[10.5px] text-[#10B981]">
@@ -146,21 +171,29 @@ export const ScaffoldEventView: React.FC<ScaffoldEventViewProps> = ({
             {categories.categories.map((cat) => (
               <div
                 key={cat.id}
-                className="flex items-center justify-between gap-2 rounded-2xl border border-[rgba(212,175,55,0.14)] bg-[#211B16] px-3.5 py-2.5"
+                className="flex flex-col justify-between gap-1.5 rounded-2xl border border-[rgba(212,175,55,0.14)] bg-[#211B16] px-3.5 py-2.5"
               >
-                <div className="min-w-0">
+                <div className="flex items-center justify-between gap-2">
                   <div className="truncate text-[12.5px] font-semibold text-[#F5EFE6]">
                     {cat.name}
                   </div>
-                  <div className="mt-0.5 text-[10.5px] text-[#9B8E7E]">
-                    {cat.nominationSlots
-                      ? `Top ${cat.nominationSlots} slots · ${cat.eligibleBranches?.length ?? 6} eligible branches`
-                      : `${cat.marqueeGroup} · Plurality`}
-                  </div>
+                  <span className="shrink-0 rounded-full border border-[rgba(212,175,55,0.22)] bg-[#191511] px-2 py-0.5 font-mono-tabular text-[10px] text-[#F5DF9F]">
+                    {cat.nominees.length} {isVerifiedDossier ? 'Verified' : 'TBD'}
+                  </span>
                 </div>
-                <span className="shrink-0 rounded-full border border-[rgba(212,175,55,0.22)] bg-[#191511] px-2 py-0.5 font-mono-tabular text-[10px] text-[#C8B9A3]">
-                  {cat.nominees.length} TBD
-                </span>
+                <div className="text-[10.5px] text-[#9B8E7E]">
+                  {cat.nominationSlots
+                    ? `Top ${cat.nominationSlots} slots · ${cat.eligibleBranches?.length ?? 6} eligible branches`
+                    : `${cat.marqueeGroup} · Plurality`}
+                </div>
+                {isVerifiedDossier && (
+                  <div className="truncate text-[11px] text-[#D6C5AE]">
+                    {cat.nominees
+                      .slice(0, 3)
+                      .map((n) => n.name.split(' — ')[0])
+                      .join(' · ')}
+                  </div>
+                )}
               </div>
             ))}
           </div>

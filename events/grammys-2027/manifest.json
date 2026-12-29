@@ -5,14 +5,14 @@
   "votingSystem": "plurality",
   "electorateSize": 200,
   "electorateReported": "~13,000 Recording Academy voting members across Pop, Hip-Hop/R&B, Indie/Alt, Country, Producers/Engineers, and Global/UK blocs",
-  "ballotLockUtc": "2027-01-05T02:00:00Z",
+  "ballotLockUtc": "2027-01-08T02:00:00Z",
   "settlementUtc": "2027-02-08T04:00:00Z",
   "ceremonyDate": "2027-02-07T20:00:00-05:00",
-  "ballotCutoff": "2027-01-04T18:00:00-08:00",
-  "dataVintage": "TBD (Awaiting verified Jan 2027 dossier)",
+  "ballotCutoff": "2027-01-07T18:00:00-08:00",
+  "dataVintage": "2026-12-28 (Verified 69th Grammy Nominees)",
   "host": "TBD",
   "venue": "Crypto.com Arena, Los Angeles",
   "status": "SCAFFOLD",
-  "activeVersion": "0.1.0-scaffold",
+  "activeVersion": "1.0.0-dossier",
   "marketCount": 8
 }

@@ -1,6 +1,6 @@
 {
   "eventId": "grammys-2027",
-  "status": "SCAFFOLD",
+  "status": "VERIFIED_DOSSIER",
   "electorateSize": 200,
   "electorateReported": "~13,000 Recording Academy voting members",
   "outletPrefixes": [
@@ -15,7 +15,7 @@
     {
       "roundNumber": 1,
       "phaseName": "Final Ballots Open",
-      "dateLabel": "Dec 12, 2026",
+      "dateLabel": "Dec 10, 2026",
       "defaultHeadline": "Recording Academy opens final voting portal across General Field & genre ballots"
     },
     {
@@ -33,7 +33,7 @@
     {
       "roundNumber": 4,
       "phaseName": "Deloitte Ballot Lock",
-      "dateLabel": "Jan 4, 2027 · 6 PM PT",
+      "dateLabel": "Jan 7, 2027 · 6 PM PT",
       "defaultHeadline": "Deloitte seals final Recording Academy ballots ahead of Feb 7 ceremony"
     }
   ],

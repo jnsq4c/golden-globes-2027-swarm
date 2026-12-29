@@ -6,6 +6,14 @@ import type { CategoryId, NewsShockId, ReplaySeed, ScenarioId } from '../sim/typ
 import { GoldenGlobesMasthead } from './GoldenGlobesMasthead';
 import { LiveApiKeyPopover } from './LiveApiKeyPopover';
 import { RoundsExplainerPopover } from './RoundsExplainerPopover';
+import type { SeasonViewId } from '../data/seasonLedger';
+
+const EVENT_SWITCHER_TABS: Array<{ id: SeasonViewId; label: string; shortLabel: string }> = [
+  { id: 'golden-globes-2027', label: 'Golden Globes (Locked)', shortLabel: 'Globes (Locked)' },
+  { id: 'oscar-noms-2027', label: 'Oscar Noms (Jan 21)', shortLabel: 'Oscar Noms' },
+  { id: 'grammys-2027', label: 'Grammys (Locked)', shortLabel: 'Grammys (Locked)' },
+  { id: 'season-scoreboard', label: '2027 Scoreboard', shortLabel: 'Scoreboard' },
+];
 
 const TAB_LABELS: Record<CategoryId, string> = {
   'picture-drama': 'Picture – Drama',
@@ -25,6 +33,8 @@ const SCENARIO_PILL_LABELS: Record<ScenarioId, string> = {
 };
 
 interface ElectionDeskHeaderProps {
+  activeView: SeasonViewId;
+  onSelectView: (view: SeasonViewId) => void;
   replay: ReplaySeed;
   categoryId: CategoryId;
   onSelectCategory: (id: CategoryId) => void;
@@ -53,6 +63,8 @@ interface ElectionDeskHeaderProps {
 }
 
 export const ElectionDeskHeader: React.FC<ElectionDeskHeaderProps> = ({
+  activeView,
+  onSelectView,
   replay,
   categoryId,
   onSelectCategory,
@@ -117,18 +129,38 @@ export const ElectionDeskHeader: React.FC<ElectionDeskHeaderProps> = ({
 
   return (
     <header className="sticky top-0 z-50 shrink-0 bg-[#120F0C]/95 backdrop-blur-md border-b border-[rgba(212,175,55,0.14)]">
-      {/* ROW 1: Chiseled Masthead + Beverly Hilton Pill | REPLAY $0/LIVE API + Playback + Runtime Pill */}
-      <div className="flex h-[50px] items-center justify-between gap-4 px-5">
-        {/* Left: GoldenGlobesMasthead + SWARM FORECAST + Beverly Hilton Pill */}
+      {/* ROW 1: Chiseled Masthead + Spring M3E Event Switcher | REPLAY $0/LIVE API + Playback + Runtime Pill */}
+      <div className="flex h-[50px] items-center justify-between gap-3 px-5">
+        {/* Left: GoldenGlobesMasthead + Compact M3E Event Switcher Pill */}
         <div className="flex items-center gap-3 min-w-0">
           <GoldenGlobesMasthead />
-          <span className="text-[#E5B94E]/75 text-sm font-bold select-none" aria-hidden="true">·</span>
-          <span className="font-eyebrow text-[12px] font-semibold text-[#C8B9A3] whitespace-nowrap">
-            SWARM FORECAST
-          </span>
-          <span className="hidden 2xl:inline-flex items-center rounded-full border border-[rgba(212,175,55,0.22)] bg-[#211B16] px-3 py-1 font-eyebrow text-[10px] font-semibold text-[#D6C5AE] whitespace-nowrap">
-            BEVERLY HILTON · JAN 10, 2027
-          </span>
+
+          <nav
+            aria-label="2027 Awards Season Event Switcher"
+            className="flex items-center gap-0.5 rounded-full border border-[rgba(212,175,55,0.22)] bg-[#191511] p-0.5 overflow-x-auto scrollbar-none"
+          >
+            {EVENT_SWITCHER_TABS.map((tab) => {
+              const active = activeView === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  id={`event-switch-${tab.id}`}
+                  type="button"
+                  onClick={() => onSelectView(tab.id)}
+                  className={`m3e-morph-pill shrink-0 px-2.5 py-1 text-[11px] font-semibold cursor-pointer whitespace-nowrap ${
+                    active
+                      ? tab.id === 'season-scoreboard'
+                        ? 'rounded-xl bg-[#3A2B14] text-[#FFF2C2] border border-[#E5B94E]/55 shadow-[0_0_10px_rgba(229,185,78,0.18)]'
+                        : 'rounded-xl bg-gradient-to-b from-[#F0CA6C] to-[#D4A236] font-bold text-[#1A140B] shadow-[0_2px_8px_rgba(229,185,78,0.24)]'
+                      : 'rounded-full border border-transparent text-[#B8AA98] hover:bg-[#2C241D] hover:text-[#F5EFE6]'
+                  }`}
+                >
+                  <span className="hidden 2xl:inline">{tab.label}</span>
+                  <span className="2xl:hidden">{tab.shortLabel}</span>
+                </button>
+              );
+            })}
+          </nav>
         </div>
 
         {/* Right: REPLAY $0 | LIVE API + Compact Playback Controls + Gold-Trimmed Runtime Pill */}
@@ -294,6 +326,7 @@ export const ElectionDeskHeader: React.FC<ElectionDeskHeaderProps> = ({
       </div>
 
       {/* ROW 2: M3E Connected Category Button Group (7 Film Categories) + Scenarios + Velvet Burgundy Split Button */}
+      {activeView === 'golden-globes-2027' && (
       <div className="flex h-[46px] items-center justify-between gap-3 px-5 pb-2">
         {/* Left: Material 3 Expressive Connected Button Group */}
         <nav
@@ -443,6 +476,7 @@ export const ElectionDeskHeader: React.FC<ElectionDeskHeaderProps> = ({
           </div>
         </div>
       </div>
+      )}
     </header>
   );
 };

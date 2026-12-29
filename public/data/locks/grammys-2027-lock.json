@@ -1,0 +1,428 @@
+{
+  "schemaVersion": "1.0.0",
+  "eventId": "grammys-2027",
+  "title": "69th Annual Grammy Awards",
+  "shortLabel": "Grammys",
+  "votingSystem": "plurality",
+  "status": "LOCKED",
+  "simVersion": "1.0.0-dossier",
+  "model": "gemini-3.5-flash-lite",
+  "runs": 100,
+  "scenarioId": "baseline-consensus",
+  "ballotLockUtc": "2027-01-08T02:00:00Z",
+  "settlementUtc": "2027-02-08T04:00:00Z",
+  "lockedAtUtc": "2026-12-29T07:33:26.655Z",
+  "gitCommitSha": "c1759fecb50577a35629e25d65da48a3c9d8ab48",
+  "sourceSweepPath": "public/data/sweep_grammys-2027_dev_n100.json",
+  "sha256": "2c8d6891bf61201d5275592c3e650232a36ec270c750bf848bbcf80ebafa0a4e",
+  "preLockCalibration": null,
+  "lockedProbabilities": {
+    "album-of-the-year": {
+      "raye-aoty": 50,
+      "bruno-mars-aoty": 25,
+      "olivia-dean-aoty": 5,
+      "rosalia-aoty": 13,
+      "olivia-rodrigo-aoty": 3,
+      "taylor-swift-aoty": 1,
+      "ella-langley-aoty": 2,
+      "phoebe-bridgers-aoty": 1
+    },
+    "record-of-the-year": {
+      "bruno-mars-roty": 44,
+      "raye-roty": 27,
+      "olivia-dean-roty": 11,
+      "ella-langley-roty": 7,
+      "taylor-swift-roty": 3,
+      "olivia-rodrigo-roty": 3,
+      "rosalia-roty": 5,
+      "tame-impala-jennie-roty": 0
+    },
+    "song-of-the-year": {
+      "raye-soty": 45,
+      "olivia-dean-soty": 16,
+      "ella-langley-soty": 17,
+      "bruno-mars-soty": 5,
+      "olivia-rodrigo-soty": 6,
+      "taylor-swift-soty": 10,
+      "rosalia-soty": 1,
+      "ariana-grande-soty": 0
+    },
+    "best-new-artist": {
+      "ella-langley-bna": 80,
+      "don-toliver-bna": 11,
+      "geese-bna": 9,
+      "remi-wolf-bna": 0,
+      "the-womack-sisters-bna": 0,
+      "sienna-spiro-bna": 0,
+      "slayyyter-bna": 0,
+      "angine-de-poitrine-bna": 0
+    },
+    "best-pop-vocal-album": {
+      "raye-pop": 39,
+      "bruno-mars-pop": 43,
+      "olivia-dean-pop": 9,
+      "olivia-rodrigo-pop": 7,
+      "ariana-grande-pop": 2
+    },
+    "best-rap-album": {
+      "don-toliver-rap": 48,
+      "cardi-b-rap": 27,
+      "busta-dilla-rap": 17,
+      "rapsody-rap": 6,
+      "wale-rap": 2,
+      "kanye-west-rap": 0
+    },
+    "best-contemporary-country-album": {
+      "ella-langley-cty": 66,
+      "kacey-musgraves-cty": 29,
+      "megan-moroney-cty": 4,
+      "kelsea-ballerini-cty": 1,
+      "carter-faith-cty": 0
+    },
+    "best-alternative-album": {
+      "rosalia-alt": 48,
+      "phoebe-bridgers-alt": 36,
+      "geese-alt": 5,
+      "charli-xcx-alt": 6,
+      "alabama-shakes-alt": 4,
+      "gorillaz-alt": 1
+    }
+  },
+  "preLockMarketQuotes": null,
+  "categoryMeta": {
+    "album-of-the-year": {
+      "name": "Album of the Year",
+      "shortName": "AOTY",
+      "votingSystem": "plurality",
+      "nominationSlots": null,
+      "nominees": [
+        {
+          "id": "raye-aoty",
+          "name": "RAYE",
+          "film": "THIS MUSIC MAY CONTAIN HOPE."
+        },
+        {
+          "id": "bruno-mars-aoty",
+          "name": "Bruno Mars",
+          "film": "The Romantic"
+        },
+        {
+          "id": "olivia-dean-aoty",
+          "name": "Olivia Dean",
+          "film": "The Art of Loving"
+        },
+        {
+          "id": "rosalia-aoty",
+          "name": "ROSALÍA",
+          "film": "LUX (Complete Works)"
+        },
+        {
+          "id": "olivia-rodrigo-aoty",
+          "name": "Olivia Rodrigo",
+          "film": "you seem pretty sad for a girl so in love"
+        },
+        {
+          "id": "taylor-swift-aoty",
+          "name": "Taylor Swift",
+          "film": "The Life of a Showgirl"
+        },
+        {
+          "id": "ella-langley-aoty",
+          "name": "Ella Langley",
+          "film": "Dandelion"
+        },
+        {
+          "id": "phoebe-bridgers-aoty",
+          "name": "Phoebe Bridgers",
+          "film": "Lost Weekend"
+        }
+      ]
+    },
+    "record-of-the-year": {
+      "name": "Record of the Year",
+      "shortName": "ROTY",
+      "votingSystem": "plurality",
+      "nominationSlots": null,
+      "nominees": [
+        {
+          "id": "bruno-mars-roty",
+          "name": "Bruno Mars — \"I Just Might\"",
+          "film": "The Romantic"
+        },
+        {
+          "id": "raye-roty",
+          "name": "RAYE — \"WHERE IS MY HUSBAND!\"",
+          "film": "THIS MUSIC MAY CONTAIN HOPE."
+        },
+        {
+          "id": "olivia-dean-roty",
+          "name": "Olivia Dean — \"Man I Need\"",
+          "film": "The Art of Loving"
+        },
+        {
+          "id": "ella-langley-roty",
+          "name": "Ella Langley — \"Choosin' Texas\"",
+          "film": "Dandelion"
+        },
+        {
+          "id": "taylor-swift-roty",
+          "name": "Taylor Swift — \"The Fate of Ophelia\"",
+          "film": "The Life of a Showgirl"
+        },
+        {
+          "id": "olivia-rodrigo-roty",
+          "name": "Olivia Rodrigo — \"the cure\"",
+          "film": "you seem pretty sad for a girl so in love"
+        },
+        {
+          "id": "rosalia-roty",
+          "name": "ROSALÍA, Björk & Yves Tumor — \"Berghain\"",
+          "film": "LUX (Complete Works)"
+        },
+        {
+          "id": "tame-impala-jennie-roty",
+          "name": "Tame Impala & JENNIE — \"Dracula\"",
+          "film": "Dracula (Single)"
+        }
+      ]
+    },
+    "song-of-the-year": {
+      "name": "Song of the Year",
+      "shortName": "SOTY",
+      "votingSystem": "plurality",
+      "nominationSlots": null,
+      "nominees": [
+        {
+          "id": "raye-soty",
+          "name": "\"WHERE IS MY HUSBAND!\" (RAYE)",
+          "film": "THIS MUSIC MAY CONTAIN HOPE."
+        },
+        {
+          "id": "olivia-dean-soty",
+          "name": "\"Man I Need\" (Olivia Dean)",
+          "film": "The Art of Loving"
+        },
+        {
+          "id": "ella-langley-soty",
+          "name": "\"Choosin' Texas\" (Ella Langley)",
+          "film": "Dandelion"
+        },
+        {
+          "id": "bruno-mars-soty",
+          "name": "\"Risk It All\" (Bruno Mars)",
+          "film": "The Romantic"
+        },
+        {
+          "id": "olivia-rodrigo-soty",
+          "name": "\"the cure\" (Olivia Rodrigo)",
+          "film": "you seem pretty sad for a girl so in love"
+        },
+        {
+          "id": "taylor-swift-soty",
+          "name": "\"I Knew It, I Knew You\" (Taylor Swift)",
+          "film": "Toy Story 5 OST"
+        },
+        {
+          "id": "rosalia-soty",
+          "name": "\"Berghain\" (ROSALÍA, Björk & Yves Tumor)",
+          "film": "LUX (Complete Works)"
+        },
+        {
+          "id": "ariana-grande-soty",
+          "name": "\"hate that i made you love me\" (Ariana Grande)",
+          "film": "petal"
+        }
+      ]
+    },
+    "best-new-artist": {
+      "name": "Best New Artist",
+      "shortName": "BNA",
+      "votingSystem": "plurality",
+      "nominationSlots": null,
+      "nominees": [
+        {
+          "id": "ella-langley-bna",
+          "name": "Ella Langley",
+          "film": "Dandelion"
+        },
+        {
+          "id": "don-toliver-bna",
+          "name": "Don Toliver",
+          "film": "Octane"
+        },
+        {
+          "id": "geese-bna",
+          "name": "Geese",
+          "film": "Getting Killed"
+        },
+        {
+          "id": "remi-wolf-bna",
+          "name": "Remi Wolf",
+          "film": "Big Ideas / Singles"
+        },
+        {
+          "id": "the-womack-sisters-bna",
+          "name": "The Womack Sisters",
+          "film": "If I Let You"
+        },
+        {
+          "id": "sienna-spiro-bna",
+          "name": "Sienna Spiro",
+          "film": "Breakout Singles"
+        },
+        {
+          "id": "slayyyter-bna",
+          "name": "Slayyyter",
+          "film": "Club/Pop Era"
+        },
+        {
+          "id": "angine-de-poitrine-bna",
+          "name": "Angine de Poitrine",
+          "film": "Vol. II"
+        }
+      ]
+    },
+    "best-pop-vocal-album": {
+      "name": "Best Pop Vocal Album",
+      "shortName": "Pop Album",
+      "votingSystem": "plurality",
+      "nominationSlots": null,
+      "nominees": [
+        {
+          "id": "raye-pop",
+          "name": "RAYE — THIS MUSIC MAY CONTAIN HOPE.",
+          "film": "THIS MUSIC MAY CONTAIN HOPE."
+        },
+        {
+          "id": "bruno-mars-pop",
+          "name": "Bruno Mars — The Romantic",
+          "film": "The Romantic"
+        },
+        {
+          "id": "olivia-dean-pop",
+          "name": "Olivia Dean — The Art of Loving",
+          "film": "The Art of Loving"
+        },
+        {
+          "id": "olivia-rodrigo-pop",
+          "name": "Olivia Rodrigo — you seem pretty sad for a girl so in love",
+          "film": "you seem pretty sad for a girl so in love"
+        },
+        {
+          "id": "ariana-grande-pop",
+          "name": "Ariana Grande — petal",
+          "film": "petal"
+        }
+      ]
+    },
+    "best-rap-album": {
+      "name": "Best Rap Album",
+      "shortName": "Rap Album",
+      "votingSystem": "plurality",
+      "nominationSlots": null,
+      "nominees": [
+        {
+          "id": "don-toliver-rap",
+          "name": "Don Toliver — Octane",
+          "film": "Octane"
+        },
+        {
+          "id": "cardi-b-rap",
+          "name": "Cardi B — Am I the Drama?",
+          "film": "Am I the Drama?"
+        },
+        {
+          "id": "busta-dilla-rap",
+          "name": "Busta Rhymes & J Dilla — Dillagence II",
+          "film": "Dillagence II"
+        },
+        {
+          "id": "rapsody-rap",
+          "name": "Rapsody — God Gotta Afro & Gold Hoops",
+          "film": "God Gotta Afro & Gold Hoops"
+        },
+        {
+          "id": "wale-rap",
+          "name": "Wale — Everything Is a Lot.",
+          "film": "Everything Is a Lot."
+        },
+        {
+          "id": "kanye-west-rap",
+          "name": "Kanye West — Bully (Deluxe)",
+          "film": "Bully (Deluxe)"
+        }
+      ]
+    },
+    "best-contemporary-country-album": {
+      "name": "Best Contemporary Country Album",
+      "shortName": "Country Album",
+      "votingSystem": "plurality",
+      "nominationSlots": null,
+      "nominees": [
+        {
+          "id": "ella-langley-cty",
+          "name": "Ella Langley — Dandelion",
+          "film": "Dandelion"
+        },
+        {
+          "id": "kacey-musgraves-cty",
+          "name": "Kacey Musgraves — Middle of Nowhere",
+          "film": "Middle of Nowhere"
+        },
+        {
+          "id": "megan-moroney-cty",
+          "name": "Megan Moroney — Cloud 9",
+          "film": "Cloud 9"
+        },
+        {
+          "id": "kelsea-ballerini-cty",
+          "name": "Kelsea Ballerini — Mount Pleasant",
+          "film": "Mount Pleasant"
+        },
+        {
+          "id": "carter-faith-cty",
+          "name": "Carter Faith — Cherry Valley",
+          "film": "Cherry Valley"
+        }
+      ]
+    },
+    "best-alternative-album": {
+      "name": "Best Alternative Music Album",
+      "shortName": "Alt Album",
+      "votingSystem": "plurality",
+      "nominationSlots": null,
+      "nominees": [
+        {
+          "id": "rosalia-alt",
+          "name": "ROSALÍA — LUX (Complete Works)",
+          "film": "LUX (Complete Works)"
+        },
+        {
+          "id": "phoebe-bridgers-alt",
+          "name": "Phoebe Bridgers — Lost Weekend",
+          "film": "Lost Weekend"
+        },
+        {
+          "id": "geese-alt",
+          "name": "Geese — Getting Killed",
+          "film": "Getting Killed"
+        },
+        {
+          "id": "charli-xcx-alt",
+          "name": "Charli XCX — Music, Fashion, Film",
+          "film": "Music, Fashion, Film"
+        },
+        {
+          "id": "alabama-shakes-alt",
+          "name": "Alabama Shakes — I Must Be Dreaming",
+          "film": "I Must Be Dreaming"
+        },
+        {
+          "id": "gorillaz-alt",
+          "name": "Gorillaz — The Mountain",
+          "film": "The Mountain"
+        }
+      ]
+    }
+  }
+}

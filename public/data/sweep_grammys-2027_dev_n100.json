@@ -1,0 +1,225 @@
+{
+  "generatedAt": "2026-12-29T07:33:26.655Z",
+  "eventId": "grammys-2027",
+  "simVersion": "1.0.0-dossier",
+  "seedSplit": "dev",
+  "seedRange": [
+    1,
+    100
+  ],
+  "enableDiscourseLayer": true,
+  "model": "gemini-3.5-flash-lite",
+  "runs": 100,
+  "scenarioId": "baseline-consensus",
+  "tokenUsage": {
+    "totalInputTokens": 492959,
+    "totalOutputTokens": 302574,
+    "totalCostUsd": 0.127744,
+    "avgCostPerRunUsd": 0.001277
+  },
+  "calibration": null,
+  "categories": {
+    "album-of-the-year": {
+      "winPct": {
+        "raye-aoty": 50,
+        "bruno-mars-aoty": 25,
+        "olivia-dean-aoty": 5,
+        "rosalia-aoty": 13,
+        "olivia-rodrigo-aoty": 3,
+        "taylor-swift-aoty": 1,
+        "ella-langley-aoty": 2,
+        "phoebe-bridgers-aoty": 1
+      },
+      "avgVoteSharePct": {
+        "raye-aoty": 32,
+        "bruno-mars-aoty": 19.8,
+        "olivia-dean-aoty": 8,
+        "rosalia-aoty": 15.4,
+        "olivia-rodrigo-aoty": 4.1,
+        "taylor-swift-aoty": 4.5,
+        "ella-langley-aoty": 9.8,
+        "phoebe-bridgers-aoty": 6.4
+      },
+      "topContrarianEdge": null
+    },
+    "record-of-the-year": {
+      "winPct": {
+        "bruno-mars-roty": 44,
+        "raye-roty": 27,
+        "olivia-dean-roty": 11,
+        "ella-langley-roty": 7,
+        "taylor-swift-roty": 3,
+        "olivia-rodrigo-roty": 3,
+        "rosalia-roty": 5,
+        "tame-impala-jennie-roty": 0
+      },
+      "avgVoteSharePct": {
+        "bruno-mars-roty": 27.8,
+        "raye-roty": 23.4,
+        "olivia-dean-roty": 10.5,
+        "ella-langley-roty": 13.6,
+        "taylor-swift-roty": 7,
+        "olivia-rodrigo-roty": 4,
+        "rosalia-roty": 11.1,
+        "tame-impala-jennie-roty": 2.7
+      },
+      "topContrarianEdge": null
+    },
+    "song-of-the-year": {
+      "winPct": {
+        "raye-soty": 45,
+        "olivia-dean-soty": 16,
+        "ella-langley-soty": 17,
+        "bruno-mars-soty": 5,
+        "olivia-rodrigo-soty": 6,
+        "taylor-swift-soty": 10,
+        "rosalia-soty": 1,
+        "ariana-grande-soty": 0
+      },
+      "avgVoteSharePct": {
+        "raye-soty": 27.9,
+        "olivia-dean-soty": 14.6,
+        "ella-langley-soty": 16.8,
+        "bruno-mars-soty": 8.6,
+        "olivia-rodrigo-soty": 7.8,
+        "taylor-swift-soty": 11.7,
+        "rosalia-soty": 8.8,
+        "ariana-grande-soty": 3.8
+      },
+      "topContrarianEdge": null
+    },
+    "best-new-artist": {
+      "winPct": {
+        "ella-langley-bna": 80,
+        "don-toliver-bna": 11,
+        "geese-bna": 9,
+        "remi-wolf-bna": 0,
+        "the-womack-sisters-bna": 0,
+        "sienna-spiro-bna": 0,
+        "slayyyter-bna": 0,
+        "angine-de-poitrine-bna": 0
+      },
+      "avgVoteSharePct": {
+        "ella-langley-bna": 48.5,
+        "don-toliver-bna": 18.4,
+        "geese-bna": 18,
+        "remi-wolf-bna": 3.5,
+        "the-womack-sisters-bna": 4.7,
+        "sienna-spiro-bna": 4.2,
+        "slayyyter-bna": 1.3,
+        "angine-de-poitrine-bna": 1.5
+      },
+      "topContrarianEdge": null
+    },
+    "best-pop-vocal-album": {
+      "winPct": {
+        "raye-pop": 39,
+        "bruno-mars-pop": 43,
+        "olivia-dean-pop": 9,
+        "olivia-rodrigo-pop": 7,
+        "ariana-grande-pop": 2
+      },
+      "avgVoteSharePct": {
+        "raye-pop": 35.3,
+        "bruno-mars-pop": 32.3,
+        "olivia-dean-pop": 15.3,
+        "olivia-rodrigo-pop": 11.4,
+        "ariana-grande-pop": 5.7
+      },
+      "topContrarianEdge": null
+    },
+    "best-rap-album": {
+      "winPct": {
+        "don-toliver-rap": 48,
+        "cardi-b-rap": 27,
+        "busta-dilla-rap": 17,
+        "rapsody-rap": 6,
+        "wale-rap": 2,
+        "kanye-west-rap": 0
+      },
+      "avgVoteSharePct": {
+        "don-toliver-rap": 32.7,
+        "cardi-b-rap": 27,
+        "busta-dilla-rap": 22.3,
+        "rapsody-rap": 10.1,
+        "wale-rap": 6.4,
+        "kanye-west-rap": 1.5
+      },
+      "topContrarianEdge": null
+    },
+    "best-contemporary-country-album": {
+      "winPct": {
+        "ella-langley-cty": 66,
+        "kacey-musgraves-cty": 29,
+        "megan-moroney-cty": 4,
+        "kelsea-ballerini-cty": 1,
+        "carter-faith-cty": 0
+      },
+      "avgVoteSharePct": {
+        "ella-langley-cty": 54.6,
+        "kacey-musgraves-cty": 27,
+        "megan-moroney-cty": 9.2,
+        "kelsea-ballerini-cty": 6.1,
+        "carter-faith-cty": 3.1
+      },
+      "topContrarianEdge": null
+    },
+    "best-alternative-album": {
+      "winPct": {
+        "rosalia-alt": 48,
+        "phoebe-bridgers-alt": 36,
+        "geese-alt": 5,
+        "charli-xcx-alt": 6,
+        "alabama-shakes-alt": 4,
+        "gorillaz-alt": 1
+      },
+      "avgVoteSharePct": {
+        "rosalia-alt": 34.7,
+        "phoebe-bridgers-alt": 27.1,
+        "geese-alt": 9.8,
+        "charli-xcx-alt": 11.2,
+        "alabama-shakes-alt": 12,
+        "gorillaz-alt": 5.3
+      },
+      "topContrarianEdge": null
+    }
+  },
+  "sharpestPrivateQuotes": [
+    {
+      "blocId": "BLOC_POP_MAINSTREAM",
+      "blocName": "Pop & Mainstream Commercial",
+      "category": "Full Ballot (Private Confession)",
+      "quote": "We're heavily split between pushing Swift over the finish line for her overdue ROTY and locking in RAYE for sheer pop-craft dominance."
+    },
+    {
+      "blocId": "BLOC_HIPHOP_RNB",
+      "blocName": "Hip-Hop, Rap & R&B Wing",
+      "category": "Full Ballot (Private Confession)",
+      "quote": "Locked Don Toliver for Rap Album and BNA. Glad to see Rapsody getting lyricist love, but Kanye's baggage caps any real momentum."
+    },
+    {
+      "blocId": "BLOC_INDIE_ALT",
+      "blocName": "Indie, Alternative & Rock",
+      "category": "Full Ballot (Private Confession)",
+      "quote": "Behind KPMG's firewall, Indie & Alt voters are weighing screener completion and cross-category balance."
+    },
+    {
+      "blocId": "BLOC_COUNTRY_AMERICANA",
+      "blocName": "Country, Nashville & Americana",
+      "category": "Full Ballot (Private Confession)",
+      "quote": "Voted straight down-ballot for Ella Langley and Kacey Musgraves. Absolute discipline across the Nashville and Austin chapters."
+    },
+    {
+      "blocId": "BLOC_PRODUCERS_ENG",
+      "blocName": "Producers & Engineers Wing",
+      "category": "Full Ballot (Private Confession)",
+      "quote": "Prioritized mixing sophistication, spatial arrangements, and live tracking. Backed Bruno Mars, RAYE, and the Alabama Shakes comeback."
+    },
+    {
+      "blocId": "BLOC_GLOBAL_UK",
+      "blocName": "Global, Latin & UK Chapters",
+      "category": "Full Ballot (Private Confession)",
+      "quote": "We are pushing hard for Olivia Dean and ROSALÍA to capture international boundary-pushing production and songwriting."
+    }
+  ]
+}

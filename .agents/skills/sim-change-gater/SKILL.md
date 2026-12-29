@@ -10,9 +10,9 @@ Invoke this hard gate **before applying or keeping any edit** to `shared/sim-cor
 ## The 5 Hard Block Conditions (Any Trigger = ABORT / REJECT & REVERT)
 
 1. **Market / Oracle Leakage Block**
-   - **REJECT** any edit that imports `benchmarks/` (including `benchmarks/globes-2027-ground-truth.json`) into `shared/`, `src/`, or `scripts/run-sweep.mjs`.
+   - **REJECT** any edit that imports `benchmarks/` (including `benchmarks/globes-2027-ground-truth.json` or any `benchmarks/<event-id>-ground-truth.json`) into `shared/`, `events/`, `src/`, or `scripts/run-sweep.mjs`.
    - **REJECT** any edit that injects Kalshi, Polymarket, Gold Derby, or betting-market odds, prices, or outcome hints into LLM prompts or utility formulas.
-   - **REJECT** any edit that references post-Jan 2, 2027 causal events (Critics' Choice Jan 3 winners, Golden Eve Jan 5 broadcast, Astra Jan 6 winners, EFA Jan 16 winners).
+   - **REJECT** any edit that references post-cutoff causal events (for Golden Globes: post-Jan 2, 2027 winners; for each event: any event after `manifest.ballotLockUtc`).
 
 2. **Anti-Gamification / No Curve-Fitting Block**
    - **REJECT** any edit that tunes a single contender's arbitrary scalar weight (e.g., adding `+0.17` to one nominee's `base` prior) purely to shrink MAE/Brier against Kalshi.

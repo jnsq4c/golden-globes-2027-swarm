@@ -1,0 +1,19 @@
+{
+  "id": "grammys-2027",
+  "title": "69th Annual Grammy Awards",
+  "shortLabel": "Grammys",
+  "votingSystem": "plurality",
+  "electorateSize": 200,
+  "electorateReported": "~13,000 Recording Academy voting members across Pop, Hip-Hop/R&B, Indie/Alt, Country, Producers/Engineers, and Global/UK blocs",
+  "ballotLockUtc": "2027-01-08T02:00:00Z",
+  "settlementUtc": "2027-02-08T04:00:00Z",
+  "ceremonyDate": "2027-02-07T20:00:00-05:00",
+  "ballotCutoff": "2027-01-07T18:00:00-08:00",
+  "dataVintage": "2026-12-28 (Verified 69th Grammy Nominees)",
+  "host": "TBD",
+  "venue": "Crypto.com Arena, Los Angeles",
+  "status": "LOCKED",
+  "activeVersion": "1.0.0",
+  "marketCount": 8,
+  "sweepPath": "public/data/sweep_grammys-2027_dev_n100.json"
+}

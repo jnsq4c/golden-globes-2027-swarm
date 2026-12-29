@@ -1,0 +1,142 @@
+{
+  "eventId": "oscar-noms-2027",
+  "status": "SCAFFOLD",
+  "electorateSize": 200,
+  "electorateReported": "~10,000 AMPAS voting members across Academy branches",
+  "outletPrefixes": [
+    "AMPAS",
+    "Branch",
+    "Guild",
+    "Academy",
+    "Member",
+    "Slate"
+  ],
+  "phases": [
+    {
+      "roundNumber": 1,
+      "phaseName": "Nomination Ballots Open",
+      "dateLabel": "Jan 11, 2027",
+      "defaultHeadline": "AMPAS opens branch nominating portals; post-Globes visibility wave begins"
+    },
+    {
+      "roundNumber": 2,
+      "phaseName": "Guild & BAFTA Longlist Pulse",
+      "dateLabel": "Jan 12, 2027",
+      "defaultHeadline": "DGA, PGA, SAG & BAFTA shortlist signals ripple through Academy branches"
+    },
+    {
+      "roundNumber": 3,
+      "phaseName": "Branch Passion Triage",
+      "dateLabel": "Jan 14, 2027",
+      "defaultHeadline": "Number-one passion votes vs. broad consensus decide bubble slots #4–#5 and #8–#10"
+    },
+    {
+      "roundNumber": 4,
+      "phaseName": "PwC Nomination Lock",
+      "dateLabel": "Jan 15, 2027 · 5 PM PT",
+      "defaultHeadline": "PwC seals final nomination ballots ahead of Jan 21 live reveal"
+    }
+  ],
+  "blocs": [
+    {
+      "id": "BLOC_ACTORS",
+      "branch": "actors",
+      "name": "Actors Branch",
+      "shortName": "Actors Branch",
+      "share": 24,
+      "voterCount": 48,
+      "color": "#E89B3C",
+      "regions": ["Los Angeles", "New York", "London", "International"],
+      "fycSusceptibility": 0.72,
+      "neutralDescriptor": "AMPAS Actors Branch voters (largest Academy branch) who exclusively nominate the 4 acting categories and heavily influence Best Picture; value transformative performances, guild peer respect, and emotional accessibility.",
+      "publicBeat": "Acting showcases, SAG/Actor Awards buzz, and ensemble chemistry",
+      "archetypePrior": "High weight on peer-admired performances, coattail supporting nods, and theatrical visibility"
+    },
+    {
+      "id": "BLOC_DIRECTORS",
+      "branch": "directors",
+      "name": "Directors Branch",
+      "shortName": "Directors Branch",
+      "share": 12,
+      "voterCount": 24,
+      "color": "#5CA8D6",
+      "regions": ["Los Angeles", "Europe", "UK", "East Asia"],
+      "fycSusceptibility": 0.34,
+      "neutralDescriptor": "AMPAS Directors Branch auteurs who exclusively nominate Best Director and often champion bold formalist, international, or non-commercial visionaries over studio consensus.",
+      "publicBeat": "Auteur craft, Cannes/Venice pedigree, and singular directorial vision",
+      "archetypePrior": "Resistant to commercial studio campaigns; frequently delivers 1–2 surprise international auteur slots"
+    },
+    {
+      "id": "BLOC_WRITERS",
+      "branch": "writers",
+      "name": "Writers Branch",
+      "shortName": "Writers Branch",
+      "share": 14,
+      "voterCount": 28,
+      "color": "#64C49B",
+      "regions": ["Los Angeles", "New York", "London"],
+      "fycSusceptibility": 0.45,
+      "neutralDescriptor": "AMPAS Writers Branch voters who prioritize original structural ambition, sharp dialogue, literary adaptations, and indie screenplay craft.",
+      "publicBeat": "Screenplay craft, WGA eligibility, and independent festival breakthroughs",
+      "archetypePrior": "Elevates dialogue-driven indies and writer-directors into the Best Picture top 10"
+    },
+    {
+      "id": "BLOC_INTL_EURO",
+      "branch": "international",
+      "name": "International & European Wing",
+      "shortName": "Int'l / Euro Wing",
+      "share": 18,
+      "voterCount": 36,
+      "color": "#8E9BE2",
+      "regions": ["France", "UK", "Spain", "Germany", "South Korea", "Latin America"],
+      "fycSusceptibility": 0.28,
+      "neutralDescriptor": "Fast-growing non-US Academy membership across Europe, Latin America, and Asia voting across branches; drives non-English language crossover into Picture, Director, and Acting.",
+      "publicBeat": "Cannes, Venice, BAFTA, and EFA prestige crossover",
+      "archetypePrior": "Coalesces #1 passion votes behind 1–2 international festival heavyweights"
+    },
+    {
+      "id": "BLOC_CRAFT_TECH",
+      "branch": "craft",
+      "name": "Craft & Tech Branches",
+      "shortName": "Craft & Tech",
+      "share": 20,
+      "voterCount": 40,
+      "color": "#D4AF37",
+      "regions": ["Los Angeles", "London", "Vancouver", "Wellington"],
+      "fycSusceptibility": 0.68,
+      "neutralDescriptor": "Cinematographers, Editors, Production Designers, Sound, VFX, and Costume branches who reward large-scale theatrical craftsmanship and below-the-line guild sweepers in Best Picture.",
+      "publicBeat": "Below-the-line technical mastery, IMAX/theatrical scale, and craft guild nominations",
+      "archetypePrior": "Strong floor for multi-tech-nomination tentpoles and period craft achievements"
+    },
+    {
+      "id": "BLOC_PRODUCERS",
+      "branch": "producers",
+      "name": "Producers & Executives",
+      "shortName": "Producers & Execs",
+      "share": 12,
+      "voterCount": 24,
+      "color": "#E06D73",
+      "regions": ["Los Angeles", "New York", "London"],
+      "fycSusceptibility": 0.85,
+      "neutralDescriptor": "Producers, Executives, and Marketing/PR branch voters attuned to PGA consensus, box-office health, distributor campaign execution, and broad Best Picture appeal.",
+      "publicBeat": "PGA 10-film slate, theatrical box office, and studio FYC campaign discipline",
+      "archetypePrior": "Anchors broad-consensus studio contenders in the Best Picture 10-slot slate"
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "baseline-consensus",
+      "label": "Baseline Branch Consensus",
+      "shortLabel": "Baseline",
+      "description": "Balanced Academy branch voting before the Jan 15 PwC lock: standard international wing passion, normal guild-to-Academy alignment.",
+      "neutralPromptContext": "It is January 14, 2027, 24 hours before PwC seals 99th Academy Awards nomination ballots. Academy branches are finalizing their top-5 branch slates and full-Academy top-10 Best Picture rankings.",
+      "params": {
+        "strategicConsolidationRate": 0.45,
+        "precursorWeight": 1.0,
+        "fycBoost": 1.0,
+        "blocShockSigma": 0.36,
+        "repeatFilmPenalty": 0.25
+      }
+    }
+  ]
+}

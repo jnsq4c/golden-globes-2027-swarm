@@ -4,6 +4,9 @@ import { ElectionDeskHeader } from './components/ElectionDeskHeader';
 import { MainDeskColumn } from './components/MainDeskColumn';
 import { RightIntelColumn } from './components/RightIntelColumn';
 import { MobileTradingShell } from './components/MobileTradingShell';
+import { SeasonScoreboard } from './components/SeasonScoreboard';
+import { ScaffoldEventView } from './components/ScaffoldEventView';
+import type { SeasonViewId } from './data/seasonLedger';
 import {
   BASELINE_REPLAY,
   SWEEP_V1_0,
@@ -38,6 +41,7 @@ function useIsDesktop(): boolean {
 
 export default function App() {
   const isDesktop = useIsDesktop();
+  const [activeView, setActiveView] = useState<SeasonViewId>('golden-globes-2027');
   const [scenarioId, setScenarioId] = useState<ScenarioId>('baseline-consensus');
   const [categoryId, setCategoryId] = useState<CategoryId>('picture-drama');
   const [newsShock, setNewsShock] = useState<NewsShockId>('NONE');
@@ -330,10 +334,12 @@ export default function App() {
     );
   }
 
-  /* Desktop (>=1024px): Material 3 Expressive Black-Tie Golden Globes Gala Desk */
+  /* Desktop (>=1024px): Material 3 Expressive Black-Tie 2027 Awards Season Engine Desk */
   return (
     <div className="flex min-h-screen w-full flex-col bg-[#120F0C] text-[#F5EFE6]">
       <ElectionDeskHeader
+        activeView={activeView}
+        onSelectView={setActiveView}
         replay={activeReplay}
         categoryId={categoryId}
         onSelectCategory={setCategoryId}
@@ -370,38 +376,48 @@ export default function App() {
         onNewsShockChange={handleNewsShockChange}
       />
 
-      <main className="flex flex-1 items-stretch gap-4 px-5 pt-3.5 pb-6">
-        {/* Left-Center Main Desk (62% Width — 3 Stacked Editorial Cards) */}
-        <div className="flex w-[62%] min-w-0 flex-col">
-          <MainDeskColumn
-            replay={activeReplay}
-            sweepV12={SWEEP_V1_2}
-            categoryId={categoryId}
-            scenarioId={scenarioId}
-            roundIndex={roundIndex}
-            onRoundChange={(idx) => {
-              setRoundIndex(idx);
-              setIsPlaying(false);
-            }}
-            newsShock={newsShock}
-          />
-        </div>
+      {activeView === 'season-scoreboard' ? (
+        <SeasonScoreboard onSelectEventView={setActiveView} />
+      ) : activeView === 'oscar-noms-2027' || activeView === 'grammys-2027' ? (
+        <ScaffoldEventView
+          eventId={activeView}
+          onOpenScoreboard={() => setActiveView('season-scoreboard')}
+          onReturnToGlobes={() => setActiveView('golden-globes-2027')}
+        />
+      ) : (
+        <main className="flex flex-1 items-stretch gap-4 px-5 pt-3.5 pb-6">
+          {/* Left-Center Main Desk (62% Width — 3 Stacked Editorial Cards) */}
+          <div className="flex w-[62%] min-w-0 flex-col">
+            <MainDeskColumn
+              replay={activeReplay}
+              sweepV12={SWEEP_V1_2}
+              categoryId={categoryId}
+              scenarioId={scenarioId}
+              roundIndex={roundIndex}
+              onRoundChange={(idx) => {
+                setRoundIndex(idx);
+                setIsPlaying(false);
+              }}
+              newsShock={newsShock}
+            />
+          </div>
 
-        {/* Right Column (38% Width — Precinct Swarm Canvas + Live Ballot Wire / Diff) */}
-        <div className="flex w-[38%] min-w-[380px] flex-col">
-          <RightIntelColumn
-            replay={activeReplay}
-            voters={voters}
-            sweepV10={SWEEP_V1_0}
-            sweepV11={SWEEP_V1_1}
-            sweepV12={SWEEP_V1_2}
-            categoryId={categoryId}
-            scenarioId={scenarioId}
-            roundIndex={roundIndex}
-            newsShock={newsShock}
-          />
-        </div>
-      </main>
+          {/* Right Column (38% Width — Precinct Swarm Canvas + Live Ballot Wire / Diff) */}
+          <div className="flex w-[38%] min-w-[380px] flex-col">
+            <RightIntelColumn
+              replay={activeReplay}
+              voters={voters}
+              sweepV10={SWEEP_V1_0}
+              sweepV11={SWEEP_V1_1}
+              sweepV12={SWEEP_V1_2}
+              categoryId={categoryId}
+              scenarioId={scenarioId}
+              roundIndex={roundIndex}
+              newsShock={newsShock}
+            />
+          </div>
+        </main>
+      )}
 
       {liveToast && (
         <div

@@ -1,0 +1,142 @@
+{
+  "schemaVersion": "1.0.0",
+  "season": "2027-Q1",
+  "targetSettledMarkets": 100,
+  "updatedAtUtc": "2026-12-29T07:33:47.662Z",
+  "cumulative": {
+    "settledEventsCount": 0,
+    "lockedEventsCount": 2,
+    "settledMarketsCount": 0,
+    "lockedMarketsCount": 15,
+    "realizedBrier": {
+      "swarm": null,
+      "kalshi": null,
+      "polymarket": null
+    },
+    "realizedLogLoss": {
+      "swarm": null,
+      "kalshi": null,
+      "polymarket": null
+    },
+    "contrarianEdges": {
+      "total": 0,
+      "wins": 0,
+      "hitRatePct": null
+    },
+    "paperTradeBacktest": {
+      "paperBacktestOnly": true,
+      "flatUnitRoiPct": null,
+      "flatUnitPnl": 0,
+      "quarterKellyRoiPct": null,
+      "quarterKellyPnl": 0,
+      "tradesCount": 0
+    }
+  },
+  "events": {
+    "golden-globes-2027": {
+      "eventId": "golden-globes-2027",
+      "title": "84th Annual Golden Globe Awards",
+      "shortLabel": "Golden Globes",
+      "votingSystem": "plurality",
+      "ballotLockUtc": "2027-01-03T01:00:00Z",
+      "settlementUtc": "2027-01-11T04:00:00Z",
+      "status": "LOCKED",
+      "marketCount": 7,
+      "lockReceiptPath": "data/locks/golden-globes-2027-lock.json",
+      "lockSha256": "d7c44c9494c68a8fda0d6319283937f9a5e9a2e43c764431933fdc23d1a98921",
+      "lockedAtUtc": "2026-12-27T01:40:34.800Z",
+      "gitCommitSha": "386ac8c1d134573a862a2523795df4572ecdabd2",
+      "preLockCalibration": {
+        "maeVsKalshi": 5.01,
+        "brierVsKalshi": 0.0046
+      },
+      "settlement": null,
+      "simVersion": "1.2.0",
+      "model": "gemini-3.5-flash-lite",
+      "runs": 100
+    },
+    "oscar-noms-2027": {
+      "eventId": "oscar-noms-2027",
+      "title": "99th Academy Awards — Nominations",
+      "shortLabel": "Oscar Noms",
+      "votingSystem": "nomination_slate",
+      "ballotLockUtc": "2027-01-16T01:00:00Z",
+      "settlementUtc": "2027-01-21T13:30:00Z",
+      "status": "SCAFFOLD",
+      "marketCount": 6,
+      "lockReceiptPath": null,
+      "lockSha256": null,
+      "lockedAtUtc": null,
+      "gitCommitSha": null,
+      "preLockCalibration": null,
+      "settlement": null
+    },
+    "grammys-2027": {
+      "eventId": "grammys-2027",
+      "title": "69th Annual Grammy Awards",
+      "shortLabel": "Grammys",
+      "votingSystem": "plurality",
+      "ballotLockUtc": "2027-01-08T02:00:00Z",
+      "settlementUtc": "2027-02-08T04:00:00Z",
+      "status": "LOCKED",
+      "marketCount": 8,
+      "lockReceiptPath": "data/locks/grammys-2027-lock.json",
+      "lockSha256": "2c8d6891bf61201d5275592c3e650232a36ec270c750bf848bbcf80ebafa0a4e",
+      "lockedAtUtc": "2026-12-29T07:33:26.655Z",
+      "gitCommitSha": "c1759fecb50577a35629e25d65da48a3c9d8ab48",
+      "preLockCalibration": null,
+      "settlement": null,
+      "simVersion": "1.0.0-dossier",
+      "model": "gemini-3.5-flash-lite",
+      "runs": 100
+    },
+    "bafta-2027": {
+      "eventId": "bafta-2027",
+      "title": "80th British Academy Film Awards (BAFTA)",
+      "shortLabel": "BAFTA",
+      "votingSystem": "plurality",
+      "ballotLockUtc": "2027-02-16T18:00:00Z",
+      "settlementUtc": "2027-02-21T21:00:00Z",
+      "status": "UPCOMING",
+      "marketCount": 12,
+      "lockReceiptPath": null,
+      "lockSha256": null,
+      "lockedAtUtc": null,
+      "gitCommitSha": null,
+      "preLockCalibration": null,
+      "settlement": null
+    },
+    "actor-awards-2027": {
+      "eventId": "actor-awards-2027",
+      "title": "33rd Annual Actor Awards (SAG-AFTRA)",
+      "shortLabel": "Actor Awards",
+      "votingSystem": "plurality",
+      "ballotLockUtc": "2027-02-26T20:00:00Z",
+      "settlementUtc": "2027-03-01T03:00:00Z",
+      "status": "UPCOMING",
+      "marketCount": 10,
+      "lockReceiptPath": null,
+      "lockSha256": null,
+      "lockedAtUtc": null,
+      "gitCommitSha": null,
+      "preLockCalibration": null,
+      "settlement": null
+    },
+    "oscars-2027": {
+      "eventId": "oscars-2027",
+      "title": "99th Academy Awards (Oscars)",
+      "shortLabel": "Oscars",
+      "votingSystem": "preferential_irv",
+      "ballotLockUtc": "2027-03-10T01:00:00Z",
+      "settlementUtc": "2027-03-15T03:30:00Z",
+      "status": "UPCOMING",
+      "marketCount": 23,
+      "lockReceiptPath": null,
+      "lockSha256": null,
+      "lockedAtUtc": null,
+      "gitCommitSha": null,
+      "preLockCalibration": null,
+      "settlement": null
+    }
+  }
+}

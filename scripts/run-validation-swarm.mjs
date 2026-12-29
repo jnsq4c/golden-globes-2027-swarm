@@ -32,6 +32,11 @@ import {
   createGeminiClient,
   generateStructuredJson,
 } from '../shared/gemini-client.mjs';
+import {
+  DEFAULT_EVENT_ID,
+  buildEventDataset,
+  getEventPlugin,
+} from '../events/registry.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
@@ -54,12 +59,18 @@ const HOLDOUT_SEED_START = 1000;
 const HOLDOUT_SEED_COUNT = 50;
 
 function parseCliArgs(argv) {
+  let eventId = DEFAULT_EVENT_ID;
   let sweepPath = null;
   let resumeStageBPath = null;
   let runHoldoutRuns = 0;
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
-    if (arg === '--sweep' && argv[i + 1]) {
+    if (arg === '--event' && argv[i + 1]) {
+      eventId = String(argv[i + 1]);
+      i++;
+    } else if (arg.startsWith('--event=')) {
+      eventId = String(arg.split('=')[1]);
+    } else if (arg === '--sweep' && argv[i + 1]) {
       sweepPath = path.resolve(ROOT, argv[i + 1]);
       i++;
     } else if (arg.startsWith('--sweep=')) {
@@ -80,22 +91,29 @@ function parseCliArgs(argv) {
       );
     }
   }
-  return { sweepPath, resumeStageBPath, runHoldoutRuns };
+  return { eventId, sweepPath, resumeStageBPath, runHoldoutRuns };
 }
 
-function resolveDefaultSweepPath() {
-  const candidates = [
-    path.join(PUBLIC_DATA_DIR, 'sweep_holdout_n50.json'),
-    path.join(PUBLIC_DATA_DIR, 'sweep_v1_2_n100.json'),
-    path.join(PUBLIC_DATA_DIR, 'sweep_v1_2_dev_n20.json'),
-    path.join(PUBLIC_DATA_DIR, 'sweep_v1_2_n20.json'),
-    path.join(PUBLIC_DATA_DIR, 'sweep_v1_1.json'),
-    path.join(PUBLIC_DATA_DIR, 'sweep_v1_0.json'),
-  ];
+function resolveDefaultSweepPath(eventId = DEFAULT_EVENT_ID) {
+  const candidates =
+    eventId === DEFAULT_EVENT_ID
+      ? [
+          path.join(PUBLIC_DATA_DIR, 'sweep_holdout_n50.json'),
+          path.join(PUBLIC_DATA_DIR, 'sweep_v1_2_n100.json'),
+          path.join(PUBLIC_DATA_DIR, 'sweep_v1_2_dev_n20.json'),
+          path.join(PUBLIC_DATA_DIR, 'sweep_v1_2_n20.json'),
+          path.join(PUBLIC_DATA_DIR, 'sweep_v1_1.json'),
+          path.join(PUBLIC_DATA_DIR, 'sweep_v1_0.json'),
+        ]
+      : [
+          path.join(PUBLIC_DATA_DIR, `sweep_${eventId}_holdout_n50.json`),
+          path.join(PUBLIC_DATA_DIR, `sweep_${eventId}_dev_n100.json`),
+          path.join(PUBLIC_DATA_DIR, `sweep_${eventId}_dev_n20.json`),
+        ];
   for (const c of candidates) {
     if (fs.existsSync(c)) return c;
   }
-  throw new Error('No sweep JSON found in public/data/. Run npm run sweep first.');
+  throw new Error(`No sweep JSON found for ${eventId} in public/data/. Run npm run sweep -- --event ${eventId} first.`);
 }
 
 function collectFilesRecursive(dir, exts = new Set(['.js', '.mjs', '.ts', '.tsx'])) {
@@ -112,10 +130,11 @@ function collectFilesRecursive(dir, exts = new Set(['.js', '.mjs', '.ts', '.tsx'
   return out;
 }
 
-/** Programmatic firewall assertion: zero imports of benchmarks/ inside shared/, src/, or scripts/run-sweep.mjs */
+/** Programmatic firewall assertion: zero imports of benchmarks/ inside shared/, events/, src/, or scripts/run-sweep.mjs */
 function checkBenchmarksFirewall() {
   const targets = [
     ...collectFilesRecursive(path.join(ROOT, 'shared')),
+    ...collectFilesRecursive(path.join(ROOT, 'events')),
     ...collectFilesRecursive(path.join(ROOT, 'src')),
     path.join(ROOT, 'scripts', 'run-sweep.mjs'),
   ].filter((p) => fs.existsSync(p));
@@ -762,9 +781,16 @@ function computeCompositeFitness({ groundTruth, sweep, stageA, agentResults }) {
 }
 
 async function main() {
-  const { sweepPath: cliSweep, resumeStageBPath, runHoldoutRuns } = parseCliArgs(
+  const { eventId, sweepPath: cliSweep, resumeStageBPath, runHoldoutRuns } = parseCliArgs(
     process.argv.slice(2)
   );
+  const eventPlugin = getEventPlugin(eventId);
+  const resolvedGroundTruthPath =
+    eventId === DEFAULT_EVENT_ID
+      ? GROUND_TRUTH_PATH
+      : path.join(ROOT, 'benchmarks', `${eventId}-ground-truth.json`);
+  const resolvedReplayDir =
+    eventId === DEFAULT_EVENT_ID ? REPLAY_DIR : path.join(ROOT, 'data', 'replays', eventId);
 
   let sweepPath = resumeStageBPath || cliSweep;
   if (resumeStageBPath) {
@@ -775,14 +801,21 @@ async function main() {
       `[Resume Stage B] Skipping sweep execution; resuming directly from saved JSON: ${path.relative(ROOT, resumeStageBPath)}`
     );
   } else if (runHoldoutRuns > 0) {
-    const holdoutOut = path.join(PUBLIC_DATA_DIR, `sweep_holdout_n${runHoldoutRuns}.json`);
+    const holdoutOut = path.join(
+      PUBLIC_DATA_DIR,
+      eventId === DEFAULT_EVENT_ID
+        ? `sweep_holdout_n${runHoldoutRuns}.json`
+        : `sweep_${eventId}_holdout_n${runHoldoutRuns}.json`
+    );
     console.log(
-      `[Holdout Eval] Running Locked Holdout Seeds (${HOLDOUT_SEED_START}-${HOLDOUT_SEED_START + runHoldoutRuns - 1}, N=${runHoldoutRuns}) via scripts/run-sweep.mjs...`
+      `[Holdout Eval] Running Locked Holdout Seeds (${HOLDOUT_SEED_START}-${HOLDOUT_SEED_START + runHoldoutRuns - 1}, N=${runHoldoutRuns}) for ${eventId} via scripts/run-sweep.mjs...`
     );
     execFileSync(
       process.execPath,
       [
         path.join(ROOT, 'scripts', 'run-sweep.mjs'),
+        '--event',
+        eventId,
         '--seed-split',
         'holdout',
         '--allow-holdout-eval',
@@ -797,23 +830,26 @@ async function main() {
     );
     sweepPath = holdoutOut;
   } else if (!sweepPath) {
-    sweepPath = resolveDefaultSweepPath();
+    sweepPath = resolveDefaultSweepPath(eventId);
   }
 
-  const dataset = JSON.parse(fs.readFileSync(DATASET_PATH, 'utf8'));
-  const groundTruth = JSON.parse(fs.readFileSync(GROUND_TRUTH_PATH, 'utf8'));
+  const dataset =
+    eventId === DEFAULT_EVENT_ID
+      ? JSON.parse(fs.readFileSync(DATASET_PATH, 'utf8'))
+      : buildEventDataset(eventId);
+  const groundTruth = JSON.parse(fs.readFileSync(resolvedGroundTruthPath, 'utf8'));
   const sweep = JSON.parse(fs.readFileSync(sweepPath, 'utf8'));
 
   const replays = dataset.scenarios
-    .map((sc) => path.join(REPLAY_DIR, `${sc.id}.json`))
+    .map((sc) => path.join(resolvedReplayDir, `${sc.id}.json`))
     .filter((p) => fs.existsSync(p))
     .map((p) => JSON.parse(fs.readFileSync(p, 'utf8')));
 
-  console.log(`=== 6-Agent Post-Run Validation Swarm (Blind Cross-Model Judge) ===`);
+  console.log(`=== 6-Agent Post-Run Validation Swarm [${eventPlugin.manifest.shortLabel}] (Blind Cross-Model Judge) ===`);
   console.log(
     `Target Sweep: ${path.relative(ROOT, sweepPath)} (v${sweep.simVersion || '?'}, split=${sweep.seedSplit || 'legacy'}, N=${sweep.runs})`
   );
-  console.log(`Ground Truth: ${path.relative(ROOT, GROUND_TRUTH_PATH)} (post-run firewall)\n`);
+  console.log(`Ground Truth: ${path.relative(ROOT, resolvedGroundTruthPath)} (post-run firewall)\n`);
 
   // Stage A
   const stageA = runStageADeterministic({ dataset, groundTruth, sweep, replays });

@@ -1,0 +1,23 @@
+{
+  "NONE": {
+    "id": "NONE",
+    "shortLabel": "No Shock",
+    "label": "Baseline Scaffold (No Extra Shock)",
+    "headline": null,
+    "promptNote": ""
+  },
+  "GUILD_SURGE": {
+    "id": "GUILD_SURGE",
+    "shortLabel": "Guild Surge",
+    "label": "Late DGA / SAG / BAFTA shortlist consensus wave",
+    "headline": "Jan 13 Flash: Late guild shortlist consensus shifts branch bubble slots",
+    "promptNote": "BREAKING JAN 13 NEWS: Late-breaking guild nomination announcements reinforce frontrunner momentum and squeeze bubble contenders across Actors and Directors branches."
+  },
+  "INTL_PASSION_WAVE": {
+    "id": "INTL_PASSION_WAVE",
+    "shortLabel": "Int'l Passion",
+    "label": "International & European Wing #1 passion surge",
+    "headline": "Jan 14 Flash: International & European Academy wing rallies behind non-English auteurs",
+    "promptNote": "BREAKING JAN 14 NEWS: Strong European and international member turnout boosts high-passion non-English contenders in Director and Best Picture bubble slots."
+  }
+}

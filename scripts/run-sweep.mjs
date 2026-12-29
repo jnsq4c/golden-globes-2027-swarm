@@ -15,6 +15,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   PHASE_DEFINITIONS,
+  VOTING_SYSTEMS,
   buildNeutralRoundPrompt,
   evaluateElectorateBallots,
   generateSyntheticVoters,
@@ -24,6 +25,11 @@ import {
   generateStructuredJson,
   normalizeRoundOutput,
 } from '../shared/gemini-client.mjs';
+import {
+  DEFAULT_EVENT_ID,
+  buildEventDataset,
+  getEventPlugin,
+} from '../events/registry.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
@@ -35,6 +41,7 @@ export const DEV_SEED_RANGE = Object.freeze({ start: 1, end: 200 });
 export const HOLDOUT_SEED_RANGE = Object.freeze({ start: 1000, end: 1049 });
 
 function parseCliArgs(argv) {
+  let eventId = DEFAULT_EVENT_ID;
   let runs = 100;
   let concurrency = 3;
   let seedSplit = 'dev';
@@ -42,20 +49,25 @@ function parseCliArgs(argv) {
   let outPath = null;
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
-    if (arg === '--runs' && argv[i + 1]) {
+    if (arg === '--event' && argv[i + 1]) {
+      eventId = String(argv[i + 1]);
+      i++;
+    } else if (arg.startsWith('--event=')) {
+      eventId = String(arg.split('=')[1]);
+    } else if ((arg === '--runs' || arg === '--n') && argv[i + 1]) {
       runs = Math.max(1, parseInt(argv[i + 1], 10) || 100);
       i++;
-    } else if (arg.startsWith('--runs=')) {
+    } else if (arg.startsWith('--runs=') || arg.startsWith('--n=')) {
       runs = Math.max(1, parseInt(arg.split('=')[1], 10) || 100);
     } else if (arg === '--concurrency' && argv[i + 1]) {
       concurrency = Math.max(1, parseInt(argv[i + 1], 10) || 3);
       i++;
     } else if (arg.startsWith('--concurrency=')) {
       concurrency = Math.max(1, parseInt(arg.split('=')[1], 10) || 3);
-    } else if (arg === '--seed-split' && argv[i + 1]) {
+    } else if ((arg === '--seed-split' || arg === '--seeds') && argv[i + 1]) {
       seedSplit = String(argv[i + 1]).toLowerCase();
       i++;
-    } else if (arg.startsWith('--seed-split=')) {
+    } else if (arg.startsWith('--seed-split=') || arg.startsWith('--seeds=')) {
       seedSplit = String(arg.split('=')[1]).toLowerCase();
     } else if (arg === '--allow-holdout-eval') {
       allowHoldoutEval = true;
@@ -67,7 +79,7 @@ function parseCliArgs(argv) {
     }
   }
   if (seedSplit !== 'dev' && seedSplit !== 'holdout') {
-    throw new Error(`Invalid --seed-split "${seedSplit}". Must be "dev" or "holdout".`);
+    throw new Error(`Invalid --seeds/--seed-split "${seedSplit}". Must be "dev" or "holdout".`);
   }
   if (seedSplit === 'holdout' && !allowHoldoutEval) {
     throw new Error(
@@ -81,10 +93,11 @@ function parseCliArgs(argv) {
       `Requested --runs ${runs} exceeds ${seedSplit} seed split capacity (${range.start}-${range.end}, max=${maxAllowed}).`
     );
   }
-  return { runs, concurrency, seedSplit, range, outPath };
+  return { eventId, runs, concurrency, seedSplit, range, outPath };
 }
 
 const {
+  eventId: EVENT_ID,
   runs: NUM_RUNS,
   concurrency: CONCURRENCY,
   seedSplit: SEED_SPLIT,
@@ -92,7 +105,7 @@ const {
   outPath: CLI_OUT_PATH,
 } = parseCliArgs(process.argv.slice(2));
 const SWEEP_MODEL = 'gemini-3.5-flash-lite';
-const CHECKPOINT_PATH = `/tmp/sweep_v1_2_${SEED_SPLIT}_n${NUM_RUNS}_checkpoint.jsonl`;
+const CHECKPOINT_PATH = `/tmp/sweep_${EVENT_ID}_${SEED_SPLIT}_n${NUM_RUNS}_checkpoint.jsonl`;
 
 function loadCheckpoint() {
   const map = new Map();
@@ -174,7 +187,7 @@ function computeCalibrationVsKalshi(dataset, categoriesMap) {
   };
 }
 
-async function runSingleSeed(ai, dataset, baselineScenario, seedIndex, checkpointMap) {
+async function runSingleSeed(ai, dataset, eventPlugin, baselineScenario, seedIndex, checkpointMap) {
   if (checkpointMap.has(seedIndex)) {
     return checkpointMap.get(seedIndex);
   }
@@ -186,7 +199,8 @@ async function runSingleSeed(ai, dataset, baselineScenario, seedIndex, checkpoin
     strategicConsolidationRate: consolidationRate,
   };
 
-  const finalRoundDef = PHASE_DEFINITIONS[3];
+  const phases = eventPlugin?.electorate?.phases || PHASE_DEFINITIONS;
+  const finalRoundDef = phases[phases.length - 1];
   const basePrompt = buildNeutralRoundPrompt({
     dataset,
     scenario: baselineScenario,
@@ -194,8 +208,9 @@ async function runSingleSeed(ai, dataset, baselineScenario, seedIndex, checkpoin
     priorPublicBuzzOnly: [],
     enableDiscourseLayer: true,
     newsShock: 'NONE',
+    eventPlugin,
   });
-  const seedPrompt = `${basePrompt}\n\nSimulation Seed #${seedIndex + 1} (Independent v1.2 Monte Carlo sample with strategic consolidation prior=${consolidationRate}). Capture realistic ballot-box uncertainty, political/tone polarization, theatrical-vs-streaming debates, and Legacy HFPA institutional anti-stunt skepticism across the 9 journalist blocs without repeating generic consensus.`;
+  const seedPrompt = `${basePrompt}\n\nSimulation Seed #${seedIndex + 1} (Independent Monte Carlo sample with strategic consolidation prior=${consolidationRate}). Capture realistic ballot-box uncertainty across the electorate blocs without repeating generic consensus.`;
 
   const res = await generateStructuredJson({
     ai,
@@ -215,7 +230,7 @@ async function runSingleSeed(ai, dataset, baselineScenario, seedIndex, checkpoin
     llmBlocDeltas[snap.blocId] = snap.categoryDeltas;
   }
 
-  const voters = generateSyntheticVoters(dataset, seed);
+  const voters = generateSyntheticVoters(dataset, seed, eventPlugin);
   const evalRes = evaluateElectorateBallots({
     dataset,
     voters,
@@ -225,16 +240,19 @@ async function runSingleSeed(ai, dataset, baselineScenario, seedIndex, checkpoin
     roundIndex: 3,
     enableDiscourseLayer: true,
     newsShock: 'NONE',
+    eventPlugin,
   });
 
+  const firstCatId = dataset.categories[0]?.id;
   console.log(
-    `  [v1.2 seed ${String(seedIndex + 1).padStart(3, '0')}/${NUM_RUNS}] consol=${consolidationRate.toFixed(2)} | Drama=${evalRes.winners['picture-drama']} | M/C=${evalRes.winners['picture-comedy']} | Dir=${evalRes.winners['director']} | tokens=${res.usage.inputTokens}+${res.usage.outputTokens} ($${res.usage.estimatedCostUsd.toFixed(5)})`
+    `  [${EVENT_ID} seed ${String(seedIndex + 1).padStart(3, '0')}/${NUM_RUNS}] consol=${consolidationRate.toFixed(2)} | ${firstCatId}=${evalRes.winners[firstCatId]} | tokens=${res.usage.inputTokens}+${res.usage.outputTokens} ($${res.usage.estimatedCostUsd.toFixed(5)})`
   );
 
   const result = {
     seed,
     consolidationRate,
     winners: evalRes.winners,
+    nominatedByCategory: evalRes.nominatedByCategory || {},
     categoryShares: evalRes.categoryShares,
     blocSnapshots,
     usage: res.usage,
@@ -244,27 +262,33 @@ async function runSingleSeed(ai, dataset, baselineScenario, seedIndex, checkpoin
 }
 
 async function main() {
-  const dataset = JSON.parse(fs.readFileSync(DATASET_PATH, 'utf8'));
+  const eventPlugin = getEventPlugin(EVENT_ID);
+  const dataset =
+    EVENT_ID === DEFAULT_EVENT_ID
+      ? JSON.parse(fs.readFileSync(DATASET_PATH, 'utf8'))
+      : buildEventDataset(EVENT_ID);
   const baselineScenario = dataset.scenarios[0];
   const ai = createGeminiClient();
   const checkpointMap = loadCheckpoint();
 
   const v10Path = path.join(PUBLIC_DATA_DIR, 'sweep_v1_0.json');
   const v11Path = path.join(PUBLIC_DATA_DIR, 'sweep_v1_1.json');
-  const v10Benchmark = fs.existsSync(v10Path)
-    ? JSON.parse(fs.readFileSync(v10Path, 'utf8'))
-    : null;
-  const v11Benchmark = fs.existsSync(v11Path)
-    ? JSON.parse(fs.readFileSync(v11Path, 'utf8'))
-    : null;
+  const v10Benchmark =
+    EVENT_ID === DEFAULT_EVENT_ID && fs.existsSync(v10Path)
+      ? JSON.parse(fs.readFileSync(v10Path, 'utf8'))
+      : null;
+  const v11Benchmark =
+    EVENT_ID === DEFAULT_EVENT_ID && fs.existsSync(v11Path)
+      ? JSON.parse(fs.readFileSync(v11Path, 'utf8'))
+      : null;
 
   console.log(
-    `Starting v1.2.0 N=${NUM_RUNS} De-Biased Monte Carlo Sweep (Orthogonalized + Saturated Discourse Layer ON) on ${SWEEP_MODEL} (concurrency=${CONCURRENCY}, resumed=${checkpointMap.size}/${NUM_RUNS})...\n`
+    `Starting ${EVENT_ID} N=${NUM_RUNS} De-Biased Monte Carlo Sweep on ${SWEEP_MODEL} (split=${SEED_SPLIT}, concurrency=${CONCURRENCY}, resumed=${checkpointMap.size}/${NUM_RUNS})...\n`
   );
 
   const seedIndices = Array.from({ length: NUM_RUNS }, (_, i) => i);
   const runs = await runPool(seedIndices, CONCURRENCY, (idx) =>
-    runSingleSeed(ai, dataset, baselineScenario, idx, checkpointMap)
+    runSingleSeed(ai, dataset, eventPlugin, baselineScenario, idx, checkpointMap)
   );
 
   let totalInputTokens = 0;
@@ -278,13 +302,21 @@ async function main() {
 
   const categoriesOut = {};
   for (const cat of dataset.categories) {
+    const votingSystem = cat.votingSystem || eventPlugin.manifest.votingSystem;
     const winCounts = Object.fromEntries(cat.nominees.map((n) => [n.id, 0]));
     const shareSums = Object.fromEntries(cat.nominees.map((n) => [n.id, 0]));
 
     for (const r of runs) {
-      winCounts[r.winners[cat.id]] += 1;
+      if (votingSystem === VOTING_SYSTEMS.NOMINATION_SLATE) {
+        const nomIds = r.nominatedByCategory?.[cat.id] || [];
+        for (const id of nomIds) {
+          if (id in winCounts) winCounts[id] += 1;
+        }
+      } else {
+        winCounts[r.winners[cat.id]] += 1;
+      }
       for (const nom of cat.nominees) {
-        shareSums[nom.id] += r.categoryShares[cat.id][nom.id] || 0;
+        shareSums[nom.id] += r.categoryShares[cat.id]?.[nom.id] || 0;
       }
     }
 
@@ -298,16 +330,18 @@ async function main() {
       winPct[nom.id] = wp;
       avgVoteSharePct[nom.id] = avs;
 
-      const delta = Number((wp - nom.kalshi).toFixed(1));
-      if (!topEdge || Math.abs(delta) > Math.abs(topEdge.deltaVsKalshi)) {
-        topEdge = {
-          nomineeId: nom.id,
-          nomineeName: nom.name,
-          swarmPct: wp,
-          kalshiPct: nom.kalshi,
-          polymarketPct: nom.polymarket,
-          deltaVsKalshi: delta,
-        };
+      if (typeof nom.kalshi === 'number') {
+        const delta = Number((wp - nom.kalshi).toFixed(1));
+        if (!topEdge || Math.abs(delta) > Math.abs(topEdge.deltaVsKalshi)) {
+          topEdge = {
+            nomineeId: nom.id,
+            nomineeName: nom.name,
+            swarmPct: wp,
+            kalshiPct: nom.kalshi,
+            polymarketPct: nom.polymarket ?? null,
+            deltaVsKalshi: delta,
+          };
+        }
       }
     }
 
@@ -318,15 +352,16 @@ async function main() {
     };
   }
 
-  const calibrationV12 = computeCalibrationVsKalshi(dataset, categoriesOut);
-  const calibrationV10 = v10Benchmark
-    ? computeCalibrationVsKalshi(dataset, v10Benchmark.categories)
-    : null;
-  const calibrationV11 = v11Benchmark
-    ? computeCalibrationVsKalshi(dataset, v11Benchmark.categories)
-    : null;
+  const hasKalshi = dataset.categories.every((c) =>
+    c.nominees.every((n) => typeof n.kalshi === 'number')
+  );
+  const calibrationV12 = hasKalshi ? computeCalibrationVsKalshi(dataset, categoriesOut) : null;
+  const calibrationV10 =
+    hasKalshi && v10Benchmark ? computeCalibrationVsKalshi(dataset, v10Benchmark.categories) : null;
+  const calibrationV11 =
+    hasKalshi && v11Benchmark ? computeCalibrationVsKalshi(dataset, v11Benchmark.categories) : null;
 
-  // Collect sharpest private ballot-reasoning quotes across the v1.2 sweep
+  // Collect sharpest private ballot-reasoning quotes across the sweep
   const blocNameMap = Object.fromEntries(dataset.blocs.map((b) => [b.id, b.name]));
   const sharpestPrivateQuotes = [];
   const pickedBlocs = new Set();
@@ -341,17 +376,18 @@ async function main() {
         sharpestPrivateQuotes.push({
           blocId: snap.blocId,
           blocName: blocNameMap[snap.blocId] || snap.blocId,
-          category: 'Full Ballot (v1.2 Private KPMG Confession)',
+          category: 'Full Ballot (Private Confession)',
           quote: snap.privateSecretBallot,
         });
       }
     }
-    if (sharpestPrivateQuotes.length >= 9) break;
+    if (sharpestPrivateQuotes.length >= dataset.blocs.length) break;
   }
 
   const benchmark = {
     generatedAt: new Date().toISOString(),
-    simVersion: '1.2.0',
+    eventId: EVENT_ID,
+    simVersion: eventPlugin.manifest.activeVersion || '1.2.0',
     seedSplit: SEED_SPLIT,
     seedRange: [SEED_RANGE.start, SEED_RANGE.start + NUM_RUNS - 1],
     enableDiscourseLayer: true,
@@ -372,17 +408,16 @@ async function main() {
   fs.mkdirSync(PUBLIC_DATA_DIR, { recursive: true });
   fs.mkdirSync(BENCH_DIR, { recursive: true });
 
-  const v12PublicPath =
-    CLI_OUT_PATH ||
-    path.join(
-      PUBLIC_DATA_DIR,
-      SEED_SPLIT === 'holdout'
+  const defaultOutFile =
+    EVENT_ID === DEFAULT_EVENT_ID
+      ? SEED_SPLIT === 'holdout'
         ? `sweep_holdout_n${NUM_RUNS}.json`
         : `sweep_v1_2_dev_n${NUM_RUNS}.json`
-    );
+      : `sweep_${EVENT_ID}_${SEED_SPLIT}_n${NUM_RUNS}.json`;
+  const v12PublicPath = CLI_OUT_PATH || path.join(PUBLIC_DATA_DIR, defaultOutFile);
   const benchPath = path.join(BENCH_DIR, 'sweep-results.json');
   fs.writeFileSync(v12PublicPath, JSON.stringify(benchmark, null, 2) + '\n', 'utf8');
-  if (SEED_SPLIT === 'dev') {
+  if (SEED_SPLIT === 'dev' && EVENT_ID === DEFAULT_EVENT_ID) {
     fs.writeFileSync(benchPath, JSON.stringify(benchmark, null, 2) + '\n', 'utf8');
   }
   if (fs.existsSync(CHECKPOINT_PATH)) {

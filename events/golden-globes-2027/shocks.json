@@ -1,0 +1,37 @@
+{
+  "NONE": {
+    "id": "NONE",
+    "shortLabel": "No Shock (v1.2)",
+    "label": "Baseline v1.2 (No Extra Shock)",
+    "headline": null,
+    "promptNote": ""
+  },
+  "CRUISE_CONFIRMS": {
+    "id": "CRUISE_CONFIRMS",
+    "shortLabel": "Cruise Confirms",
+    "label": "Tom Cruise confirms Beverly Hilton attendance",
+    "headline": "Dec 27 Flash: Tom Cruise confirms Beverly Hilton return, polarizing old-guard vs. pop blocs",
+    "promptNote": "BREAKING DEC 27 NEWS: Tom Cruise has formally confirmed he will attend the January 10 Beverly Hilton ceremony for the first time since returning his trophies in 2021. Entertainment trades buzz about red-carpet reconciliation, while legacy press and European critics bristle at perceived Penske ratings choreography."
+  },
+  "CHILE_OPED_BACKLASH": {
+    "id": "CHILE_OPED_BACKLASH",
+    "shortLabel": "Chile Op-Ed",
+    "label": "Viral LatAm op-ed slams Wild Horse Nine as CIA tourism",
+    "headline": "Dec 27 Flash: Viral Ibero-American op-ed slams Wild Horse Nine as glib 1973 CIA tourism",
+    "promptNote": "BREAKING DEC 27 NEWS: A widely circulated op-ed across Spanish, Chilean, and Argentinian film journals criticizes Wild Horse Nine as glib \"CIA tourism\" around the 1973 Chilean coup, igniting intense debate among Ibero-American and European critics."
+  },
+  "THEATRICAL_MANIFESTO": {
+    "id": "THEATRICAL_MANIFESTO",
+    "shortLabel": "IMAX Manifesto",
+    "label": "Major European directors publish pro-IMAX open letter",
+    "headline": "Dec 27 Flash: European auteurs publish pro-IMAX theatrical manifesto ahead of ballot lock",
+    "promptNote": "BREAKING DEC 27 NEWS: A coalition of prominent European directors publishes an open letter defending theatrical IMAX exhibition against direct-to-streaming holiday drops, sharpening the cinema-vs-streaming proxy debate among European, UK, and legacy voters."
+  },
+  "MELODRAMA_PILEON": {
+    "id": "MELODRAMA_PILEON",
+    "shortLabel": "Runtime Pile-On",
+    "label": "Critics' backlash trends against La bola negra runtime",
+    "headline": "Dec 27 Flash: Formalist critics pile on La bola negra over 159-minute maximalist fatigue",
+    "promptNote": "BREAKING DEC 27 NEWS: Influential European and UK critics spark a late-December backlash arguing La bola negra suffers from 159-minute maximalist melodrama excess, triggering fierce defensive solidarity from Ibero-American and queer-cinema correspondents."
+  }
+}

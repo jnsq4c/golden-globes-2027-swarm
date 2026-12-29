@@ -1,0 +1,142 @@
+{
+  "eventId": "grammys-2027",
+  "status": "SCAFFOLD",
+  "electorateSize": 200,
+  "electorateReported": "~13,000 Recording Academy voting members",
+  "outletPrefixes": [
+    "Studio",
+    "Track",
+    "Vinyl",
+    "Session",
+    "Mix",
+    "Master"
+  ],
+  "phases": [
+    {
+      "roundNumber": 1,
+      "phaseName": "Final Ballots Open",
+      "dateLabel": "Dec 12, 2026",
+      "defaultHeadline": "Recording Academy opens final voting portal across General Field & genre ballots"
+    },
+    {
+      "roundNumber": 2,
+      "phaseName": "FYC Showcase Wave",
+      "dateLabel": "Dec 20, 2026",
+      "defaultHeadline": "Label listening sessions and craft-branch endorsements shape AOTY vs. ROTY split"
+    },
+    {
+      "roundNumber": 3,
+      "phaseName": "Genre Coalition Pivot",
+      "dateLabel": "Dec 30, 2026",
+      "defaultHeadline": "Pop, Hip-Hop/R&B, Country & Producers/Engineers weigh career arcs vs. cultural ubiquity"
+    },
+    {
+      "roundNumber": 4,
+      "phaseName": "Deloitte Ballot Lock",
+      "dateLabel": "Jan 4, 2027 · 6 PM PT",
+      "defaultHeadline": "Deloitte seals final Recording Academy ballots ahead of Feb 7 ceremony"
+    }
+  ],
+  "blocs": [
+    {
+      "id": "BLOC_POP_MAINSTREAM",
+      "genre": "pop",
+      "name": "Pop & Mainstream Commercial",
+      "shortName": "Pop / Mainstream",
+      "share": 24,
+      "voterCount": 48,
+      "color": "#E89B3C",
+      "regions": ["Los Angeles", "New York", "London"],
+      "fycSusceptibility": 0.85,
+      "neutralDescriptor": "Mainstream pop songwriters, vocalists, and commercial label voters who prioritize chart ubiquity, cultural monoculture impact, and polished pop-craft hooks.",
+      "publicBeat": "Billboard Hot 100 dominance, touring scale, and pop vocal production",
+      "archetypePrior": "Strong floor for blockbuster pop albums and viral Record of the Year contenders"
+    },
+    {
+      "id": "BLOC_HIPHOP_RNB",
+      "genre": "hiphop_rnb",
+      "name": "Hip-Hop, Rap & R&B Wing",
+      "shortName": "Hip-Hop & R&B",
+      "share": 18,
+      "voterCount": 36,
+      "color": "#E06D73",
+      "regions": ["Atlanta", "Los Angeles", "New York", "Chicago"],
+      "fycSusceptibility": 0.62,
+      "neutralDescriptor": "Recording Academy Hip-Hop, Rap, and Contemporary R&B voters who champion lyrical ambition, sonic innovation, and overdue General Field recognition for Black music.",
+      "publicBeat": "Rap/R&B album artistry, beatmaking innovation, and cultural resonance",
+      "archetypePrior": "Coalesces behind unified Hip-Hop/R&B AOTY/ROTY standard-bearers when genre split is low"
+    },
+    {
+      "id": "BLOC_INDIE_ALT",
+      "genre": "indie_alt",
+      "name": "Indie, Alternative & Rock",
+      "shortName": "Indie & Alt",
+      "share": 16,
+      "voterCount": 32,
+      "color": "#5CA8D6",
+      "regions": ["Brooklyn", "Los Angeles", "London", "Portland"],
+      "fycSusceptibility": 0.32,
+      "neutralDescriptor": "Alternative, indie, and rock musicians who prize album-length cohesion, critical acclaim, live instrumentation, and anti-commercial songwriting craft.",
+      "publicBeat": "Critics' year-end lists, album cohesion, and independent songwriting",
+      "archetypePrior": "Resistant to major-label FYC blitzes; strong driver of Best New Artist & Song of the Year dark horses"
+    },
+    {
+      "id": "BLOC_COUNTRY_AMERICANA",
+      "genre": "country",
+      "name": "Country, Nashville & Americana",
+      "shortName": "Country / Americana",
+      "share": 14,
+      "voterCount": 28,
+      "color": "#D4AF37",
+      "regions": ["Nashville", "Austin", "Los Angeles"],
+      "fycSusceptibility": 0.58,
+      "neutralDescriptor": "Nashville chapter and Americana songwriters/musicians who vote cohesively as a disciplined bloc on narrative songwriting, vocal authenticity, and roots craftsmanship.",
+      "publicBeat": "Nashville songwriting craft, Americana crossover, and vocal authenticity",
+      "archetypePrior": "High discipline and low vote-splitting when a single Country/Americana contender enters the General Field"
+    },
+    {
+      "id": "BLOC_PRODUCERS_ENG",
+      "genre": "producers_engineers",
+      "name": "Producers & Engineers Wing",
+      "shortName": "Producers & Eng.",
+      "share": 16,
+      "voterCount": 32,
+      "color": "#64C49B",
+      "regions": ["Los Angeles", "Nashville", "New York", "London"],
+      "fycSusceptibility": 0.42,
+      "neutralDescriptor": "Recording Academy Producers & Engineers Wing who weigh sonic architecture, analog/spatial mixing, arrangement sophistication, and studio musicianship in AOTY and ROTY.",
+      "publicBeat": "Sonic fidelity, production architecture, and studio engineering craft",
+      "archetypePrior": "Frequently separates Record of the Year (production craft) from Song of the Year (pure songwriting)"
+    },
+    {
+      "id": "BLOC_GLOBAL_UK",
+      "genre": "global_uk",
+      "name": "Global, Latin & UK Chapters",
+      "shortName": "Global & UK",
+      "share": 12,
+      "voterCount": 24,
+      "color": "#8E9BE2",
+      "regions": ["London", "Miami", "Mexico City", "Seoul", "Lagos"],
+      "fycSusceptibility": 0.54,
+      "neutralDescriptor": "International, Latin, Afrobeats, K-Pop, and UK Recording Academy voters expanding the Academy's global footprint and rewarding boundary-crossing international releases.",
+      "publicBeat": "Global streaming crossover, UK/BRIT momentum, and Latin/international breakthroughs",
+      "archetypePrior": "Lifts globally resonant artists and bilingual/international breakthroughs in General Field"
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "baseline-consensus",
+      "label": "Baseline Academy Consensus",
+      "shortLabel": "Baseline",
+      "description": "Balanced Recording Academy final voting across the Big 4 + genre categories: moderate pop vote-splitting and standard Producers & Engineers craft influence.",
+      "neutralPromptContext": "It is January 2, 2027, 48 hours before Deloitte locks 69th Annual Grammy Awards final ballots. Recording Academy members are finalizing their General Field and genre votes.",
+      "params": {
+        "strategicConsolidationRate": 0.48,
+        "precursorWeight": 1.0,
+        "fycBoost": 1.0,
+        "blocShockSigma": 0.38,
+        "repeatFilmPenalty": 0.42
+      }
+    }
+  ]
+}

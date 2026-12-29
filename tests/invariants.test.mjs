@@ -15,25 +15,32 @@ import {
   BLOC_AFFINITIES,
   NEWS_SHOCKS,
   PHASE_DEFINITIONS,
+  VOTING_SYSTEMS,
   buildNeutralRoundPrompt,
   computeScenarioWinProbs,
   createRng,
   evaluateElectorateBallots,
   generateSyntheticVoters,
   randomNormal,
+  tallyPreferentialIrv,
 } from '../shared/sim-core.mjs';
+import {
+  buildEventDataset,
+  getEventPlugin,
+  listConfiguredPlugins,
+} from '../events/registry.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
 const DATASET = JSON.parse(
   fs.readFileSync(path.join(ROOT, 'data', 'globes2027.json'), 'utf8')
 );
-const SIM_CORE_SRC = fs.readFileSync(
-  path.join(ROOT, 'shared', 'sim-core.mjs'),
+const GG_MECHANICS_SRC = fs.readFileSync(
+  path.join(ROOT, 'events', 'golden-globes-2027', 'mechanics.mjs'),
   'utf8'
 );
 
-function collectCodeFiles(dir, exts = new Set(['.js', '.mjs', '.ts', '.tsx'])) {
+function collectCodeFiles(dir, exts = new Set(['.js', '.mjs', '.ts', '.tsx', '.json'])) {
   const out = [];
   if (!fs.existsSync(dir)) return out;
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -89,29 +96,47 @@ test('Math Invariant 1: Zero-mean shock & latent symmetry across seeds', () => {
   );
 });
 
-test('Math Invariant 2: Per-category win probabilities sum to 1.0 ± 0.001', () => {
-  const baseline = DATASET.scenarios[0];
-  const winProbs = computeScenarioWinProbs({
-    dataset: DATASET,
-    scenarioParams: baseline.params,
-    baseSeed: 1,
-    trials: 100,
-    enableDiscourseLayer: true,
-    newsShock: 'NONE',
-  });
+test('Math Invariant 2: Probability sums across all registered events (plurality = 1.0, nomination_slate = K)', () => {
+  const plugins = listConfiguredPlugins();
+  assert.ok(plugins.length >= 3, 'Expected at least 3 configured event plugins');
 
-  for (const cat of DATASET.categories) {
-    const catMap = winProbs[cat.id];
-    assert.ok(catMap, `Missing winProbs for category ${cat.id}`);
-    const totalProb = Object.values(catMap).reduce((acc, pct) => acc + pct / 100, 0);
-    assert.ok(
-      Math.abs(totalProb - 1.0) <= 0.001,
-      `Category ${cat.id} win probabilities sum to ${totalProb.toFixed(6)} (expected 1.0 ± 0.001)`
-    );
+  for (const plugin of plugins) {
+    const dataset =
+      plugin.id === 'golden-globes-2027' ? DATASET : buildEventDataset(plugin.id);
+    const baseline = dataset.scenarios[0];
+    const winProbs = computeScenarioWinProbs({
+      dataset,
+      scenarioParams: baseline.params,
+      baseSeed: 1,
+      trials: 100,
+      enableDiscourseLayer: true,
+      newsShock: 'NONE',
+      eventPlugin: plugin,
+    });
+
+    for (const cat of dataset.categories) {
+      const votingSystem = cat.votingSystem || plugin.manifest.votingSystem;
+      const catMap = winProbs[cat.id];
+      assert.ok(catMap, `Missing winProbs for ${plugin.id}:${cat.id}`);
+      const totalProb = Object.values(catMap).reduce((acc, pct) => acc + pct / 100, 0);
+
+      if (votingSystem === VOTING_SYSTEMS.NOMINATION_SLATE) {
+        const expectedSlots = cat.nominationSlots || 5;
+        assert.ok(
+          Math.abs(totalProb - expectedSlots) <= 0.02,
+          `[${plugin.id}:${cat.id}] nomination_slate expected slot sum=${expectedSlots} ± 0.02, got ${totalProb.toFixed(4)}`
+        );
+      } else {
+        assert.ok(
+          Math.abs(totalProb - 1.0) <= 0.001,
+          `[${plugin.id}:${cat.id}] ${votingSystem} probabilities sum to ${totalProb.toFixed(6)} (expected 1.0 ± 0.001)`
+        );
+      }
+    }
   }
 });
 
-test('Math Invariant 3: Monotonic directional response to Inject News Shock toggles', () => {
+test('Math Invariant 3: Monotonic directional response to Inject News Shock toggles (Golden Globes)', () => {
   const baseline = DATASET.scenarios[0];
   const baseProbs = computeScenarioWinProbs({
     dataset: DATASET,
@@ -131,11 +156,10 @@ test('Math Invariant 3: Monotonic directional response to Inject News Shock togg
     enableDiscourseLayer: true,
     newsShock: 'CHILE_OPED_BACKLASH',
   });
-  const whnBase = baseProbs['picture-comedy']['wild-horse-nine'];
-  const whnChile = chileProbs['picture-comedy']['wild-horse-nine'];
   assert.ok(
-    whnChile < whnBase,
-    `CHILE_OPED_BACKLASH must reduce Wild Horse Nine (${whnChile}% vs baseline ${whnBase}%)`
+    chileProbs['picture-comedy']['wild-horse-nine'] <
+      baseProbs['picture-comedy']['wild-horse-nine'],
+    'CHILE_OPED_BACKLASH must reduce Wild Horse Nine'
   );
 
   // THEATRICAL_MANIFESTO must lift The Odyssey in picture-drama
@@ -147,11 +171,9 @@ test('Math Invariant 3: Monotonic directional response to Inject News Shock togg
     enableDiscourseLayer: true,
     newsShock: 'THEATRICAL_MANIFESTO',
   });
-  const odyBase = baseProbs['picture-drama']['the-odyssey'];
-  const odyImax = imaxProbs['picture-drama']['the-odyssey'];
   assert.ok(
-    odyImax > odyBase,
-    `THEATRICAL_MANIFESTO must lift The Odyssey (${odyImax}% vs baseline ${odyBase}%)`
+    imaxProbs['picture-drama']['the-odyssey'] > baseProbs['picture-drama']['the-odyssey'],
+    'THEATRICAL_MANIFESTO must lift The Odyssey'
   );
 
   // MELODRAMA_PILEON must reduce La bola negra in picture-drama
@@ -163,16 +185,98 @@ test('Math Invariant 3: Monotonic directional response to Inject News Shock togg
     enableDiscourseLayer: true,
     newsShock: 'MELODRAMA_PILEON',
   });
-  const lbnBase = baseProbs['picture-drama']['la-bola-negra'];
-  const lbnPileon = pileonProbs['picture-drama']['la-bola-negra'];
   assert.ok(
-    lbnPileon < lbnBase,
-    `MELODRAMA_PILEON must reduce La bola negra (${lbnPileon}% vs baseline ${lbnBase}%)`
+    pileonProbs['picture-drama']['la-bola-negra'] < baseProbs['picture-drama']['la-bola-negra'],
+    'MELODRAMA_PILEON must reduce La bola negra'
   );
 });
 
-test('Firewall Invariant 1: Zero imports/references of benchmarks/ in sim & app code', () => {
+test('Math Invariant 4: Strict preferential_irv round-elimination vote conservation & majority guarantee', () => {
+  // 1. Direct deterministic IRV verification: Condorcet/consensus candidate B wins via runoff
+  //    even though A leads Round 1 (40% A, 35% B, 25% C -> C eliminated, transfers to B -> B wins 60%)
+  const nomineeIds = ['cand-a', 'cand-b', 'cand-c'];
+  const ballots = [
+    ...Array.from({ length: 40 }, () => ['cand-a', 'cand-c', 'cand-b']),
+    ...Array.from({ length: 35 }, () => ['cand-b', 'cand-c', 'cand-a']),
+    ...Array.from({ length: 25 }, () => ['cand-c', 'cand-b', 'cand-a']),
+  ];
+  const irv = tallyPreferentialIrv({ nomineeIds, rankedBallots: ballots });
+  assert.equal(irv.winnerId, 'cand-b', 'Expected cand-b to win IRV runoff after cand-c elimination');
+  assert.equal(irv.rounds.length, 2, 'Expected exactly 2 IRV rounds');
+  assert.equal(irv.rounds[0].eliminatedId, 'cand-c');
+  assert.equal(irv.rounds[0].redistributedVotes, 25);
+
+  // Verify strict vote conservation at every single IRV round
+  for (let i = 0; i < irv.rounds.length; i++) {
+    const r = irv.rounds[i];
+    const sumVotes = Object.values(r.voteCounts).reduce((a, b) => a + b, 0);
+    assert.equal(
+      sumVotes,
+      ballots.length,
+      `IRV round ${r.round} violated vote conservation (${sumVotes} !== ${ballots.length})`
+    );
+    if (i > 0) {
+      assert.equal(
+        r.activeContenders.length,
+        irv.rounds[i - 1].activeContenders.length - 1,
+        'Each non-final IRV round must eliminate exactly 1 contender'
+      );
+    }
+  }
+  const finalRound = irv.rounds[irv.rounds.length - 1];
+  assert.equal(finalRound.majorityReached, true);
+  assert.ok(
+    finalRound.voteCounts[irv.winnerId] > finalRound.totalVotes / 2,
+    'IRV final winner must hold >50% majority'
+  );
+
+  // 2. End-to-end engine IRV rollout (simulating Oscars Best Picture preferential ballot)
+  const oscarNomsPlugin = getEventPlugin('oscar-noms-2027');
+  const oscarDataset = buildEventDataset('oscar-noms-2027');
+  const irvDataset = {
+    ...oscarDataset,
+    categories: [
+      {
+        ...oscarDataset.categories[0],
+        votingSystem: VOTING_SYSTEMS.PREFERENTIAL_IRV,
+      },
+    ],
+  };
+  const voters = generateSyntheticVoters(irvDataset, 77, oscarNomsPlugin);
+  const evalRes = evaluateElectorateBallots({
+    dataset: irvDataset,
+    voters,
+    scenarioParams: irvDataset.scenarios[0].params,
+    seed: 77,
+    roundIndex: 3,
+    eventPlugin: oscarNomsPlugin,
+  });
+  const telemetry = evalRes.irvTelemetry[irvDataset.categories[0].id];
+  assert.ok(telemetry && telemetry.rounds.length >= 1, 'Expected IRV round telemetry');
+  for (const r of telemetry.rounds) {
+    const sum = Object.values(r.voteCounts).reduce((a, b) => a + b, 0);
+    assert.equal(sum, voters.length, `Engine IRV round ${r.round} violated vote conservation`);
+  }
+  const winProbsIrv = computeScenarioWinProbs({
+    dataset: irvDataset,
+    scenarioParams: irvDataset.scenarios[0].params,
+    baseSeed: 50,
+    trials: 40,
+    eventPlugin: oscarNomsPlugin,
+  });
+  const irvSum = Object.values(winProbsIrv[irvDataset.categories[0].id]).reduce(
+    (acc, pct) => acc + pct / 100,
+    0
+  );
+  assert.ok(
+    Math.abs(irvSum - 1.0) <= 0.001,
+    `IRV win probabilities must sum to 1.0 ± 0.001, got ${irvSum.toFixed(6)}`
+  );
+});
+
+test('Firewall Invariant 1: Zero imports/references of benchmarks/ in events/, shared/, src/, and run-sweep.mjs', () => {
   const targets = [
+    ...collectCodeFiles(path.join(ROOT, 'events')),
     ...collectCodeFiles(path.join(ROOT, 'shared')),
     ...collectCodeFiles(path.join(ROOT, 'src')),
     path.join(ROOT, 'scripts', 'run-sweep.mjs'),
@@ -195,27 +299,34 @@ test('Firewall Invariant 1: Zero imports/references of benchmarks/ in sim & app 
   }
 });
 
-test('Firewall Invariant 2: Zero market odds terms in any neutral prompt permutation', () => {
+test('Firewall Invariant 2: Zero market odds terms in any neutral prompt across all registered events', () => {
   const forbiddenTerms = ['kalshi', 'polymarket', 'gold derby'];
-  const shockIds = Object.keys(NEWS_SHOCKS);
 
-  for (const scenario of DATASET.scenarios) {
-    for (const roundDef of PHASE_DEFINITIONS) {
-      for (const shockId of shockIds) {
-        const prompt = buildNeutralRoundPrompt({
-          dataset: DATASET,
-          scenario,
-          roundDef,
-          priorPublicBuzzOnly: [],
-          enableDiscourseLayer: true,
-          newsShock: shockId,
-        }).toLowerCase();
+  for (const plugin of listConfiguredPlugins()) {
+    const dataset =
+      plugin.id === 'golden-globes-2027' ? DATASET : buildEventDataset(plugin.id);
+    const phases = plugin.electorate.phases || PHASE_DEFINITIONS;
+    const shockIds = Object.keys(plugin.shocks || NEWS_SHOCKS);
 
-        for (const term of forbiddenTerms) {
-          assert.ok(
-            !prompt.includes(term),
-            `Market leak "${term}" detected in prompt (${scenario.id}, R${roundDef.roundNumber}, ${shockId})`
-          );
+    for (const scenario of dataset.scenarios) {
+      for (const roundDef of phases) {
+        for (const shockId of shockIds) {
+          const prompt = buildNeutralRoundPrompt({
+            dataset,
+            scenario,
+            roundDef,
+            priorPublicBuzzOnly: [],
+            enableDiscourseLayer: true,
+            newsShock: shockId,
+            eventPlugin: plugin,
+          }).toLowerCase();
+
+          for (const term of forbiddenTerms) {
+            assert.ok(
+              !prompt.includes(term),
+              `Market leak "${term}" detected in prompt (${plugin.id}, ${scenario.id}, R${roundDef.roundNumber}, ${shockId})`
+            );
+          }
         }
       }
     }
@@ -247,7 +358,6 @@ test('Prose-vs.-Code Sign Invariant: BLOC_03 prompt framing aligns with negative
   const bloc03 = DATASET.blocs.find((b) => b.id === 'BLOC_03');
   assert.ok(bloc03, 'BLOC_03 must exist in globes2027.json');
 
-  // 1. Prompt prose must express cynicism/rejection toward Tom Cruise / Penske stunts
   const descriptor = bloc03.neutralDescriptor.toLowerCase();
   assert.ok(
     descriptor.includes('cynicism') && descriptor.includes('tom cruise') && descriptor.includes('rejecting'),
@@ -267,21 +377,22 @@ test('Prose-vs.-Code Sign Invariant: BLOC_03 prompt framing aligns with negative
     'Neutral prompt discourseSection must reflect BLOC_03 anti-stunt cynicism'
   );
 
-  // 2. Quantitative code signs for BLOC_03 must be negative on Tom Cruise & anti-stunt targets
   assert.ok(
     (BLOC_AFFINITIES.BLOC_03?.['tom-cruise'] ?? 0) < 0,
     'BLOC_AFFINITIES.BLOC_03["tom-cruise"] must be negative'
   );
-  const antiStuntMatch = SIM_CORE_SRC.match(
+  const antiStuntMatch = GG_MECHANICS_SRC.match(
     /antiStuntPenalties\s*:\s*\{[\s\S]*?BLOC_03\s*:\s*\{[\s\S]*?'tom-cruise'\s*:\s*(-?\d+(?:\.\d+)?)/
   );
-  assert.ok(antiStuntMatch, 'Could not locate antiStuntPenalties.BLOC_03["tom-cruise"] in sim-core.mjs');
+  assert.ok(
+    antiStuntMatch,
+    'Could not locate antiStuntPenalties.BLOC_03["tom-cruise"] in events/golden-globes-2027/mechanics.mjs'
+  );
   assert.ok(
     Number(antiStuntMatch[1]) < 0,
     `antiStuntPenalties.BLOC_03["tom-cruise"] must be negative, got ${antiStuntMatch[1]}`
   );
 
-  // 3. Behavioral check: BLOC_03 Tom Cruise votes must not increase when Discourse Layer is enabled
   let cruiseVotesOn = 0;
   let cruiseVotesOff = 0;
   for (let seed = 1; seed <= 40; seed++) {

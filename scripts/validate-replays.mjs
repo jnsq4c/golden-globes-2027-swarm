@@ -18,11 +18,33 @@ import {
   buildNeutralRoundPrompt,
   hashString,
 } from '../shared/sim-core.mjs';
+import {
+  DEFAULT_EVENT_ID,
+  buildEventDataset,
+  getEventPlugin,
+} from '../events/registry.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
+
+function parseEventArg(argv) {
+  let eventId = DEFAULT_EVENT_ID;
+  for (let i = 0; i < argv.length; i++) {
+    if (argv[i] === '--event' && argv[i + 1]) {
+      eventId = argv[++i];
+    } else if (argv[i].startsWith('--event=')) {
+      eventId = argv[i].split('=')[1];
+    }
+  }
+  return eventId;
+}
+
+const EVENT_ID = parseEventArg(process.argv.slice(2));
 const DATASET_PATH = path.join(ROOT, 'data', 'globes2027.json');
-const REPLAY_DIR = path.join(ROOT, 'data', 'replays');
+const REPLAY_DIR =
+  EVENT_ID === DEFAULT_EVENT_ID
+    ? path.join(ROOT, 'data', 'replays')
+    : path.join(ROOT, 'data', 'replays', EVENT_ID);
 
 function assert(condition, message) {
   if (!condition) {
@@ -36,7 +58,7 @@ function buildTitleStripper(dataset) {
   for (const cat of dataset.categories) {
     for (const n of cat.nominees) {
       phrases.add(n.name.toLowerCase());
-      phrases.add(n.film.toLowerCase());
+      if (n.film) phrases.add(n.film.toLowerCase());
     }
   }
   const sorted = [...phrases]
@@ -71,7 +93,12 @@ function extractShingles(text, size = 7) {
 }
 
 function main() {
-  const dataset = JSON.parse(fs.readFileSync(DATASET_PATH, 'utf8'));
+  const eventPlugin = getEventPlugin(EVENT_ID);
+  const dataset =
+    EVENT_ID === DEFAULT_EVENT_ID
+      ? JSON.parse(fs.readFileSync(DATASET_PATH, 'utf8'))
+      : buildEventDataset(EVENT_ID);
+  const phases = eventPlugin.electorate.phases || PHASE_DEFINITIONS;
   const stripTitles = buildTitleStripper(dataset);
   const expectedBlocs = new Set(dataset.blocs.map((b) => b.id));
   const expectedCats = dataset.categories.map((c) => c.id);
@@ -82,14 +109,15 @@ function main() {
     buildNeutralRoundPrompt({
       dataset,
       scenario: dataset.scenarios[0],
-      roundDef: PHASE_DEFINITIONS[1],
+      roundDef: phases[1],
       priorPublicBuzzOnly: [
         {
-          blocId: 'BLOC_01',
+          blocId: dataset.blocs[0].id,
           publicBuzz: 'Great screening tonight.',
           privateSecretBallot: 'SECRET LEAK TEST',
         },
       ],
+      eventPlugin,
     });
   } catch (err) {
     if (String(err.message).includes('INFORMATION_ASYMMETRY_VIOLATION')) {
@@ -100,7 +128,12 @@ function main() {
     threwOnLeak,
     'buildNeutralRoundPrompt did not throw INFORMATION_ASYMMETRY_VIOLATION on private field input!'
   );
-  console.log('✓ Negative information-asymmetry guard test passed (prompt builder rejects private fields)');
+  console.log(`✓ [${EVENT_ID}] Negative information-asymmetry guard test passed (prompt builder rejects private fields)`);
+
+  if (eventPlugin.manifest.status === 'SCAFFOLD' && !fs.existsSync(REPLAY_DIR)) {
+    console.log(`PASS: ${EVENT_ID} is SCAFFOLD (no pre-baked replays yet); prompt firewall verified.`);
+    return;
+  }
 
   let validatedCount = 0;
 
@@ -121,7 +154,7 @@ function main() {
 
     for (let rIdx = 0; rIdx < replay.rounds.length; rIdx++) {
       const round = replay.rounds[rIdx];
-      const roundDef = PHASE_DEFINITIONS[rIdx];
+      const roundDef = phases[rIdx];
 
       assert(round.roundNumber === rIdx + 1, `${scenario.id} R${rIdx + 1}: wrong roundNumber`);
       assert(
@@ -141,6 +174,7 @@ function main() {
         priorPublicBuzzOnly,
         enableDiscourseLayer: replay.enableDiscourseLayer ?? true,
         newsShock: replay.newsShock ?? 'NONE',
+        eventPlugin,
       });
       const rebuiltHash = hashString(rebuiltPrompt);
       assert(

@@ -1,0 +1,595 @@
+{
+  "schemaVersion": "1.0.0",
+  "eventId": "golden-globes-2027",
+  "title": "84th Annual Golden Globe Awards",
+  "shortLabel": "Golden Globes",
+  "votingSystem": "plurality",
+  "status": "LOCKED",
+  "simVersion": "1.2.0",
+  "model": "gemini-3.5-flash-lite",
+  "runs": 100,
+  "scenarioId": "baseline-consensus",
+  "ballotLockUtc": "2027-01-03T01:00:00Z",
+  "settlementUtc": "2027-01-11T04:00:00Z",
+  "lockedAtUtc": "2026-12-27T01:40:34.800Z",
+  "gitCommitSha": "386ac8c1d134573a862a2523795df4572ecdabd2",
+  "sourceSweepPath": "public/data/sweep_v1_2_n100.json",
+  "sha256": "d7c44c9494c68a8fda0d6319283937f9a5e9a2e43c764431933fdc23d1a98921",
+  "preLockCalibration": {
+    "maeVsKalshi": 5.01,
+    "brierVsKalshi": 0.0046
+  },
+  "lockedProbabilities": {
+    "picture-drama": {
+      "the-odyssey": 47,
+      "la-bola-negra": 53,
+      "possible-love": 0,
+      "all-of-a-sudden": 0,
+      "fjord": 0,
+      "club-kid": 0
+    },
+    "picture-comedy": {
+      "the-invite": 57,
+      "wild-horse-nine": 34,
+      "project-hail-mary": 9,
+      "i-play-rocky": 0,
+      "the-debut": 0,
+      "obsession": 0
+    },
+    "director": {
+      "christopher-nolan": 87,
+      "ambrossi-calvo": 13,
+      "olivia-wilde-dir": 0,
+      "alejandro-inarritu": 0,
+      "martin-mcdonagh": 0,
+      "jesse-eisenberg": 0
+    },
+    "actor-drama": {
+      "andrew-scott": 81,
+      "matt-damon": 15,
+      "john-turturro": 4,
+      "robert-pattinson": 0,
+      "sebastian-stan": 0,
+      "pedro-pascal": 0
+    },
+    "actress-drama": {
+      "jeon-do-yeon": 96,
+      "sandra-huller": 3,
+      "virginie-efira": 1,
+      "renate-reinsve": 0,
+      "lea-seydoux": 0,
+      "emily-blunt": 0
+    },
+    "actor-comedy": {
+      "john-malkovich": 98,
+      "anthony-ippolito": 0,
+      "tom-cruise": 0,
+      "ryan-gosling": 2,
+      "seth-rogen": 0,
+      "yura-borisov": 0
+    },
+    "actress-comedy": {
+      "julianne-moore": 78,
+      "inde-navarrette": 22,
+      "zendaya": 0,
+      "olivia-wilde-act": 0,
+      "hannah-einbinder": 0,
+      "olivia-colman": 0
+    }
+  },
+  "preLockMarketQuotes": {
+    "picture-drama": {
+      "shortName": "Picture (Drama)",
+      "nominees": {
+        "the-odyssey": {
+          "name": "The Odyssey",
+          "kalshiPct": 54,
+          "polymarketPct": 42
+        },
+        "la-bola-negra": {
+          "name": "La bola negra",
+          "kalshiPct": 47,
+          "polymarketPct": 42
+        },
+        "possible-love": {
+          "name": "Possible Love",
+          "kalshiPct": 4,
+          "polymarketPct": 6
+        },
+        "all-of-a-sudden": {
+          "name": "All of a Sudden",
+          "kalshiPct": 3,
+          "polymarketPct": 2
+        },
+        "fjord": {
+          "name": "Fjord",
+          "kalshiPct": 1,
+          "polymarketPct": 6
+        },
+        "club-kid": {
+          "name": "Club Kid",
+          "kalshiPct": 2,
+          "polymarketPct": 2
+        }
+      }
+    },
+    "picture-comedy": {
+      "shortName": "Picture (M/C)",
+      "nominees": {
+        "the-invite": {
+          "name": "The Invite",
+          "kalshiPct": 50,
+          "polymarketPct": 44
+        },
+        "wild-horse-nine": {
+          "name": "Wild Horse Nine",
+          "kalshiPct": 36,
+          "polymarketPct": null
+        },
+        "project-hail-mary": {
+          "name": "Project Hail Mary",
+          "kalshiPct": 7,
+          "polymarketPct": null
+        },
+        "i-play-rocky": {
+          "name": "I Play Rocky",
+          "kalshiPct": 5,
+          "polymarketPct": null
+        },
+        "the-debut": {
+          "name": "The Debut",
+          "kalshiPct": 4,
+          "polymarketPct": null
+        },
+        "obsession": {
+          "name": "Obsession",
+          "kalshiPct": 2,
+          "polymarketPct": 2
+        }
+      }
+    },
+    "director": {
+      "shortName": "Director",
+      "nominees": {
+        "christopher-nolan": {
+          "name": "Christopher Nolan",
+          "kalshiPct": 71,
+          "polymarketPct": 72
+        },
+        "ambrossi-calvo": {
+          "name": "Ambrossi & Calvo",
+          "kalshiPct": 24,
+          "polymarketPct": 25
+        },
+        "olivia-wilde-dir": {
+          "name": "Olivia Wilde",
+          "kalshiPct": 5,
+          "polymarketPct": 5
+        },
+        "alejandro-inarritu": {
+          "name": "Alejandro G. Inarritu",
+          "kalshiPct": 4,
+          "polymarketPct": 10
+        },
+        "martin-mcdonagh": {
+          "name": "Martin McDonagh",
+          "kalshiPct": 3,
+          "polymarketPct": 10.5
+        },
+        "jesse-eisenberg": {
+          "name": "Jesse Eisenberg",
+          "kalshiPct": 2,
+          "polymarketPct": null
+        }
+      }
+    },
+    "actor-drama": {
+      "shortName": "Actor (Drama)",
+      "nominees": {
+        "andrew-scott": {
+          "name": "Andrew Scott",
+          "kalshiPct": 78,
+          "polymarketPct": 82
+        },
+        "matt-damon": {
+          "name": "Matt Damon",
+          "kalshiPct": 12,
+          "polymarketPct": null
+        },
+        "john-turturro": {
+          "name": "John Turturro",
+          "kalshiPct": 9,
+          "polymarketPct": null
+        },
+        "robert-pattinson": {
+          "name": "Robert Pattinson",
+          "kalshiPct": 4,
+          "polymarketPct": 3
+        },
+        "sebastian-stan": {
+          "name": "Sebastian Stan",
+          "kalshiPct": 3,
+          "polymarketPct": 3
+        },
+        "pedro-pascal": {
+          "name": "Pedro Pascal",
+          "kalshiPct": 1,
+          "polymarketPct": null
+        }
+      }
+    },
+    "actress-drama": {
+      "shortName": "Actress (Drama)",
+      "nominees": {
+        "jeon-do-yeon": {
+          "name": "Jeon Do-yeon",
+          "kalshiPct": 75,
+          "polymarketPct": 69
+        },
+        "sandra-huller": {
+          "name": "Sandra Huller",
+          "kalshiPct": 19,
+          "polymarketPct": 18
+        },
+        "virginie-efira": {
+          "name": "Virginie Efira",
+          "kalshiPct": 9,
+          "polymarketPct": 10
+        },
+        "renate-reinsve": {
+          "name": "Renate Reinsve",
+          "kalshiPct": 2,
+          "polymarketPct": 4
+        },
+        "lea-seydoux": {
+          "name": "Lea Seydoux",
+          "kalshiPct": 2,
+          "polymarketPct": 2
+        },
+        "emily-blunt": {
+          "name": "Emily Blunt",
+          "kalshiPct": 1.5,
+          "polymarketPct": null
+        }
+      }
+    },
+    "actor-comedy": {
+      "shortName": "Actor (M/C)",
+      "nominees": {
+        "john-malkovich": {
+          "name": "John Malkovich",
+          "kalshiPct": 88,
+          "polymarketPct": 86
+        },
+        "anthony-ippolito": {
+          "name": "Anthony Ippolito",
+          "kalshiPct": 11,
+          "polymarketPct": null
+        },
+        "tom-cruise": {
+          "name": "Tom Cruise",
+          "kalshiPct": 3,
+          "polymarketPct": 3
+        },
+        "ryan-gosling": {
+          "name": "Ryan Gosling",
+          "kalshiPct": 2,
+          "polymarketPct": null
+        },
+        "seth-rogen": {
+          "name": "Seth Rogen",
+          "kalshiPct": 2,
+          "polymarketPct": 2
+        },
+        "yura-borisov": {
+          "name": "Yura Borisov",
+          "kalshiPct": 1.5,
+          "polymarketPct": null
+        }
+      }
+    },
+    "actress-comedy": {
+      "shortName": "Actress (M/C)",
+      "nominees": {
+        "julianne-moore": {
+          "name": "Julianne Moore",
+          "kalshiPct": 88,
+          "polymarketPct": null
+        },
+        "inde-navarrette": {
+          "name": "Inde Navarrette",
+          "kalshiPct": 14,
+          "polymarketPct": null
+        },
+        "zendaya": {
+          "name": "Zendaya",
+          "kalshiPct": 3,
+          "polymarketPct": 3
+        },
+        "olivia-wilde-act": {
+          "name": "Olivia Wilde",
+          "kalshiPct": 3,
+          "polymarketPct": null
+        },
+        "hannah-einbinder": {
+          "name": "Hannah Einbinder",
+          "kalshiPct": 2,
+          "polymarketPct": null
+        },
+        "olivia-colman": {
+          "name": "Olivia Colman",
+          "kalshiPct": 1.5,
+          "polymarketPct": null
+        }
+      }
+    }
+  },
+  "categoryMeta": {
+    "picture-drama": {
+      "name": "Best Motion Picture – Drama",
+      "shortName": "Picture (Drama)",
+      "votingSystem": "plurality",
+      "nominationSlots": null,
+      "nominees": [
+        {
+          "id": "the-odyssey",
+          "name": "The Odyssey",
+          "film": "The Odyssey"
+        },
+        {
+          "id": "la-bola-negra",
+          "name": "La bola negra",
+          "film": "La bola negra"
+        },
+        {
+          "id": "possible-love",
+          "name": "Possible Love",
+          "film": "Possible Love"
+        },
+        {
+          "id": "all-of-a-sudden",
+          "name": "All of a Sudden",
+          "film": "All of a Sudden"
+        },
+        {
+          "id": "fjord",
+          "name": "Fjord",
+          "film": "Fjord"
+        },
+        {
+          "id": "club-kid",
+          "name": "Club Kid",
+          "film": "Club Kid"
+        }
+      ]
+    },
+    "picture-comedy": {
+      "name": "Best Motion Picture – Musical or Comedy",
+      "shortName": "Picture (M/C)",
+      "votingSystem": "plurality",
+      "nominationSlots": null,
+      "nominees": [
+        {
+          "id": "the-invite",
+          "name": "The Invite",
+          "film": "The Invite"
+        },
+        {
+          "id": "wild-horse-nine",
+          "name": "Wild Horse Nine",
+          "film": "Wild Horse Nine"
+        },
+        {
+          "id": "project-hail-mary",
+          "name": "Project Hail Mary",
+          "film": "Project Hail Mary"
+        },
+        {
+          "id": "i-play-rocky",
+          "name": "I Play Rocky",
+          "film": "I Play Rocky"
+        },
+        {
+          "id": "the-debut",
+          "name": "The Debut",
+          "film": "The Debut"
+        },
+        {
+          "id": "obsession",
+          "name": "Obsession",
+          "film": "Obsession"
+        }
+      ]
+    },
+    "director": {
+      "name": "Best Director",
+      "shortName": "Director",
+      "votingSystem": "plurality",
+      "nominationSlots": null,
+      "nominees": [
+        {
+          "id": "christopher-nolan",
+          "name": "Christopher Nolan",
+          "film": "The Odyssey"
+        },
+        {
+          "id": "ambrossi-calvo",
+          "name": "Ambrossi & Calvo",
+          "film": "La bola negra"
+        },
+        {
+          "id": "olivia-wilde-dir",
+          "name": "Olivia Wilde",
+          "film": "The Invite"
+        },
+        {
+          "id": "alejandro-inarritu",
+          "name": "Alejandro G. Inarritu",
+          "film": "Digger"
+        },
+        {
+          "id": "martin-mcdonagh",
+          "name": "Martin McDonagh",
+          "film": "Wild Horse Nine"
+        },
+        {
+          "id": "jesse-eisenberg",
+          "name": "Jesse Eisenberg",
+          "film": "The Debut"
+        }
+      ]
+    },
+    "actor-drama": {
+      "name": "Best Male Actor – Drama",
+      "shortName": "Actor (Drama)",
+      "votingSystem": "plurality",
+      "nominationSlots": null,
+      "nominees": [
+        {
+          "id": "andrew-scott",
+          "name": "Andrew Scott",
+          "film": "Elsinore"
+        },
+        {
+          "id": "matt-damon",
+          "name": "Matt Damon",
+          "film": "The Odyssey"
+        },
+        {
+          "id": "john-turturro",
+          "name": "John Turturro",
+          "film": "The Only Living Pickpocket in New York"
+        },
+        {
+          "id": "robert-pattinson",
+          "name": "Robert Pattinson",
+          "film": "Primetime"
+        },
+        {
+          "id": "sebastian-stan",
+          "name": "Sebastian Stan",
+          "film": "Fjord"
+        },
+        {
+          "id": "pedro-pascal",
+          "name": "Pedro Pascal",
+          "film": "Behemoth!"
+        }
+      ]
+    },
+    "actress-drama": {
+      "name": "Best Female Actor – Drama",
+      "shortName": "Actress (Drama)",
+      "votingSystem": "plurality",
+      "nominationSlots": null,
+      "nominees": [
+        {
+          "id": "jeon-do-yeon",
+          "name": "Jeon Do-yeon",
+          "film": "Possible Love"
+        },
+        {
+          "id": "sandra-huller",
+          "name": "Sandra Huller",
+          "film": "Rose"
+        },
+        {
+          "id": "virginie-efira",
+          "name": "Virginie Efira",
+          "film": "All of a Sudden"
+        },
+        {
+          "id": "renate-reinsve",
+          "name": "Renate Reinsve",
+          "film": "Fjord"
+        },
+        {
+          "id": "lea-seydoux",
+          "name": "Lea Seydoux",
+          "film": "Gentle Monster"
+        },
+        {
+          "id": "emily-blunt",
+          "name": "Emily Blunt",
+          "film": "Disclosure Day"
+        }
+      ]
+    },
+    "actor-comedy": {
+      "name": "Best Male Actor – Musical or Comedy",
+      "shortName": "Actor (M/C)",
+      "votingSystem": "plurality",
+      "nominationSlots": null,
+      "nominees": [
+        {
+          "id": "john-malkovich",
+          "name": "John Malkovich",
+          "film": "Wild Horse Nine"
+        },
+        {
+          "id": "anthony-ippolito",
+          "name": "Anthony Ippolito",
+          "film": "I Play Rocky"
+        },
+        {
+          "id": "tom-cruise",
+          "name": "Tom Cruise",
+          "film": "Digger"
+        },
+        {
+          "id": "ryan-gosling",
+          "name": "Ryan Gosling",
+          "film": "Project Hail Mary"
+        },
+        {
+          "id": "seth-rogen",
+          "name": "Seth Rogen",
+          "film": "The Invite"
+        },
+        {
+          "id": "yura-borisov",
+          "name": "Yura Borisov",
+          "film": "Artificial"
+        }
+      ]
+    },
+    "actress-comedy": {
+      "name": "Best Female Actor – Musical or Comedy",
+      "shortName": "Actress (M/C)",
+      "votingSystem": "plurality",
+      "nominationSlots": null,
+      "nominees": [
+        {
+          "id": "julianne-moore",
+          "name": "Julianne Moore",
+          "film": "The Debut"
+        },
+        {
+          "id": "inde-navarrette",
+          "name": "Inde Navarrette",
+          "film": "Obsession"
+        },
+        {
+          "id": "zendaya",
+          "name": "Zendaya",
+          "film": "The Drama"
+        },
+        {
+          "id": "olivia-wilde-act",
+          "name": "Olivia Wilde",
+          "film": "The Invite"
+        },
+        {
+          "id": "hannah-einbinder",
+          "name": "Hannah Einbinder",
+          "film": "Teenage Sex and Death at Camp Miasma"
+        },
+        {
+          "id": "olivia-colman",
+          "name": "Olivia Colman",
+          "film": "Wicker"
+        }
+      ]
+    }
+  }
+}

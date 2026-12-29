@@ -1,0 +1,126 @@
+{
+  "eventId": "grammys-2027",
+  "status": "SCAFFOLD",
+  "causalCutoffUtc": "2027-01-05T02:00:00Z",
+  "ballotEvalOrder": [
+    "album-of-the-year",
+    "record-of-the-year",
+    "song-of-the-year",
+    "best-new-artist",
+    "best-pop-vocal-album",
+    "best-rap-album",
+    "best-country-album",
+    "best-alternative-album"
+  ],
+  "categories": [
+    {
+      "id": "album-of-the-year",
+      "marqueeGroup": "Big 4 — General Field",
+      "name": "Album of the Year",
+      "shortName": "AOTY",
+      "votingSystem": "plurality",
+      "nominees": [
+        { "id": "tbd-aoty-01", "name": "TBD AOTY Nominee #1", "film": "TBD Album #1", "distributor": "TBD Label", "status": "SCAFFOLD", "visibilityTier": 1, "seenProb": 0.94, "basePrior": 1.55, "precursorPrior": 0.85, "fycPrior": 0.85, "starPowerPrior": 0.85, "precursors": "TBD — awaiting verified pre-Jan 4 dossier", "metrics": "Scaffold placeholder" },
+        { "id": "tbd-aoty-02", "name": "TBD AOTY Nominee #2", "film": "TBD Album #2", "distributor": "TBD Label", "status": "SCAFFOLD", "visibilityTier": 1, "seenProb": 0.92, "basePrior": 1.42, "precursorPrior": 0.80, "fycPrior": 0.78, "starPowerPrior": 0.78, "precursors": "TBD", "metrics": "Scaffold placeholder" },
+        { "id": "tbd-aoty-03", "name": "TBD AOTY Nominee #3", "film": "TBD Album #3", "distributor": "TBD Label", "status": "SCAFFOLD", "visibilityTier": 2, "seenProb": 0.86, "basePrior": 1.18, "precursorPrior": 0.72, "fycPrior": 0.70, "starPowerPrior": 0.65, "precursors": "TBD", "metrics": "Scaffold placeholder" },
+        { "id": "tbd-aoty-04", "name": "TBD AOTY Nominee #4", "film": "TBD Album #4", "distributor": "TBD Label", "status": "SCAFFOLD", "visibilityTier": 2, "seenProb": 0.82, "basePrior": 0.96, "precursorPrior": 0.65, "fycPrior": 0.62, "starPowerPrior": 0.58, "precursors": "TBD", "metrics": "Scaffold placeholder" },
+        { "id": "tbd-aoty-05", "name": "TBD AOTY Nominee #5", "film": "TBD Album #5", "distributor": "TBD Label", "status": "SCAFFOLD", "visibilityTier": 2, "seenProb": 0.78, "basePrior": 0.82, "precursorPrior": 0.55, "fycPrior": 0.55, "starPowerPrior": 0.52, "precursors": "TBD", "metrics": "Scaffold placeholder" },
+        { "id": "tbd-aoty-06", "name": "TBD AOTY Nominee #6", "film": "TBD Album #6", "distributor": "TBD Label", "status": "SCAFFOLD", "visibilityTier": 3, "seenProb": 0.72, "basePrior": 0.68, "precursorPrior": 0.48, "fycPrior": 0.48, "starPowerPrior": 0.45, "precursors": "TBD", "metrics": "Scaffold placeholder" }
+      ]
+    },
+    {
+      "id": "record-of-the-year",
+      "marqueeGroup": "Big 4 — General Field",
+      "name": "Record of the Year",
+      "shortName": "ROTY",
+      "votingSystem": "plurality",
+      "nominees": [
+        { "id": "tbd-roty-01", "name": "TBD ROTY Nominee #1", "film": "TBD Single #1", "distributor": "TBD Label", "status": "SCAFFOLD", "visibilityTier": 1, "seenProb": 0.96, "basePrior": 1.52, "precursorPrior": 0.84, "fycPrior": 0.84, "starPowerPrior": 0.86, "precursors": "TBD", "metrics": "Scaffold placeholder" },
+        { "id": "tbd-roty-02", "name": "TBD ROTY Nominee #2", "film": "TBD Single #2", "distributor": "TBD Label", "status": "SCAFFOLD", "visibilityTier": 1, "seenProb": 0.94, "basePrior": 1.38, "precursorPrior": 0.78, "fycPrior": 0.78, "starPowerPrior": 0.80, "precursors": "TBD", "metrics": "Scaffold placeholder" },
+        { "id": "tbd-roty-03", "name": "TBD ROTY Nominee #3", "film": "TBD Single #3", "distributor": "TBD Label", "status": "SCAFFOLD", "visibilityTier": 2, "seenProb": 0.88, "basePrior": 1.14, "precursorPrior": 0.70, "fycPrior": 0.68, "starPowerPrior": 0.68, "precursors": "TBD", "metrics": "Scaffold placeholder" },
+        { "id": "tbd-roty-04", "name": "TBD ROTY Nominee #4", "film": "TBD Single #4", "distributor": "TBD Label", "status": "SCAFFOLD", "visibilityTier": 2, "seenProb": 0.84, "basePrior": 0.94, "precursorPrior": 0.60, "fycPrior": 0.60, "starPowerPrior": 0.60, "precursors": "TBD", "metrics": "Scaffold placeholder" },
+        { "id": "tbd-roty-05", "name": "TBD ROTY Nominee #5", "film": "TBD Single #5", "distributor": "TBD Label", "status": "SCAFFOLD", "visibilityTier": 2, "seenProb": 0.80, "basePrior": 0.78, "precursorPrior": 0.52, "fycPrior": 0.52, "starPowerPrior": 0.52, "precursors": "TBD", "metrics": "Scaffold placeholder" }
+      ]
+    },
+    {
+      "id": "song-of-the-year",
+      "marqueeGroup": "Big 4 — General Field",
+      "name": "Song of the Year",
+      "shortName": "SOTY",
+      "votingSystem": "plurality",
+      "nominees": [
+        { "id": "tbd-soty-01", "name": "TBD SOTY Nominee #1", "film": "TBD Song #1", "distributor": "TBD Label", "status": "SCAFFOLD", "visibilityTier": 1, "seenProb": 0.94, "basePrior": 1.48, "precursorPrior": 0.82, "fycPrior": 0.78, "starPowerPrior": 0.76, "precursors": "TBD", "metrics": "Scaffold placeholder" },
+        { "id": "tbd-soty-02", "name": "TBD SOTY Nominee #2", "film": "TBD Song #2", "distributor": "TBD Label", "status": "SCAFFOLD", "visibilityTier": 1, "seenProb": 0.92, "basePrior": 1.36, "precursorPrior": 0.78, "fycPrior": 0.74, "starPowerPrior": 0.72, "precursors": "TBD", "metrics": "Scaffold placeholder" },
+        { "id": "tbd-soty-03", "name": "TBD SOTY Nominee #3", "film": "TBD Song #3", "distributor": "TBD Label", "status": "SCAFFOLD", "visibilityTier": 2, "seenProb": 0.86, "basePrior": 1.12, "precursorPrior": 0.68, "fycPrior": 0.64, "starPowerPrior": 0.62, "precursors": "TBD", "metrics": "Scaffold placeholder" },
+        { "id": "tbd-soty-04", "name": "TBD SOTY Nominee #4", "film": "TBD Song #4", "distributor": "TBD Label", "status": "SCAFFOLD", "visibilityTier": 2, "seenProb": 0.82, "basePrior": 0.92, "precursorPrior": 0.60, "fycPrior": 0.56, "starPowerPrior": 0.54, "precursors": "TBD", "metrics": "Scaffold placeholder" },
+        { "id": "tbd-soty-05", "name": "TBD SOTY Nominee #5", "film": "TBD Song #5", "distributor": "TBD Label", "status": "SCAFFOLD", "visibilityTier": 2, "seenProb": 0.78, "basePrior": 0.76, "precursorPrior": 0.52, "fycPrior": 0.50, "starPowerPrior": 0.48, "precursors": "TBD", "metrics": "Scaffold placeholder" }
+      ]
+    },
+    {
+      "id": "best-new-artist",
+      "marqueeGroup": "Big 4 — General Field",
+      "name": "Best New Artist",
+      "shortName": "BNA",
+      "votingSystem": "plurality",
+      "nominees": [
+        { "id": "tbd-bna-01", "name": "TBD New Artist #1", "film": "TBD Debut #1", "distributor": "TBD Label", "status": "SCAFFOLD", "visibilityTier": 1, "seenProb": 0.92, "basePrior": 1.54, "precursorPrior": 0.82, "fycPrior": 0.82, "starPowerPrior": 0.80, "precursors": "TBD", "metrics": "Scaffold placeholder" },
+        { "id": "tbd-bna-02", "name": "TBD New Artist #2", "film": "TBD Debut #2", "distributor": "TBD Label", "status": "SCAFFOLD", "visibilityTier": 1, "seenProb": 0.88, "basePrior": 1.34, "precursorPrior": 0.76, "fycPrior": 0.74, "starPowerPrior": 0.72, "precursors": "TBD", "metrics": "Scaffold placeholder" },
+        { "id": "tbd-bna-03", "name": "TBD New Artist #3", "film": "TBD Debut #3", "distributor": "TBD Label", "status": "SCAFFOLD", "visibilityTier": 2, "seenProb": 0.82, "basePrior": 1.08, "precursorPrior": 0.68, "fycPrior": 0.66, "starPowerPrior": 0.62, "precursors": "TBD", "metrics": "Scaffold placeholder" },
+        { "id": "tbd-bna-04", "name": "TBD New Artist #4", "film": "TBD Debut #4", "distributor": "TBD Label", "status": "SCAFFOLD", "visibilityTier": 2, "seenProb": 0.78, "basePrior": 0.90, "precursorPrior": 0.60, "fycPrior": 0.58, "starPowerPrior": 0.54, "precursors": "TBD", "metrics": "Scaffold placeholder" },
+        { "id": "tbd-bna-05", "name": "TBD New Artist #5", "film": "TBD Debut #5", "distributor": "TBD Label", "status": "SCAFFOLD", "visibilityTier": 3, "seenProb": 0.72, "basePrior": 0.72, "precursorPrior": 0.50, "fycPrior": 0.50, "starPowerPrior": 0.48, "precursors": "TBD", "metrics": "Scaffold placeholder" }
+      ]
+    },
+    {
+      "id": "best-pop-vocal-album",
+      "marqueeGroup": "Genre Markets (Modular)",
+      "name": "Best Pop Vocal Album",
+      "shortName": "Pop Album",
+      "votingSystem": "plurality",
+      "nominees": [
+        { "id": "tbd-pop-01", "name": "TBD Pop Album #1", "film": "TBD Pop Album #1", "distributor": "TBD Label", "status": "SCAFFOLD", "visibilityTier": 1, "seenProb": 0.92, "basePrior": 1.50, "precursorPrior": 0.80, "fycPrior": 0.82, "starPowerPrior": 0.82, "precursors": "TBD", "metrics": "Modular genre slot" },
+        { "id": "tbd-pop-02", "name": "TBD Pop Album #2", "film": "TBD Pop Album #2", "distributor": "TBD Label", "status": "SCAFFOLD", "visibilityTier": 1, "seenProb": 0.88, "basePrior": 1.28, "precursorPrior": 0.72, "fycPrior": 0.74, "starPowerPrior": 0.74, "precursors": "TBD", "metrics": "Modular genre slot" },
+        { "id": "tbd-pop-03", "name": "TBD Pop Album #3", "film": "TBD Pop Album #3", "distributor": "TBD Label", "status": "SCAFFOLD", "visibilityTier": 2, "seenProb": 0.82, "basePrior": 1.02, "precursorPrior": 0.62, "fycPrior": 0.64, "starPowerPrior": 0.64, "precursors": "TBD", "metrics": "Modular genre slot" },
+        { "id": "tbd-pop-04", "name": "TBD Pop Album #4", "film": "TBD Pop Album #4", "distributor": "TBD Label", "status": "SCAFFOLD", "visibilityTier": 2, "seenProb": 0.78, "basePrior": 0.84, "precursorPrior": 0.54, "fycPrior": 0.56, "starPowerPrior": 0.56, "precursors": "TBD", "metrics": "Modular genre slot" }
+      ]
+    },
+    {
+      "id": "best-rap-album",
+      "marqueeGroup": "Genre Markets (Modular)",
+      "name": "Best Rap Album",
+      "shortName": "Rap Album",
+      "votingSystem": "plurality",
+      "nominees": [
+        { "id": "tbd-rap-01", "name": "TBD Rap Album #1", "film": "TBD Rap Album #1", "distributor": "TBD Label", "status": "SCAFFOLD", "visibilityTier": 1, "seenProb": 0.90, "basePrior": 1.48, "precursorPrior": 0.80, "fycPrior": 0.76, "starPowerPrior": 0.78, "precursors": "TBD", "metrics": "Modular genre slot" },
+        { "id": "tbd-rap-02", "name": "TBD Rap Album #2", "film": "TBD Rap Album #2", "distributor": "TBD Label", "status": "SCAFFOLD", "visibilityTier": 1, "seenProb": 0.86, "basePrior": 1.26, "precursorPrior": 0.72, "fycPrior": 0.70, "starPowerPrior": 0.70, "precursors": "TBD", "metrics": "Modular genre slot" },
+        { "id": "tbd-rap-03", "name": "TBD Rap Album #3", "film": "TBD Rap Album #3", "distributor": "TBD Label", "status": "SCAFFOLD", "visibilityTier": 2, "seenProb": 0.80, "basePrior": 1.00, "precursorPrior": 0.62, "fycPrior": 0.60, "starPowerPrior": 0.60, "precursors": "TBD", "metrics": "Modular genre slot" },
+        { "id": "tbd-rap-04", "name": "TBD Rap Album #4", "film": "TBD Rap Album #4", "distributor": "TBD Label", "status": "SCAFFOLD", "visibilityTier": 2, "seenProb": 0.76, "basePrior": 0.82, "precursorPrior": 0.54, "fycPrior": 0.54, "starPowerPrior": 0.52, "precursors": "TBD", "metrics": "Modular genre slot" }
+      ]
+    },
+    {
+      "id": "best-country-album",
+      "marqueeGroup": "Genre Markets (Modular)",
+      "name": "Best Country Album",
+      "shortName": "Country Album",
+      "votingSystem": "plurality",
+      "nominees": [
+        { "id": "tbd-cty-01", "name": "TBD Country Album #1", "film": "TBD Country Album #1", "distributor": "TBD Label", "status": "SCAFFOLD", "visibilityTier": 1, "seenProb": 0.90, "basePrior": 1.46, "precursorPrior": 0.80, "fycPrior": 0.74, "starPowerPrior": 0.74, "precursors": "TBD", "metrics": "Modular genre slot" },
+        { "id": "tbd-cty-02", "name": "TBD Country Album #2", "film": "TBD Country Album #2", "distributor": "TBD Label", "status": "SCAFFOLD", "visibilityTier": 2, "seenProb": 0.84, "basePrior": 1.24, "precursorPrior": 0.72, "fycPrior": 0.68, "starPowerPrior": 0.66, "precursors": "TBD", "metrics": "Modular genre slot" },
+        { "id": "tbd-cty-03", "name": "TBD Country Album #3", "film": "TBD Country Album #3", "distributor": "TBD Label", "status": "SCAFFOLD", "visibilityTier": 2, "seenProb": 0.80, "basePrior": 0.98, "precursorPrior": 0.62, "fycPrior": 0.58, "starPowerPrior": 0.58, "precursors": "TBD", "metrics": "Modular genre slot" },
+        { "id": "tbd-cty-04", "name": "TBD Country Album #4", "film": "TBD Country Album #4", "distributor": "TBD Label", "status": "SCAFFOLD", "visibilityTier": 2, "seenProb": 0.74, "basePrior": 0.80, "precursorPrior": 0.52, "fycPrior": 0.52, "starPowerPrior": 0.50, "precursors": "TBD", "metrics": "Modular genre slot" }
+      ]
+    },
+    {
+      "id": "best-alternative-album",
+      "marqueeGroup": "Genre Markets (Modular)",
+      "name": "Best Alternative Music Album",
+      "shortName": "Alt Album",
+      "votingSystem": "plurality",
+      "nominees": [
+        { "id": "tbd-alt-01", "name": "TBD Alt Album #1", "film": "TBD Alt Album #1", "distributor": "TBD Label", "status": "SCAFFOLD", "visibilityTier": 1, "seenProb": 0.88, "basePrior": 1.44, "precursorPrior": 0.80, "fycPrior": 0.68, "starPowerPrior": 0.66, "precursors": "TBD", "metrics": "Modular genre slot" },
+        { "id": "tbd-alt-02", "name": "TBD Alt Album #2", "film": "TBD Alt Album #2", "distributor": "TBD Label", "status": "SCAFFOLD", "visibilityTier": 2, "seenProb": 0.82, "basePrior": 1.22, "precursorPrior": 0.72, "fycPrior": 0.62, "starPowerPrior": 0.60, "precursors": "TBD", "metrics": "Modular genre slot" },
+        { "id": "tbd-alt-03", "name": "TBD Alt Album #3", "film": "TBD Alt Album #3", "distributor": "TBD Label", "status": "SCAFFOLD", "visibilityTier": 2, "seenProb": 0.78, "basePrior": 0.96, "precursorPrior": 0.62, "fycPrior": 0.56, "starPowerPrior": 0.54, "precursors": "TBD", "metrics": "Modular genre slot" },
+        { "id": "tbd-alt-04", "name": "TBD Alt Album #4", "film": "TBD Alt Album #4", "distributor": "TBD Label", "status": "SCAFFOLD", "visibilityTier": 3, "seenProb": 0.72, "basePrior": 0.78, "precursorPrior": 0.52, "fycPrior": 0.48, "starPowerPrior": 0.48, "precursors": "TBD", "metrics": "Modular genre slot" }
+      ]
+    }
+  ]
+}

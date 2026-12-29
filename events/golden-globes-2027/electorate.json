@@ -1,0 +1,273 @@
+{
+  "eventId": "golden-globes-2027",
+  "electorateSize": 200,
+  "electorateReported": "400+ international entertainment journalists (up to 105 countries)",
+  "outletPrefixes": [
+    "Cine",
+    "Pantalla",
+    "Cahiers",
+    "Kino",
+    "Film",
+    "Mundo",
+    "Screen",
+    "Critica",
+    "Ecran",
+    "Podium",
+    "Vista",
+    "Lens"
+  ],
+  "phases": [
+    {
+      "roundNumber": 1,
+      "phaseName": "Ballots Drop",
+      "dateLabel": "Dec 18, 2026",
+      "defaultHeadline": "KPMG distributes final ballots; holiday screener triage begins"
+    },
+    {
+      "roundNumber": 2,
+      "phaseName": "Precursor Wave",
+      "dateLabel": "Dec 22, 2026",
+      "defaultHeadline": "Forque, Florida & OAFFC honors ripple across linguistic press desks"
+    },
+    {
+      "roundNumber": 3,
+      "phaseName": "Coalition Pivot",
+      "dateLabel": "Dec 28, 2026",
+      "defaultHeadline": "International blocs weigh theatrical ideology, political backlash & consolidation"
+    },
+    {
+      "roundNumber": 4,
+      "phaseName": "KPMG Ballot Lock",
+      "dateLabel": "Jan 2, 2027 · 5 PM PT",
+      "defaultHeadline": "Final ballots sealed 24h before Critics Choice winners are revealed"
+    }
+  ],
+  "blocs": [
+    {
+      "id": "BLOC_01",
+      "name": "Iberian & Latin American Prestige",
+      "shortName": "Iberian & LatAm",
+      "share": 20,
+      "voterCount": 40,
+      "color": "#E89B3C",
+      "regions": [
+        "Spain",
+        "Mexico",
+        "Argentina",
+        "Brazil",
+        "Colombia",
+        "Peru",
+        "Central America"
+      ],
+      "fycSusceptibility": 0.78,
+      "neutralDescriptor": "Entertainment correspondents filing across Spain and Latin America who track Ibero-American cinema, festival premieres, regional awards like Spain's Forque Awards, and wide streaming releases.",
+      "publicBeat": "Spanish-language cinema, Ibero-American festival premieres, and multi-territory streaming drops",
+      "archetypePrior": "High engagement with Spanish-language epics, queer/political narratives, Latin American auteurs, and Ibero-American press consensus"
+    },
+    {
+      "id": "BLOC_02",
+      "name": "Continental European Cinephiles",
+      "shortName": "Continental Europe",
+      "share": 18,
+      "voterCount": 36,
+      "color": "#5CA8D6",
+      "regions": [
+        "France",
+        "Germany",
+        "Italy",
+        "Belgium",
+        "Netherlands",
+        "Austria",
+        "Switzerland"
+      ],
+      "fycSusceptibility": 0.35,
+      "neutralDescriptor": "European film critics and correspondents based in Western and Central Europe who regularly cover Cannes, Venice, and Berlinale competition titles and European critics circles.",
+      "publicBeat": "Cannes, Venice, and Berlinale competition slates and formalist auteur cinema",
+      "archetypePrior": "Prioritizes festival pedigree, European star turns, and major critics circles over domestic US box office"
+    },
+    {
+      "id": "BLOC_03",
+      "name": "Legacy HFPA Old Guard",
+      "shortName": "Legacy Old Guard",
+      "share": 15,
+      "voterCount": 30,
+      "color": "#D4AF37",
+      "regions": [
+        "Los Angeles (Multi-National Veterans)"
+      ],
+      "fycSusceptibility": 0.92,
+      "neutralDescriptor": "Long-tenured Los Angeles-based foreign press veterans who prize big-screen studio craft and Beverly Hills receptions, yet harbor deep internal cynicism toward Tom Cruise's 2021 trophy-return protest and Penske corporate ratings stunts (rejecting engineered Cruise reconciliation narratives or Stallone telecast tie-ins).",
+      "publicBeat": "Studio spectacle, major red-carpet premieres, and veteran Hollywood career milestones",
+      "archetypePrior": "Values studio craft and theatrical spectacle, but harbors sharp internal cynicism toward Tom Cruise's 2021 trophy-return protest and Penske corporate ratings stunts"
+    },
+    {
+      "id": "BLOC_04",
+      "name": "East & Southeast Asian Critics",
+      "shortName": "East & SE Asia",
+      "share": 12,
+      "voterCount": 24,
+      "color": "#E06D73",
+      "regions": [
+        "South Korea",
+        "Japan",
+        "Philippines",
+        "Taiwan",
+        "Hong Kong",
+        "India"
+      ],
+      "fycSusceptibility": 0.55,
+      "neutralDescriptor": "Film journalists and critics reporting for East and Southeast Asian publications who follow Asian festival winners, regional honors like the Blue Dragon Awards, and global prestige releases.",
+      "publicBeat": "Asian auteur cinema, major international festival competitions, and cross-border streaming hits",
+      "archetypePrior": "Closely tracks Korean and Japanese auteurs, historic regional milestones, and Venice/Cannes/LAFCA/NYFCC acclaim"
+    },
+    {
+      "id": "BLOC_05",
+      "name": "UK, Ireland & Commonwealth Press",
+      "shortName": "UK & Commonwealth",
+      "share": 10,
+      "voterCount": 20,
+      "color": "#64C49B",
+      "regions": [
+        "United Kingdom",
+        "Ireland",
+        "Canada",
+        "Australia",
+        "New Zealand"
+      ],
+      "fycSusceptibility": 0.58,
+      "neutralDescriptor": "Anglophone international journalists across the UK, Ireland, Canada, Australia, and New Zealand balancing BIFA, Dublin Critics, TIFF coverage, and studio technical achievements.",
+      "publicBeat": "Literary screenwriting, British and Irish craft traditions, and technical filmmaking",
+      "archetypePrior": "Balances sharp writing and UK/Irish performances with large-scale directorial craft"
+    },
+    {
+      "id": "BLOC_06",
+      "name": "Nordic & Eastern European Auteurs",
+      "shortName": "Nordic & E. Europe",
+      "share": 9,
+      "voterCount": 18,
+      "color": "#8E9BE2",
+      "regions": [
+        "Norway",
+        "Sweden",
+        "Romania",
+        "Poland",
+        "Hungary",
+        "Balkans",
+        "Baltics"
+      ],
+      "fycSusceptibility": 0.22,
+      "neutralDescriptor": "Critics from Northern and Eastern Europe focused on European Film Award contenders, Cannes Palme d'Or cinema, and social-realist art-house distributors.",
+      "publicBeat": "European Film Award contenders, Cannes Palme d'Or cinema, and social realism",
+      "archetypePrior": "Resistant to commercial studio campaigns; deeply committed to rigorous European auteur cinema"
+    },
+    {
+      "id": "BLOC_07",
+      "name": "MENA & African Correspondents",
+      "shortName": "MENA & Africa",
+      "share": 8,
+      "voterCount": 16,
+      "color": "#D98A6C",
+      "regions": [
+        "Egypt",
+        "Israel",
+        "UAE",
+        "Qatar",
+        "Saudi Arabia",
+        "Iran",
+        "Sub-Saharan Africa"
+      ],
+      "fycSusceptibility": 0.72,
+      "neutralDescriptor": "Correspondents covering cinema across the Middle East, North Africa, and Sub-Saharan Africa with strong access to global theatrical tentpoles and worldwide Netflix premieres.",
+      "publicBeat": "Global theatrical event cinema and emotionally resonant international dramas",
+      "archetypePrior": "High completion rate on global theatrical tentpoles and worldwide Netflix streaming releases"
+    },
+    {
+      "id": "BLOC_08",
+      "name": "Global Pop-Culture & Box-Office Beat",
+      "shortName": "Pop-Culture Beat",
+      "share": 5,
+      "voterCount": 10,
+      "color": "#F0C35A",
+      "regions": [
+        "Multi-Regional Digital & Broadcast Trades"
+      ],
+      "fycSusceptibility": 0.95,
+      "neutralDescriptor": "Multi-regional broadcast and digital entertainment journalists covering global box-office milestones, breakout genre films, and mainstream cultural conversation.",
+      "publicBeat": "$500M+ box-office breakouts, emerging stars, and high-visibility cultural moments",
+      "archetypePrior": "Strongly responsive to commercial momentum, Gen-Z genre hits, and headline-generating red-carpet narratives"
+    },
+    {
+      "id": "BLOC_09",
+      "name": "US-Based International Festival Insiders",
+      "shortName": "US Festival Insiders",
+      "share": 3,
+      "voterCount": 6,
+      "color": "#55B8B8",
+      "regions": [
+        "New York & Los Angeles (Overseas Outlets)"
+      ],
+      "fycSusceptibility": 0.62,
+      "neutralDescriptor": "New York and Los Angeles correspondents filing for overseas publications who attend Gotham Awards, NYFCC/LAFCA screenings, and specialty indie Q&As.",
+      "publicBeat": "American indie cinema, NYFCC/LAFCA/Gotham consensus, and sharp ensemble comedies",
+      "archetypePrior": "Closely tracks specialty distributor campaigns and December critics circle winners"
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "baseline-consensus",
+      "label": "Baseline Consensus",
+      "shortLabel": "Baseline",
+      "description": "Late-December 2026 equilibrium before the Jan 2 KPMG ballot lock: moderate international consolidation (0.50), balanced precursor weight, standard distributor FYC visibility.",
+      "neutralPromptContext": "It is December 28, 2026, five days before the January 2 KPMG final ballot cutoff. Voters weigh pre-January 2 precursors (Gothams, NYFCC, NBR, AFI, LAFCA, Dallas-Fort Worth, Dublin, Florida, Spain's Forque Awards, OAFFC, and Critics Choice nominations) alongside screeners completed over the holidays.",
+      "params": {
+        "strategicConsolidationRate": 0.5,
+        "precursorWeight": 1,
+        "fycBoost": 1,
+        "blocShockSigma": 0.35,
+        "repeatFilmPenalty": 0.45
+      }
+    },
+    {
+      "id": "heavy-precursor-momentum",
+      "label": "Heavy Precursor Momentum",
+      "shortLabel": "Precursor Surge",
+      "description": "December critics circles (LAFCA, NYFCC, NBR, Forque, Gotham, OAFFC) dominate final-week deliberation while commercial FYC hype loses influence.",
+      "neutralPromptContext": "It is December 30, 2026, just before the January 2 ballot deadline. Critical honors announced in December (LAFCA, NYFCC, NBR, Spain's Forque Awards, Gothams, Dallas-Fort Worth, Dublin, Florida, and OAFFC) are circulating heavily in international press discussions.",
+      "params": {
+        "strategicConsolidationRate": 0.45,
+        "precursorWeight": 1.55,
+        "fycBoost": 0.7,
+        "blocShockSigma": 0.3,
+        "repeatFilmPenalty": 0.4
+      }
+    },
+    {
+      "id": "international-bloc-split",
+      "label": "International Bloc Split",
+      "shortLabel": "Int'l Split",
+      "description": "Low strategic consolidation (0.18): European, Asian, Nordic, and Ibero-American critics vote their regional favorites rather than uniting behind one non-English frontrunner.",
+      "neutralPromptContext": "It is December 29, 2026. International correspondents across Europe, Latin America, and Asia hold strong, distinct regional preferences across multiple non-English festival titles rather than coordinating around a single consensus challenger.",
+      "params": {
+        "strategicConsolidationRate": 0.18,
+        "precursorWeight": 0.95,
+        "fycBoost": 0.9,
+        "blocShockSigma": 0.52,
+        "repeatFilmPenalty": 0.5
+      }
+    },
+    {
+      "id": "star-power-fyc-surge",
+      "label": "Star-Power FYC Surge",
+      "shortLabel": "FYC Surge",
+      "description": "Late holiday FYC blitzes, $500M–$1.8B global theatrical visibility, Cecil B. DeMille warmth, and red-carpet star narratives sway undecided ballots.",
+      "neutralPromptContext": "It is December 31, 2026. Holiday theatrical box-office headlines, final studio FYC screening receptions, and high-profile celebrity attendance news ahead of the January 10 Beverly Hilton telecast are dominating voter conversations.",
+      "params": {
+        "strategicConsolidationRate": 0.4,
+        "precursorWeight": 0.75,
+        "fycBoost": 1.65,
+        "blocShockSigma": 0.42,
+        "repeatFilmPenalty": 0.35
+      }
+    }
+  ]
+}

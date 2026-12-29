@@ -1,0 +1,23 @@
+{
+  "NONE": {
+    "id": "NONE",
+    "shortLabel": "No Shock",
+    "label": "Baseline Scaffold (No Extra Shock)",
+    "headline": null,
+    "promptNote": ""
+  },
+  "POP_VOTE_SPLIT": {
+    "id": "POP_VOTE_SPLIT",
+    "shortLabel": "Pop Split",
+    "label": "Mainstream pop rivals split AOTY & ROTY ballots",
+    "headline": "Jan 2 Flash: Mainstream pop voters fracture across rival mega-releases in General Field",
+    "promptNote": "BREAKING JAN 2 NEWS: Final-week listening sessions indicate sharp vote-splitting among Pop/Mainstream voters across top commercial contenders, opening a lane for a cohesive craft/genre challenger."
+  },
+  "CRAFT_CONSOLIDATION": {
+    "id": "CRAFT_CONSOLIDATION",
+    "shortLabel": "Craft Wave",
+    "label": "Producers & Engineers Wing rallies behind studio-craft showcase",
+    "headline": "Jan 3 Flash: Producers & Engineers Wing coalesces around analog/spatial production frontrunner",
+    "promptNote": "BREAKING JAN 3 NEWS: The Producers & Engineers Wing rallies heavily around sonic fidelity and live studio musicianship ahead of Deloitte's final ballot lock."
+  }
+}

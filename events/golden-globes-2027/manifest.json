@@ -1,0 +1,20 @@
+{
+  "id": "golden-globes-2027",
+  "title": "84th Annual Golden Globe Awards",
+  "shortLabel": "Golden Globes",
+  "votingSystem": "plurality",
+  "electorateSize": 200,
+  "electorateReported": "400+ international entertainment journalists (up to 105 countries)",
+  "ballotLockUtc": "2027-01-03T01:00:00Z",
+  "settlementUtc": "2027-01-11T04:00:00Z",
+  "ceremonyDate": "2027-01-10T19:30:00-05:00",
+  "ballotCutoff": "2027-01-02T17:00:00-08:00",
+  "dataVintage": "2026-12-24",
+  "host": "Nikki Glaser",
+  "venue": "The Beverly Hilton",
+  "status": "LOCKED",
+  "activeVersion": "1.2.0",
+  "marketCount": 7,
+  "replayDir": "data/replays",
+  "sweepPath": "public/data/sweep_v1_2_n100.json"
+}

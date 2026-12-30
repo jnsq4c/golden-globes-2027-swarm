@@ -157,17 +157,27 @@ export const RightIntelColumn: React.FC<RightIntelColumnProps> = ({
     const p2 = Math.round((c2 / total) * 100);
     const pO = Math.max(0, 100 - p1 - p2);
 
+    const isWideCanvas = dims.width >= 760;
     const minDim = Math.min(dims.width, dims.height);
-    const r1 = Math.max(44, Math.min(minDim * 0.21, 38 + Math.sqrt(p1) * 3.1));
-    const r2 = Math.max(38, Math.min(minDim * 0.18, 34 + Math.sqrt(p2) * 2.6));
-    const rO = Math.max(30, Math.min(minDim * 0.14, 28 + Math.sqrt(pO) * 2.1));
+    const r1 = Math.max(
+      48,
+      Math.min(minDim * (isWideCanvas ? 0.25 : 0.21), 40 + Math.sqrt(p1) * (isWideCanvas ? 3.6 : 3.1))
+    );
+    const r2 = Math.max(
+      40,
+      Math.min(minDim * (isWideCanvas ? 0.21 : 0.18), 36 + Math.sqrt(p2) * (isWideCanvas ? 3.0 : 2.6))
+    );
+    const rO = Math.max(
+      32,
+      Math.min(minDim * (isWideCanvas ? 0.16 : 0.14), 28 + Math.sqrt(pO) * (isWideCanvas ? 2.4 : 2.1))
+    );
 
     const result: GalaCluster[] = [
       {
         id: topTwo.first.id,
         label: topTwo.first.name,
-        x: dims.width * (cOther > 0 ? 0.31 : 0.33),
-        y: dims.height * (cOther > 0 ? 0.39 : 0.43),
+        x: dims.width * (isWideCanvas ? (cOther > 0 ? 0.25 : 0.34) : cOther > 0 ? 0.31 : 0.33),
+        y: dims.height * (isWideCanvas ? 0.48 : cOther > 0 ? 0.39 : 0.43),
         radius: r1,
         count: c1,
         pct: p1,
@@ -183,8 +193,8 @@ export const RightIntelColumn: React.FC<RightIntelColumnProps> = ({
       {
         id: topTwo.second.id,
         label: topTwo.second.name,
-        x: dims.width * (cOther > 0 ? 0.72 : 0.69),
-        y: dims.height * (cOther > 0 ? 0.48 : 0.56),
+        x: dims.width * (isWideCanvas ? (cOther > 0 ? 0.75 : 0.66) : cOther > 0 ? 0.72 : 0.69),
+        y: dims.height * (isWideCanvas ? 0.48 : cOther > 0 ? 0.48 : 0.56),
         radius: r2,
         count: c2,
         pct: p2,
@@ -203,8 +213,8 @@ export const RightIntelColumn: React.FC<RightIntelColumnProps> = ({
       result.push({
         id: '__others__',
         label: 'Others',
-        x: dims.width * 0.45,
-        y: dims.height * 0.72,
+        x: dims.width * (isWideCanvas ? 0.5 : 0.45),
+        y: dims.height * (isWideCanvas ? 0.62 : 0.72),
         radius: rO,
         count: cOther,
         pct: pO,
@@ -221,6 +231,39 @@ export const RightIntelColumn: React.FC<RightIntelColumnProps> = ({
 
     return result;
   }, [voters, categoryId, topTwo, dims]);
+
+  const coalitionStory = useMemo(() => {
+    const firstByBloc = new Map<BlocId, number>();
+    const secondByBloc = new Map<BlocId, number>();
+    for (const v of voters) {
+      const pick = v.currentBallot[categoryId];
+      if (pick === topTwo.first.id) {
+        firstByBloc.set(v.blocId, (firstByBloc.get(v.blocId) ?? 0) + 1);
+      } else if (topTwo.second && pick === topTwo.second.id) {
+        secondByBloc.set(v.blocId, (secondByBloc.get(v.blocId) ?? 0) + 1);
+      }
+    }
+    const sortEntries = (map: Map<BlocId, number>) =>
+      [...map.entries()]
+        .sort((a, b) => b[1] - a[1])
+        .map(([blocId, count]) => ({
+          blocId,
+          name: getBloc(blocId).shortName,
+          count,
+        }));
+    const firstTop = sortEntries(firstByBloc).slice(0, 2);
+    const secondTop = sortEntries(secondByBloc).slice(0, 2);
+    const c1 = clusters[0];
+    const c2 = clusters[1];
+    return {
+      firstTop,
+      secondTop,
+      c1Count: c1?.count ?? 0,
+      c1Pct: c1?.pct ?? 0,
+      c2Count: c2?.count ?? 0,
+      c2Pct: c2?.pct ?? 0,
+    };
+  }, [voters, categoryId, topTwo, clusters]);
 
   // Close Public Buzz vs. Secret Ballot Inspector on Escape
   useEffect(() => {
@@ -610,29 +653,95 @@ export const RightIntelColumn: React.FC<RightIntelColumnProps> = ({
     ? currentRound.blocSnapshots.find((s) => s.blocId === inspectedBloc.id) ?? null
     : null;
 
+  const leaderWinPct = activeWinProbs[topTwo.first.id] ?? 0;
+  const mae10 = sweepV10?.calibration?.overall?.maeVsKalshi;
+  const mae11 = sweepV11?.calibration?.overall?.maeVsKalshi;
+  const mae12 = sweepV12?.calibration?.overall?.maeVsKalshi;
+
   return (
-    <div className="flex flex-1 flex-col gap-4">
-      {/* TOP CARD: VOTER SWARM · SEALED BALLOT CLUSTERS (HTML5 Canvas) */}
-      <section className="m3e-gala-swarm-card flex h-[464px] xl:h-[480px] shrink-0 flex-col overflow-hidden">
-        <div className="shrink-0 px-5 pt-4 pb-3">
+    <div className="flex flex-1 flex-col gap-6">
+      {/* CHAPTER 04: VOTER SWARM · SEALED BALLOT CLUSTERS (HTML5 Canvas) */}
+      <section
+        id="section-voter-swarm"
+        className="m3e-gala-swarm-card scroll-mt-28 flex shrink-0 flex-col overflow-hidden"
+      >
+        <div className="shrink-0 px-6 pt-5 pb-4">
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0">
-              <h2 className="text-[15px] font-semibold tracking-[-0.01em] text-[#F5EFE6]">
+              <div className="font-eyebrow text-[11px] font-semibold text-[#E5B94E]">
+                04 · Inside the 200-Voter Screening Room
+              </div>
+              <h2 className="mt-0.5 text-[17px] font-semibold tracking-[-0.01em] text-[#F5EFE6]">
                 Voter Swarm · Sealed Ballot Clusters
               </h2>
-              <p className="mt-0.5 text-[11.5px] leading-snug text-[#B8AA98]">
-                1 representative {voterCount}-voter run in R{currentRound.roundNumber} — rings show{' '}
-                <span className="text-[#E8DED0]">single-run vote share</span> (plurality leaders win
-                a higher % of N={trialCount} Monte Carlo elections).
-              </p>
             </div>
             <span className="shrink-0 rounded-full border border-[rgba(212,175,55,0.24)] bg-[#211B16] px-2.5 py-0.5 font-mono-tabular text-[11px] font-semibold text-[#E5B94E] whitespace-nowrap">
               {voterCount} Voters · R{currentRound.roundNumber}
             </span>
           </div>
 
+          {/* Educational Narrative Box for 200-Voter Swarm Canvas */}
+          <div className="mt-3 rounded-xl border border-[rgba(218,179,98,0.16)] border-l-2 border-l-[#E5B94E]/75 bg-[#1D1813]/90 px-4 py-3 text-[13px] leading-relaxed text-[#D4C8B8]">
+            <p className="max-w-[92ch]">
+              <strong className="font-semibold text-[#F5EFE6]">
+                What the swarm canvas shows &amp; why ballots clustered here:
+              </strong>{' '}
+              Each glowing particle represents one of{' '}
+              <span className="font-mono-tabular text-[#F5EFE6]">{voterCount}</span> synthetic
+              international film journalists voting in a single representative run of Round{' '}
+              <span className="font-mono-tabular text-[#F5EFE6]">{currentRound.roundNumber}</span>{' '}
+              ({currentRound.phaseName}). Notice why the ring&rsquo;s{' '}
+              <span className="text-[#F5EFE6]">single-run vote share</span> (
+              <span className="font-mono-tabular font-semibold text-[#F6D87A]">
+                {coalitionStory.c1Pct}%
+              </span>{' '}
+              / {coalitionStory.c1Count} ballots for{' '}
+              <strong className="text-[#F6D87A]">{topTwo.first.name}</strong>
+              {topTwo.second ? (
+                <>
+                  {' '}
+                  vs. <span className="font-mono-tabular">{coalitionStory.c2Pct}%</span> /{' '}
+                  {coalitionStory.c2Count} ballots for{' '}
+                  <span className="text-[#F5EFE6]">{topTwo.second.name}</span>
+                </>
+              ) : null}
+              ) differs from the{' '}
+              <span className="font-mono-tabular text-[#F5EFE6]">
+                {leaderWinPct.toFixed(1)}%
+              </span>{' '}
+              Monte Carlo win probability above: in plurality voting, a leader that clears a
+              consistent edge across fragmented ballots wins a much higher share of{' '}
+              <span className="font-mono-tabular">N={trialCount}</span> repeated nights.{' '}
+              {coalitionStory.firstTop.length > 0 && (
+                <>
+                  In this round, <strong className="text-[#F6D87A]">{topTwo.first.name}</strong>{' '}
+                  draws its heaviest support from{' '}
+                  <span className="text-[#F5EFE6]">
+                    {coalitionStory.firstTop
+                      .map((b) => `${b.name} (${b.count})`)
+                      .join(' and ')}
+                  </span>
+                  {topTwo.second && coalitionStory.secondTop.length > 0 ? (
+                    <>
+                      , while <span className="text-[#F5EFE6]">{topTwo.second.name}</span> holds
+                      ground via{' '}
+                      <span className="text-[#E8DED0]">
+                        {coalitionStory.secondTop
+                          .map((b) => `${b.name} (${b.count})`)
+                          .join(' and ')}
+                      </span>
+                    </>
+                  ) : null}
+                  .
+                </>
+              )}{' '}
+              Click any voter dot or regional chip below to compare diplomatic{' '}
+              <em>Public Buzz</em> against the candid <em>Secret Ballot</em>.
+            </p>
+          </div>
+
           {/* Interactive Regional Bloc Filter Chips + InfoTooltips */}
-          <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
+          <div className="mt-3 flex flex-wrap items-center gap-1.5">
             {GLOBES_DATA.blocs.map((b) => {
               const active = activeBlocFilter === b.id;
               return (
@@ -697,7 +806,7 @@ export const RightIntelColumn: React.FC<RightIntelColumnProps> = ({
         {/* Deep Velvet-Charcoal HTML5 Canvas (#16120E) */}
         <div
           ref={canvasWrapRef}
-          className="relative min-h-0 flex-1 border-t border-[rgba(212,175,55,0.12)] bg-[#16120E]"
+          className="relative h-[400px] w-full border-t border-[rgba(212,175,55,0.12)] bg-[#16120E]"
         >
           <canvas
             ref={canvasRef}
@@ -707,14 +816,14 @@ export const RightIntelColumn: React.FC<RightIntelColumnProps> = ({
           />
 
           {!inspectedBloc && (
-            <div className="pointer-events-none absolute right-3 bottom-3 rounded-full border border-[rgba(212,175,55,0.20)] bg-[#241E18]/92 px-3 py-1 text-[11px] font-medium text-[#D4C8B8] backdrop-blur-sm">
+            <div className="pointer-events-none absolute right-4 bottom-3 rounded-full border border-[rgba(212,175,55,0.20)] bg-[#241E18]/92 px-3 py-1 text-[11px] font-medium text-[#D4C8B8] backdrop-blur-sm">
               Click any voter dot or bloc chip to compare Public Buzz vs. Secret Ballot
             </div>
           )}
 
           {/* Clickable Public Buzz vs. Secret Ballot Inspection Card */}
           {inspectedBloc && inspectedSnap && (
-            <div className="m3e-shock-pulse absolute right-3 bottom-3 left-3 z-20 rounded-xl border border-[#E5B94E]/45 bg-[#241E18]/98 p-3 shadow-[0_14px_34px_rgba(0,0,0,0.74)] backdrop-blur-md">
+            <div className="m3e-shock-pulse absolute right-4 bottom-4 left-4 z-20 mx-auto max-w-[760px] rounded-xl border border-[#E5B94E]/45 bg-[#241E18]/98 p-3.5 shadow-[0_14px_34px_rgba(0,0,0,0.74)] backdrop-blur-md">
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-1.5 min-w-0">
                   <span
@@ -748,7 +857,7 @@ export const RightIntelColumn: React.FC<RightIntelColumnProps> = ({
                 private KPMG ballots stay hidden from peers.
               </p>
 
-              <div className="mt-2 grid grid-cols-2 gap-2 text-[12px]">
+              <div className="mt-2 grid grid-cols-1 gap-2 text-[12px] sm:grid-cols-2">
                 <div className="rounded-xl border border-[rgba(212,175,55,0.14)] bg-[#191511] p-2.5">
                   <div className="mb-1 flex items-center gap-1.5 font-eyebrow text-[11px] font-semibold text-[#B8AA98]">
                     <Eye className="h-3 w-3 shrink-0 text-[#C8B9A3]" />
@@ -774,58 +883,57 @@ export const RightIntelColumn: React.FC<RightIntelColumnProps> = ({
         </div>
       </section>
 
-      {/* BOTTOM CARD: TABBED INTELLIGENCE PANEL (Live Ballot Wire | Model Calibration v1.0 → v1.2) */}
-      <section className="m3e-gala-card flex min-h-[360px] max-h-[480px] flex-1 flex-col overflow-hidden">
-        <div className="flex shrink-0 items-center justify-between gap-2 border-b border-[rgba(212,175,55,0.14)] px-5 pt-3">
-          <div className="flex items-center gap-4 min-w-0" role="tablist" aria-label="Intelligence views">
-            <button
-              id="tab-live-ballot-wire"
-              role="tab"
-              aria-selected={intelTab === 'wire'}
-              type="button"
-              onClick={() => setIntelTab('wire')}
-              className={`relative pb-2.5 text-[13px] whitespace-nowrap transition cursor-pointer ${
-                intelTab === 'wire'
-                  ? 'font-semibold text-[#F5EFE6]'
-                  : 'font-medium text-[#9E8F7D] hover:text-[#F5EFE6]'
-              }`}
-            >
-              Live Ballot Wire
-              {intelTab === 'wire' && (
-                <span className="absolute right-0 bottom-0 left-0 h-[2.5px] rounded-t-full bg-[#E5B94E] shadow-[0_0_8px_rgba(229,185,78,0.65)]" />
-              )}
-            </button>
-
-            <div className="flex items-center gap-1 pb-2.5">
+      {/* CHAPTER 05: TABBED INTELLIGENCE PANEL */}
+      <section id="section-ballot-wire" className="m3e-gala-card scroll-mt-28 flex min-h-[380px] flex-1 flex-col overflow-hidden">
+        <div className="flex shrink-0 flex-wrap items-end justify-between gap-2 border-b border-[rgba(212,175,55,0.14)] px-6 pt-4">
+          <div className="min-w-0">
+            <div className="font-eyebrow text-[11px] font-semibold text-[#E5B94E]">05 · In Their Own Words &amp; Calibration</div>
+            <div className="mt-1.5 flex items-center gap-5" role="tablist" aria-label="Intelligence views">
               <button
-                id="tab-v10-v12-diff"
+                id="tab-live-ballot-wire"
                 role="tab"
-                aria-selected={intelTab === 'diff'}
+                aria-selected={intelTab === 'wire'}
                 type="button"
-                onClick={() => setIntelTab('diff')}
-                className={`relative pb-0 text-[13px] whitespace-nowrap transition cursor-pointer ${
-                  intelTab === 'diff'
-                    ? 'font-semibold text-[#F5EFE6]'
-                    : 'font-medium text-[#9E8F7D] hover:text-[#F5EFE6]'
-                }`}
+                onClick={() => setIntelTab('wire')}
+                className={`relative pb-2.5 text-[14px] whitespace-nowrap transition cursor-pointer ${intelTab === 'wire' ? 'font-semibold text-[#F5EFE6]' : 'font-medium text-[#9E8F7D] hover:text-[#F5EFE6]'}`}
               >
-                Model Calibration
-                {intelTab === 'diff' && (
-                  <span className="absolute right-0 -bottom-[11px] left-0 h-[2.5px] rounded-t-full bg-[#E5B94E] shadow-[0_0_8px_rgba(229,185,78,0.65)]" />
+                Live Ballot Wire
+                {intelTab === 'wire' && (
+                  <span className="absolute right-0 bottom-0 left-0 h-[2.5px] rounded-t-full bg-[#E5B94E] shadow-[0_0_8px_rgba(229,185,78,0.65)]" />
                 )}
               </button>
-              <InfoTooltip
-                title="Model Calibration (v1.0 → v1.2)"
-                content="Tracks mechanistic model refinements across v1.0 (baseline), v1.1 (bloc & precursor weighting), and v1.2 (discourse & repeat-film rules) — tuned strictly without market-odds leakage."
-                ariaLabel="Explain Model Calibration versions v1.0 to v1.2"
-                side="top"
-                align="center"
-              />
+
+              <div className="flex items-center gap-1 pb-2.5">
+                <button
+                  id="tab-v10-v12-diff"
+                  role="tab"
+                  aria-selected={intelTab === 'diff'}
+                  type="button"
+                  onClick={() => setIntelTab('diff')}
+                  className={`relative pb-0 text-[14px] whitespace-nowrap transition cursor-pointer ${
+                    intelTab === 'diff'
+                      ? 'font-semibold text-[#F5EFE6]'
+                      : 'font-medium text-[#9E8F7D] hover:text-[#F5EFE6]'
+                  }`}
+                >
+                  Model Calibration
+                  {intelTab === 'diff' && (
+                    <span className="absolute right-0 -bottom-[11px] left-0 h-[2.5px] rounded-t-full bg-[#E5B94E] shadow-[0_0_8px_rgba(229,185,78,0.65)]" />
+                  )}
+                </button>
+                <InfoTooltip
+                  title="Model Calibration (v1.0 → v1.2)"
+                  content="Tracks mechanistic model refinements across v1.0 (baseline), v1.1 (bloc & precursor weighting), and v1.2 (discourse & repeat-film rules) — tuned strictly without market-odds leakage."
+                  ariaLabel="Explain Model Calibration versions v1.0 to v1.2"
+                  side="top"
+                  align="center"
+                />
+              </div>
             </div>
           </div>
 
           {/* Gleaming Gold-Trimmed Brier Seal Badge with InfoTooltip */}
-          <div className="mb-2 shrink-0">
+          <div className="mb-2.5 shrink-0">
             <InfoTooltip
               title="v1.2 Pre-Lock Brier Distance"
               content="Brier distance vs. Kalshi across all 7 categories in the v1.2 N=100 Baseline Monte Carlo sweep (0.0000 = identical; lower = tighter alignment). Realized ceremony accuracy scores after Jan 10."
@@ -841,55 +949,96 @@ export const RightIntelColumn: React.FC<RightIntelColumnProps> = ({
         </div>
 
         {intelTab === 'wire' ? (
-          <div className="min-h-0 flex-1 overflow-y-auto space-y-2.5 px-5 py-3.5">
-            <p className="rounded-xl border border-[rgba(212,175,55,0.14)] bg-[#211B16] px-3 py-2 text-[11px] leading-snug text-[#B8AA98]">
-              AI-simulated deliberations from 9 journalist blocs (not real KPMG leaks). Private
-              ballots stay hidden from other agents to prevent groupthink.
-            </p>
+          <div className="space-y-4 px-6 py-4">
+            {/* Educational Narrative Box for Live Ballot Wire */}
+            <div className="rounded-xl border border-[rgba(218,179,98,0.16)] border-l-2 border-l-[#E5B94E]/75 bg-[#1D1813]/90 px-4 py-3 text-[13px] leading-relaxed text-[#D4C8B8]">
+              <p className="max-w-[92ch]">
+                <strong className="font-semibold text-[#F5EFE6]">
+                  Why private ballots matter:
+                </strong>{' '}
+                These dispatches are AI-simulated deliberations from all 9 global voting blocs (not
+                real KPMG leaks). To mirror real awards-season psychology, every bloc&rsquo;s{' '}
+                <span className="text-[#F6D87A]">sealed ballot rationale</span> stays hidden from
+                other agents in later rounds—preventing artificial groupthink while revealing the
+                candid trade-offs behind the numbers above. In Round{' '}
+                <span className="font-mono-tabular text-[#F5EFE6]">
+                  {currentRound.roundNumber} ({currentRound.phaseName})
+                </span>
+                , voters are reacting to:{' '}
+                <span className="text-[#E8DED0]">{currentRound.headline}</span>
+              </p>
+            </div>
 
             {newsShock !== 'NONE' && (
-              <div className="m3e-shock-pulse rounded-xl border border-[#E5B94E]/45 bg-gradient-to-r from-[#4A121C] to-[#2B1713] px-3.5 py-2.5 text-[12px] text-[#FCEBD2]">
+              <div className="m3e-shock-pulse rounded-xl border border-[#E5B94E]/45 bg-gradient-to-r from-[#4A121C] to-[#2B1713] px-4 py-2.5 text-[12px] text-[#FCEBD2]">
                 <span className="font-semibold text-[#F6D87A]">⚡ Active What-If Shock (Pre-R3):</span>{' '}
                 {activeShockMeta?.label ?? newsShock}
               </div>
             )}
 
-            {ballotWireEntries.map((item) => (
-              <article
-                key={item.key}
-                className="rounded-xl border border-[rgba(212,175,55,0.14)] bg-[#211B16] px-3.5 py-3 transition hover:border-[rgba(212,175,55,0.26)] hover:bg-[#26201A]"
-              >
-                <div className="flex items-start justify-between gap-2">
-                  <div className="flex items-start gap-2 min-w-0">
-                    <span
-                      className="mt-1.5 h-2 w-2 shrink-0 rounded-full"
-                      style={{ backgroundColor: item.blocColor }}
-                    />
-                    <div className="min-w-0">
-                      <div
-                        title={item.blocName}
-                        className="text-[12px] font-semibold leading-snug text-[#E8DED0]"
-                      >
-                        {item.blocName}
-                      </div>
-                      <div className="font-mono-tabular text-[11px] text-[#9E8F7D]">
-                        R{item.roundNumber} · {item.phaseLabel}
+            <div className="grid max-h-[620px] grid-cols-1 gap-3 overflow-y-auto pr-0.5 md:grid-cols-2">
+              {ballotWireEntries.map((item) => (
+                <article
+                  key={item.key}
+                  className="rounded-xl border border-[rgba(212,175,55,0.14)] bg-[#211B16] px-4 py-3.5 transition hover:border-[rgba(212,175,55,0.26)] hover:bg-[#26201A]"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="flex items-start gap-2 min-w-0">
+                      <span
+                        className="mt-1.5 h-2 w-2 shrink-0 rounded-full"
+                        style={{ backgroundColor: item.blocColor }}
+                      />
+                      <div className="min-w-0">
+                        <div
+                          title={item.blocName}
+                          className="text-[12.5px] font-semibold leading-snug text-[#E8DED0]"
+                        >
+                          {item.blocName}
+                        </div>
+                        <div className="font-mono-tabular text-[11px] text-[#9E8F7D]">
+                          R{item.roundNumber} · {item.phaseLabel}
+                        </div>
                       </div>
                     </div>
+                    <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-[#E5B94E]/35 bg-[#382B14] px-2 py-0.5 font-eyebrow text-[11px] font-semibold text-[#F6D87A]">
+                      <Lock className="h-3 w-3 shrink-0 text-[#E5B94E]" />
+                      SEALED
+                    </span>
                   </div>
-                  <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-[#E5B94E]/35 bg-[#382B14] px-2 py-0.5 font-eyebrow text-[11px] font-semibold text-[#F6D87A]">
-                    <Lock className="h-3 w-3 shrink-0 text-[#E5B94E]" />
-                    SEALED
-                  </span>
-                </div>
-                <p className="mt-2 text-[12.5px] leading-relaxed text-[#F5EFE6]">
-                  “{item.quote}”
-                </p>
-              </article>
-            ))}
+                  <p className="mt-2 text-[13px] leading-relaxed text-[#F5EFE6]">
+                    “{item.quote}”
+                  </p>
+                </article>
+              ))}
+            </div>
           </div>
         ) : (
-          <div className="flex min-h-0 flex-1 flex-col overflow-hidden px-5 py-3.5">
+          <div className="flex flex-1 flex-col px-6 py-4">
+            {/* Educational Narrative Box for Model Calibration */}
+            <div className="mb-4 rounded-xl border border-[rgba(218,179,98,0.16)] border-l-2 border-l-[#E5B94E]/75 bg-[#1D1813]/90 px-4 py-3 text-[13px] leading-relaxed text-[#D4C8B8]">
+              <p className="max-w-[92ch]">
+                <strong className="font-semibold text-[#F5EFE6]">
+                  How calibration evolved without peeking at markets:
+                </strong>{' '}
+                This ledger compares three mechanistic versions of the simulation against external
+                pre-lock Kalshi quotes using{' '}
+                <span className="text-[#F5EFE6]">MAE (Mean Absolute Error in percentage points)</span>{' '}
+                and <span className="text-[#F5EFE6]">Brier Distance</span> (lower is tighter
+                alignment). Moving from <span className="font-mono-tabular">v1.0</span> (
+                <span className="font-mono-tabular">{mae10?.toFixed(2) ?? '—'}pp</span>) →{' '}
+                <span className="font-mono-tabular">v1.1</span> (
+                <span className="font-mono-tabular">{mae11?.toFixed(2) ?? '—'}pp</span>) →{' '}
+                <span className="font-mono-tabular">v1.2</span> (
+                <strong className="font-mono-tabular text-[#10B981]">
+                  {mae12?.toFixed(2) ?? '—'}pp
+                </strong>
+                , Brier <span className="font-mono-tabular text-[#F6D87A]">{brierVal.toFixed(4)}</span>
+                ) sharpened accuracy solely by refining real-world electorate mechanics—regional
+                bloc weights, festival precursor decay, screener completion, and anti-stunt /
+                repeat-film rules—while maintaining strict zero-leak separation from betting odds.
+              </p>
+            </div>
+
             <div className="mb-3 flex flex-wrap shrink-0 items-center justify-between gap-2">
               <div className="flex items-center gap-1.5 font-mono-tabular text-[11px] text-[#B8AA98]">
                 <InfoTooltip
@@ -901,12 +1050,9 @@ export const RightIntelColumn: React.FC<RightIntelColumnProps> = ({
                   className="font-mono-tabular text-[11px] font-semibold text-[#D4C8B8]"
                 />
                 <span className="text-[#9E8F7D]">
-                  {sweepV10?.calibration?.overall?.maeVsKalshi.toFixed(2)}pp →{' '}
-                  {sweepV11?.calibration?.overall?.maeVsKalshi.toFixed(2)}pp →{' '}
+                  {mae10?.toFixed(2)}pp → {mae11?.toFixed(2)}pp →{' '}
                 </span>
-                <strong className="text-[#10B981]">
-                  {sweepV12?.calibration?.overall?.maeVsKalshi.toFixed(2)}pp
-                </strong>
+                <strong className="text-[#10B981]">{mae12?.toFixed(2)}pp</strong>
               </div>
 
               <div className="flex rounded-full border border-[rgba(212,175,55,0.20)] bg-[#16120E] p-1 text-[11px] font-semibold">

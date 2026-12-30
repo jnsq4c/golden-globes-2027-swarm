@@ -284,12 +284,12 @@ export const MainDeskColumn: React.FC<MainDeskColumnProps> = ({
     return { rounds };
   }, [replay.rounds, categoryId, leader.id, runnerUp?.id, activeWinProbs]);
 
-  // 1:1 CSS Pixel SVG Chart Geometry via ResizeObserver
-  const chartH = 176;
+  // 1:1 CSS Pixel SVG Chart Geometry via ResizeObserver (generous 224px editorial height)
+  const chartH = 224;
   const padL = 44;
   const padR = 64;
-  const padT = 18;
-  const padB = 28;
+  const padT = 20;
+  const padB = 30;
   const plotLeftInset = 20;
   const plotW = Math.max(240, chartW - padL - padR - plotLeftInset);
   const plotH = chartH - padT - padB;
@@ -354,13 +354,62 @@ export const MainDeskColumn: React.FC<MainDeskColumnProps> = ({
   const hoveredRound = hoveredRoundIdx !== null ? trajectoryData.rounds[hoveredRoundIdx] : null;
   const useCompactRoundLabels = chartW < 580;
 
+  // Dynamic editorial explanations grounded in live numbers & nominee dossiers
+  const leadMargin = Number((leaderSwarmPct - runnerUpSwarmPct).toFixed(1));
+  const scenarioDisplayNames: Record<ScenarioId, string> = {
+    'baseline-consensus': 'Baseline Consensus',
+    'heavy-precursor-momentum': 'Critics Surge',
+    'international-bloc-split': 'International Split',
+    'star-power-fyc-surge': 'FYC Star Blitz',
+  };
+  const scenarioDisplayName = scenarioDisplayNames[scenarioId] ?? 'Baseline Consensus';
+  const r1Vals = trajectoryData.rounds[0]?.vals ?? {};
+  const r4Vals = trajectoryData.rounds[trajectoryData.rounds.length - 1]?.vals ?? {};
+  const r1Leader = r1Vals[leader.id] ?? leaderSwarmPct;
+  const r4Leader = r4Vals[leader.id] ?? leaderSwarmPct;
+  const leaderShift = Number((r4Leader - r1Leader).toFixed(1));
+  const r1Runner = runnerUp ? r1Vals[runnerUp.id] ?? runnerUpSwarmPct : 0;
+  const r4Runner = runnerUp ? r4Vals[runnerUp.id] ?? runnerUpSwarmPct : 0;
+
+  const biggestEdgeInfo = useMemo(() => {
+    let bestNom = sortedNominees[0];
+    let bestEdge = 0;
+    for (const nom of sortedNominees) {
+      const edge = Number(((activeWinProbs[nom.id] ?? 0) - nom.kalshi).toFixed(1));
+      if (Math.abs(edge) > Math.abs(bestEdge)) {
+        bestEdge = edge;
+        bestNom = nom;
+      }
+    }
+    return { nom: bestNom, edge: bestEdge };
+  }, [sortedNominees, activeWinProbs]);
+
+  const ensureSentence = (text: string) => {
+    const trimmed = text.trim();
+    if (!trimmed) return '';
+    return /[.!?]$/.test(trimmed) ? trimmed : `${trimmed}.`;
+  };
+
+  const raceTightnessText =
+    leaderSwarmPct >= 85
+      ? 'a commanding lock'
+      : leaderSwarmPct >= 60
+      ? 'a clear frontrunner lead'
+      : 'a tight, contested race';
+
   return (
-    <div className="flex flex-1 flex-col gap-4">
-      {/* CARD 1: HERO MOMENT CARD (Active Race Headline, Scalloped Metallic Seal & Probability Split) */}
-      <section className="m3e-gala-hero-card shrink-0 px-6 py-4">
+    <div className="flex flex-1 flex-col gap-6">
+      {/* CHAPTER 01: HERO MOMENT CARD & GOLDEN ENVELOPE ODDS SPLIT */}
+      <section
+        id="section-envelope-split"
+        className="m3e-gala-hero-card scroll-mt-28 shrink-0 px-6 py-5"
+      >
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <h1 className="font-editorial text-[26px] font-semibold leading-tight text-[#F5EFE6]">
+            <div className="font-eyebrow text-[11px] font-semibold text-[#E5B94E]">
+              01 · The Envelope Call
+            </div>
+            <h1 className="font-editorial mt-0.5 text-[28px] font-semibold leading-tight text-[#F5EFE6]">
               {category.name.replace('–', '—')}
             </h1>
             <p className="mt-1 text-[12px] text-[#B8AA98]">
@@ -375,7 +424,7 @@ export const MainDeskColumn: React.FC<MainDeskColumnProps> = ({
                 </span>
               )}
             </p>
-            <div className="mt-1.5 flex flex-wrap items-center gap-2 text-[11px] text-[#B8AA98]">
+            <div className="mt-2 flex flex-wrap items-center gap-2 text-[11px] text-[#B8AA98]">
               <InfoTooltip
                 title="Zero-Leak Market Firewall"
                 content="Zero-Leak Firewall: AI voters never see Kalshi or Polymarket odds — market prices are overlaid strictly for external comparison."
@@ -407,7 +456,7 @@ export const MainDeskColumn: React.FC<MainDeskColumnProps> = ({
           )}
         </div>
 
-        <div className="mt-3 flex items-center gap-6">
+        <div className="mt-4 flex flex-col items-center gap-6 sm:flex-row">
           {/* Left: 12-Point Metallic Gold Scalloped Seal */}
           <ScallopedHeroBurst
             leaderName={leader.name}
@@ -416,15 +465,15 @@ export const MainDeskColumn: React.FC<MainDeskColumnProps> = ({
             animKey={`${categoryId}-${leader.id}-${scenarioId}-${newsShock}-${mode}`}
           />
 
-          {/* Right: Election-Desk Probability Split Bar + Glowing Wavy Gold Indicator */}
-          <div className="min-w-0 flex-1">
+          {/* Right: Golden Envelope Odds Split Bar + Glowing Wavy Gold Indicator */}
+          <div className="min-w-0 w-full flex-1">
             <div className="flex items-center justify-between gap-2">
-              <div className="text-[13px] font-semibold tracking-[-0.01em] text-[#F5EFE6]">
-                Election-Desk Probability Split
+              <div className="text-[14px] font-semibold tracking-[-0.01em] text-[#F5EFE6]">
+                Golden Envelope Odds Split
               </div>
               <InfoTooltip
-                title="Wavy Frontrunner Share Bar"
-                content="The segmented bar and glowing wavy champagne line below mark the frontrunner's share of total Monte Carlo win probability across all nominees (not playback progress)."
+                title="Golden Envelope Win Share"
+                content="The segmented bar and glowing wavy champagne line below mark each nominee's share of simulated Golden Globe wins across all Monte Carlo runs (not playback progress)."
                 label="Win Share Indicator"
                 side="top"
                 align="right"
@@ -451,7 +500,7 @@ export const MainDeskColumn: React.FC<MainDeskColumnProps> = ({
               ))}
             </div>
 
-            {/* Chunky Rounded-2xl Segmented Election-Desk Bar */}
+            {/* Chunky Rounded-xl Segmented Golden Envelope Odds Split Bar */}
             <div className="mt-2.5 flex h-12 w-full overflow-hidden rounded-xl border border-[rgba(212,175,55,0.24)] bg-[#211B16] shadow-[inset_0_2px_6px_rgba(0,0,0,0.45)]">
               {visibleSplitSegments.map(({ nom, barColor, pct, widthPct }, idx) => {
                 const isFirst = idx === 0;
@@ -563,53 +612,142 @@ export const MainDeskColumn: React.FC<MainDeskColumnProps> = ({
             </div>
           </div>
         </div>
+
+        {/* Educational Narrative Box: What This Represents & Why We Got There */}
+        <div className="mt-4 rounded-xl border border-[rgba(218,179,98,0.16)] border-l-2 border-l-[#E5B94E]/75 bg-[#1D1813]/90 px-4 py-3 text-[13px] leading-relaxed text-[#D4C8B8]">
+          <p className="max-w-[92ch]">
+            <strong className="font-semibold text-[#F5EFE6]">
+              What this shows &amp; why we got here:
+            </strong>{' '}
+            The gold seal and <span className="text-[#F5DF9F]">Golden Envelope Odds Split</span>{' '}
+            summarize how often each nominee wins across{' '}
+            <span className="font-mono-tabular text-[#F5EFE6]">N={trialCount}</span> independent
+            simulated <span className="font-mono-tabular text-[#F5EFE6]">{voterCount}</span>-voter
+            ballots—not a single poll, but the full distribution of plausible awards-night outcomes.
+            Under <span className="text-[#F5EFE6]">{scenarioDisplayName}</span>
+            {newsShock !== 'NONE' && activeShockMeta ? (
+              <>
+                {' '}
+                with the hypothetical{' '}
+                <span className="text-[#FFF2C2]">{activeShockMeta.shortLabel}</span> shock active
+              </>
+            ) : null}
+            , <strong className="text-[#F6D87A]">{leader.name}</strong> holds {raceTightnessText}{' '}
+            at{' '}
+            <span className="font-mono-tabular font-semibold text-[#F6D87A]">
+              {leaderSwarmPct.toFixed(1)}%
+            </span>
+            {runnerUp ? (
+              <>
+                {' '}
+                —{' '}
+                <span className="font-mono-tabular text-[#F5EFE6]">
+                  {leadMargin.toFixed(1)} points
+                </span>{' '}
+                ahead of <span className="text-[#F5EFE6]">{runnerUp.name}</span> (
+                <span className="font-mono-tabular">{runnerUpSwarmPct.toFixed(1)}%</span>)
+              </>
+            ) : null}
+            . {ensureSentence(leader.winPath)}
+            {leader.precursors ? (
+              <>
+                {' '}
+                Key pre-cutoff credentials:{' '}
+                <span className="text-[#E8DED0]">{ensureSentence(leader.precursors)}</span>
+              </>
+            ) : null}
+          </p>
+        </div>
       </section>
 
-      {/* CARD 2: PROBABILITY TRAJECTORY VS. KALSHI */}
-      <section className="m3e-gala-card shrink-0 px-6 py-4">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2 min-w-0">
-            <h2 className="text-[15px] font-semibold tracking-[-0.01em] text-[#F5EFE6]">
-              Probability Trajectory vs. Kalshi
-            </h2>
-            <div className="relative">
-              <button
-                id="trajectory-rounds-trigger"
-                type="button"
-                onClick={() => setRoundsHelpOpen((open) => !open)}
-                aria-expanded={roundsHelpOpen}
-                aria-haspopup="dialog"
-                title="Rounds 1–3 blend single-run ballot momentum (65%) with Monte Carlo win probability (35%), converging to full Monte Carlo win probability at Round 4. Click for full R1–R4 timeline."
-                className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 font-mono-tabular text-[11px] font-semibold transition cursor-pointer whitespace-nowrap ${
-                  roundsHelpOpen
-                    ? 'border-[#E5B94E]/55 bg-[#2A2014] text-[#FFF2C2]'
-                    : 'border-[rgba(212,175,55,0.24)] bg-[#211B16] text-[#C8B9A3] hover:border-[#E5B94E]/45 hover:text-[#FFF2C2]'
-                }`}
-              >
-                <Info className="h-3 w-3 text-[#E5B94E]" />
-                <span>What are R1–R4?</span>
-              </button>
+      {/* CHAPTER 02: PROBABILITY TRAJECTORY VS. KALSHI */}
+      <section
+        id="section-trajectory"
+        className="m3e-gala-card scroll-mt-28 shrink-0 px-6 py-5"
+      >
+        <div className="flex flex-wrap items-start justify-between gap-2">
+          <div className="min-w-0">
+            <div className="font-eyebrow text-[11px] font-semibold text-[#E5B94E]">
+              02 · Four Rounds of Deliberation
+            </div>
+            <div className="mt-0.5 flex flex-wrap items-center gap-2">
+              <h2 className="text-[17px] font-semibold tracking-[-0.01em] text-[#F5EFE6]">
+                Probability Trajectory vs. Kalshi
+              </h2>
+              <div className="relative">
+                <button
+                  id="trajectory-rounds-trigger"
+                  type="button"
+                  onClick={() => setRoundsHelpOpen((open) => !open)}
+                  aria-expanded={roundsHelpOpen}
+                  aria-haspopup="dialog"
+                  title="Rounds 1–3 blend single-run ballot momentum (65%) with Monte Carlo win probability (35%), converging to full Monte Carlo win probability at Round 4. Click for full R1–R4 timeline."
+                  className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 font-mono-tabular text-[11px] font-semibold transition cursor-pointer whitespace-nowrap ${
+                    roundsHelpOpen
+                      ? 'border-[#E5B94E]/55 bg-[#2A2014] text-[#FFF2C2]'
+                      : 'border-[rgba(212,175,55,0.24)] bg-[#211B16] text-[#C8B9A3] hover:border-[#E5B94E]/45 hover:text-[#FFF2C2]'
+                  }`}
+                >
+                  <Info className="h-3 w-3 text-[#E5B94E]" />
+                  <span>What are R1–R4?</span>
+                </button>
 
-              <RoundsExplainerPopover
-                isOpen={roundsHelpOpen}
-                onClose={() => setRoundsHelpOpen(false)}
-                currentRoundIndex={roundIndex}
-                rounds={replay.rounds}
-                onSelectRound={onRoundChange}
-                variant="desktop-left"
-                triggerSelector="#trajectory-rounds-trigger"
-              />
+                <RoundsExplainerPopover
+                  isOpen={roundsHelpOpen}
+                  onClose={() => setRoundsHelpOpen(false)}
+                  currentRoundIndex={roundIndex}
+                  rounds={replay.rounds}
+                  onSelectRound={onRoundChange}
+                  variant="desktop-left"
+                  triggerSelector="#trajectory-rounds-trigger"
+                />
+              </div>
             </div>
           </div>
 
           <p className="text-[11px] text-[#9E8F7D]">
-            Top-2 win odds from R1→R4 (click any round to inspect) · Dashed lines = firewalled
+            Click any round dot (R1–R4) to inspect that milestone · Dashed lines = firewalled
             pre-lock Kalshi quotes.
           </p>
         </div>
 
+        {/* Educational Narrative Box for Trajectory Graph */}
+        <div className="mt-3 rounded-xl border border-[rgba(218,179,98,0.16)] border-l-2 border-l-[#E5B94E]/75 bg-[#1D1813]/90 px-4 py-3 text-[13px] leading-relaxed text-[#D4C8B8]">
+          <p className="max-w-[92ch]">
+            <strong className="font-semibold text-[#F5EFE6]">
+              Reading the timeline:
+            </strong>{' '}
+            The solid lines track how our top two contenders evolved across four real Golden Globes
+            voting milestones—from early December screeners (R1) to KPMG&rsquo;s Jan 2 final ballot
+            lock (R4), sealed 24 hours before Critics Choice so later winners cannot leak in.
+            Through R3 each point blends live screening-room ballot momentum (65%) with full Monte
+            Carlo win odds (35%) before settling on pure win probability at R4, while the dashed
+            horizontal lines show Kalshi&rsquo;s pre-lock market benchmark for external comparison.
+            Across this arc, <strong className="text-[#F6D87A]">{leader.name}</strong> moved from{' '}
+            <span className="font-mono-tabular text-[#F5EFE6]">{r1Leader.toFixed(1)}%</span> in R1
+            to{' '}
+            <span className="font-mono-tabular font-semibold text-[#F6D87A]">
+              {r4Leader.toFixed(1)}%
+            </span>{' '}
+            at lock (
+            <span className="font-mono-tabular">
+              {leaderShift >= 0 ? `+${leaderShift.toFixed(1)}` : leaderShift.toFixed(1)}pp
+            </span>
+            )
+            {runnerUp ? (
+              <>
+                , while <span className="text-[#F5EFE6]">{runnerUp.name}</span> shifted from{' '}
+                <span className="font-mono-tabular">{r1Runner.toFixed(1)}%</span> to{' '}
+                <span className="font-mono-tabular">{r4Runner.toFixed(1)}%</span>
+              </>
+            ) : null}
+            . In the currently selected round (R{currentRound.roundNumber} ·{' '}
+            {currentRound.phaseName}): <span className="text-[#E8DED0]">{currentRound.headline}</span>
+          </p>
+        </div>
+
         {/* Dedicated Clean Legend Sub-Row (Both Leader & Runner-Up Kalshi Visible on All Desktop Widths) */}
-        <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[11px]">
+        <div className="mt-3 flex flex-wrap items-center gap-1.5 text-[11px]">
           <span className="flex items-center gap-1.5 rounded-full border border-[rgba(229,185,78,0.28)] bg-[#211B16] px-2.5 py-0.5 text-[#F5EFE6]">
             <span className="h-2 w-2 rounded-full bg-[#E5B94E]" />
             <span>{leader.name} (Swarm)</span>
@@ -641,12 +779,12 @@ export const MainDeskColumn: React.FC<MainDeskColumnProps> = ({
         </div>
 
         {/* 1:1 CSS Pixel Responsive SVG Container + Interactive Hover/Focus Tooltip Card */}
-        <div ref={chartWrapRef} className="relative mt-2 w-full">
+        <div ref={chartWrapRef} className="relative mt-3 w-full">
           <svg
             viewBox={`0 0 ${chartW} ${chartH}`}
             width={chartW}
             height={chartH}
-            className="block h-[176px] w-full select-none"
+            className="block h-[224px] w-full select-none"
             role="img"
             aria-label="Probability trajectory across Rounds 1 to 4 with Kalshi benchmarks"
           >
@@ -1104,16 +1242,17 @@ export const MainDeskColumn: React.FC<MainDeskColumnProps> = ({
         </div>
       </section>
 
-      {/* CARD 3: ELECTION RESULTS & MARKET PRICING MATRIX */}
-      <section className="m3e-gala-card flex min-h-[360px] flex-1 flex-col px-6 py-4">
-        <div className="mb-3 flex flex-wrap items-center justify-between gap-2 shrink-0">
-          <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5 min-w-0">
-            <h2 className="text-[15px] font-semibold tracking-[-0.01em] text-[#F5EFE6] whitespace-nowrap tabular-nums">
-              Election Results &amp; Market Pricing Matrix · {voterCount} Voters
-            </h2>
-            <span className="text-[12px] text-[#9E8F7D] tabular-nums">
-              {trialCount} Monte Carlo Runs · Kalshi Vol {category.kalshiVolume}
-            </span>
+      {/* CHAPTER 03: ELECTION RESULTS & MARKET PRICING MATRIX */}
+      <section id="section-market-matrix" className="m3e-gala-card scroll-mt-28 flex min-h-[360px] flex-1 flex-col px-6 py-5">
+        <div className="mb-3 flex flex-wrap items-start justify-between gap-2">
+          <div className="min-w-0">
+            <div className="font-eyebrow text-[11px] font-semibold text-[#E5B94E]">03 · Full Field vs. Markets</div>
+            <div className="mt-0.5 flex flex-wrap items-baseline gap-x-2.5">
+              <h2 className="text-[17px] font-semibold text-[#F5EFE6] tabular-nums">Election Results &amp; Market Pricing Matrix · {voterCount} Voters</h2>
+              <span className="text-[12px] text-[#9E8F7D] tabular-nums">
+                {trialCount} Monte Carlo Runs · Kalshi Vol {category.kalshiVolume}
+              </span>
+            </div>
           </div>
 
           <InfoTooltip
@@ -1128,7 +1267,52 @@ export const MainDeskColumn: React.FC<MainDeskColumnProps> = ({
           </InfoTooltip>
         </div>
 
-        <div className="max-h-[440px] flex-1 overflow-y-auto pr-0.5">
+        {/* Educational Narrative Box for Market Matrix */}
+        <div className="mb-4 rounded-xl border border-[rgba(218,179,98,0.16)] border-l-2 border-l-[#E5B94E]/75 bg-[#1D1813]/90 px-4 py-3 text-[13px] leading-relaxed text-[#D4C8B8]">
+          <p className="max-w-[92ch]">
+            <strong className="font-semibold text-[#F5EFE6]">
+              Comparing the swarm to the market:
+            </strong>{' '}
+            Every row stacks our firewalled <span className="text-[#F6D87A]">Swarm %</span> (win
+            share across <span className="font-mono-tabular">N={trialCount}</span> simulated
+            elections) against real-money pre-lock quotes on{' '}
+            <span className="text-[#F5EFE6]">Kalshi</span> and{' '}
+            <span className="text-[#F5EFE6]">Polymarket</span>, with the{' '}
+            <span className="text-[#F5EFE6]">Edge</span> pill showing percentage-point divergence
+            (<span className="font-mono-tabular">Swarm % − Kalshi %</span>).{' '}
+            {Math.abs(biggestEdgeInfo.edge) >= 3 ? (
+              <>
+                Our largest disagreement here is on{' '}
+                <strong className="text-[#F5EFE6]">{biggestEdgeInfo.nom.name}</strong>, where the
+                swarm is{' '}
+                <span
+                  className={`font-mono-tabular font-semibold ${
+                    biggestEdgeInfo.edge >= 0 ? 'text-[#10B981]' : 'text-[#F87171]'
+                  }`}
+                >
+                  {biggestEdgeInfo.edge >= 0
+                    ? `+${biggestEdgeInfo.edge.toFixed(1)}pp more bullish`
+                    : `${biggestEdgeInfo.edge.toFixed(1)}pp more skeptical`}
+                </span>{' '}
+                than Kalshi ({(activeWinProbs[biggestEdgeInfo.nom.id] ?? 0).toFixed(1)}% vs.{' '}
+                {biggestEdgeInfo.nom.kalshi.toFixed(1)}%)—driven by its electorate profile:{' '}
+                <span className="text-[#E8DED0]">{ensureSentence(biggestEdgeInfo.nom.winPath)}</span>
+              </>
+            ) : (
+              <>
+                In this race, our synthetic electorate independently lands within{' '}
+                <span className="font-mono-tabular text-[#F5EFE6]">
+                  ±{Math.abs(biggestEdgeInfo.edge).toFixed(1)}pp
+                </span>{' '}
+                of Kalshi across every contender—confirming market consensus purely from voting-bloc
+                mechanics without ever seeing market prices.
+              </>
+            )}{' '}
+            Click any nominee row below to inspect its pre-cutoff precursors and win path.
+          </p>
+        </div>
+
+        <div className="flex-1">
           {/* Elevated Table Header */}
           <div className="grid grid-cols-[minmax(140px,1fr)_76px_76px_88px_108px] xl:grid-cols-[1fr_92px_92px_108px_124px] items-center rounded-xl bg-[#211B16] px-3.5 py-2 font-eyebrow text-[11px] font-semibold text-[#B8AA98]">
             <span>Nominee</span>

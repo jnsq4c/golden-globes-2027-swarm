@@ -892,8 +892,14 @@ export const MobileTradingShell: React.FC<MobileTradingShellProps> = ({
                     )}
                   </div>
 
-                  {/* Election Margin Bar */}
-                  <div className="relative mt-3 h-3.5 w-full overflow-hidden rounded-full border border-[rgba(218,179,98,0.22)] bg-[#211B16]">
+                  {/* Golden Envelope Odds Split Bar */}
+                  <div className="mt-3 flex items-center justify-between text-[11px] font-semibold text-[#D4C8B8]">
+                    <span>Golden Envelope Odds Split</span>
+                    <span className="font-mono-tabular tabular-nums text-[#9E8F7D]">
+                      N={trialCount} runs
+                    </span>
+                  </div>
+                  <div className="relative mt-1.5 h-3.5 w-full overflow-hidden rounded-full border border-[rgba(218,179,98,0.22)] bg-[#211B16]">
                     <div className="flex h-full w-full">
                       <div
                         className="h-full transition-all duration-300"
@@ -924,6 +930,17 @@ export const MobileTradingShell: React.FC<MobileTradingShellProps> = ({
                     <span>50% mark</span>
                     <span>Kalshi {category.kalshiVolume}</span>
                   </div>
+
+                  <p className="mt-3 rounded-lg border border-[rgba(218,179,98,0.16)] border-l-2 border-l-[#E5B94E]/75 bg-[#1D1813] px-3 py-2 text-[12px] leading-relaxed text-[#D4C8B8]">
+                    <strong className="text-[#F5EFE6]">Why we got here:</strong> Across{' '}
+                    <span className="font-mono-tabular">N={trialCount}</span> firewalled 200-voter
+                    runs, <strong className="text-[#F6D87A]">{leader.name}</strong> wins{' '}
+                    <span className="font-mono-tabular">{leaderPct.toFixed(1)}%</span> of simulated
+                    envelopes.{' '}
+                    {/[.!?]$/.test(leader.winPath.trim())
+                      ? leader.winPath.trim()
+                      : `${leader.winPath.trim()}.`}
+                  </p>
                 </div>
 
                 {/* Mini Dark-Gala Swarm Strip (3-Cluster Zero-Collision Layout) */}

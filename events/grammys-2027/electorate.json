@@ -1,6 +1,9 @@
 {
   "eventId": "grammys-2027",
   "status": "VERIFIED_DOSSIER",
+  "auditFirm": "Deloitte",
+  "mediaType": "album listening sessions",
+  "voterRole": "Recording Academy members",
   "electorateSize": 200,
   "electorateReported": "~13,000 Recording Academy voting members",
   "outletPrefixes": [
@@ -129,7 +132,7 @@
       "label": "Baseline Academy Consensus",
       "shortLabel": "Baseline",
       "description": "Balanced Recording Academy final voting across the Big 4 + genre categories: moderate pop vote-splitting and standard Producers & Engineers craft influence.",
-      "neutralPromptContext": "It is January 2, 2027, 48 hours before Deloitte locks 69th Annual Grammy Awards final ballots. Recording Academy members are finalizing their General Field and genre votes.",
+      "neutralPromptContext": "It is January 5, 2027, 48 hours before Deloitte locks 69th Annual Grammy Awards final ballots on January 7. Recording Academy members are finalizing their General Field and genre votes.",
       "params": {
         "strategicConsolidationRate": 0.48,
         "precursorWeight": 1.0,

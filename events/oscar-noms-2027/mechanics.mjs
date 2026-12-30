@@ -143,13 +143,60 @@ export function getNewsShockModifier(newsShock, blocId, nomId, roundIndex) {
   return 0;
 }
 
+/**
+ * Branch Nomination Coattail & Same-Category Co-Star Split Mechanic:
+ * - Cross-branch (Picture -> Director / Acting): ZERO negative repeat-film penalty.
+ *   Voters who rank a film highly for Best Picture lift its director and cast on
+ *   nominating ballots (coattail effect).
+ * - Same-category co-stars (2+ nominees from the same film in one branch slate):
+ *   preserves mild intra-category splitting across double-candidate ensembles.
+ */
+export function getParkingTerm(
+  catId,
+  nom,
+  ballot,
+  filmAwardsCount,
+  repeatFilmPenalty,
+  voter,
+  context = null
+) {
+  const workKey = nom.film || nom.work || nom.name;
+  let term = 0;
+
+  if (catId !== 'oscar-nom-picture') {
+    const picRanking = context?.rankedBallot?.['oscar-nom-picture'];
+    const picRankIdx = Array.isArray(picRanking) ? picRanking.indexOf(nom.filmId || '') : -1;
+    const picNomByFilm =
+      Array.isArray(picRanking) && context?.pictureFilmByNomId
+        ? picRanking.findIndex((id) => context.pictureFilmByNomId[id] === workKey)
+        : picRankIdx;
+
+    if ((filmAwardsCount[workKey] || 0) >= 1 || (picNomByFilm >= 0 && picNomByFilm < 5)) {
+      term += repeatFilmPenalty * 0.72;
+    } else if (picNomByFilm >= 5 && picNomByFilm < 10) {
+      term += repeatFilmPenalty * 0.36;
+    }
+  }
+
+  // Same-category double-candidate splitting (e.g., two Supporting co-stars from the same film)
+  const catNominees = context?.cat?.nominees;
+  if (Array.isArray(catNominees) && catId !== 'oscar-nom-picture') {
+    const sameFilmCount = catNominees.filter((n) => (n.film || n.work || n.name) === workKey).length;
+    if (sameFilmCount >= 2) {
+      term -= repeatFilmPenalty * 0.45 * (sameFilmCount - 1);
+    }
+  }
+
+  return term;
+}
+
 export function getDiscoursePromptSection(enableDiscourseLayer) {
   if (!enableDiscourseLayer) return '';
   return `
 99TH ACADEMY AWARDS NOMINATION DYNAMICS (neutral industry context):
-- Branch Specialization: Acting categories are nominated exclusively by the Actors Branch, Directing by the Directors Branch, and Best Picture by the full Academy on a ranked 10-slot slate.
+- Branch Specialization: Acting categories are nominated exclusively by the Actors Branch (including ~23% international actor members), Directing by the Directors Branch (including ~23% international director members), and Best Picture by the full Academy on a ranked 10-slot slate.
 - Historic Documentary Crossover: Nathan Fielder & Lance Oppenheim's You Can See Everything ($100M+ box office, Telluride breakout, 4 critics directing wins, Amanda Seyfried's 8 supporting actress critics wins) is testing whether a documentary can earn a Best Picture nomination for the first time in 99 years.
-- International Wing Surge vs. Studio Craft Floor: The International/European Wing frequently lifts 1–2 non-English auteurs (Ambrossi & Calvo, Lee Chang-dong, Ryusuke Hamaguchi) into Best Director and Picture bubble slots, while Craft/Tech and Producers anchor theatrical tentpoles (The Odyssey, Project Hail Mary, Dune: Part Three).`;
+- International Wing Surge vs. Studio Craft Floor: The International/European Wing (~18% of full Academy, ~23% within Directors and Actors branches) frequently lifts 1–2 non-English auteurs (Ambrossi & Calvo, Lee Chang-dong, Ryusuke Hamaguchi) into Best Director and Picture bubble slots, while Craft/Tech and Producers anchor theatrical tentpoles (The Odyssey, Project Hail Mary, Dune: Part Three).`;
 }
 
 export const OSCAR_NOMS_MECHANICS = {
@@ -159,6 +206,7 @@ export const OSCAR_NOMS_MECHANICS = {
   BALLOT_EVAL_ORDER,
   INTERNATIONAL_WAVE_BLOCS,
   getRegionalSeenBump,
+  getParkingTerm,
   getNewsShockModifier,
   getDiscoursePromptSection,
 };

@@ -23,10 +23,11 @@ import GG_SHOCKS from '../events/golden-globes-2027/shocks.json' with { type: 'j
 import {
   VOTING_SYSTEMS,
   tallyNominationSlate,
+  tallyPlurality,
   tallyPreferentialIrv,
 } from './voting-systems.mjs';
 
-export { VOTING_SYSTEMS, tallyNominationSlate, tallyPreferentialIrv };
+export { VOTING_SYSTEMS, tallyNominationSlate, tallyPlurality, tallyPreferentialIrv };
 
 // Re-export Golden Globes v1.2.0 reference constants for backwards compatibility
 export const NEWS_SHOCKS = GG_SHOCKS;
@@ -193,6 +194,7 @@ export function generateSyntheticVoters(dataset, seed = 2027, eventPlugin = null
         handle,
         outletRegion: region,
         blocId: bloc.id,
+        blocVoterIndex: i,
         branch: bloc.branch || null,
         blocColor: bloc.color,
         seenFilms,
@@ -250,6 +252,16 @@ export function evaluateElectorateBallots({
   // Shared electorate-wide cultural statement covariance shock
   const globalQueerWaveShock = enableDiscourseLayer ? randomNormal(rng) * 0.34 : 0;
 
+  // Optional zero-mean cross-category regional bloc wave (isolated derived PRNG stream)
+  const regionalWaveShocks = mechanics.getRegionalBlocWaveShocks
+    ? mechanics.getRegionalBlocWaveShocks({
+        dataset,
+        scenarioParams,
+        rng: createRng(((seed * 7919 + roundIndex * 313) ^ 0x5a5a5a5a) >>> 0),
+        randomNormal,
+      })
+    : null;
+
   const blocShocks = {};
   for (const bloc of dataset.blocs) {
     blocShocks[bloc.id] = {};
@@ -262,6 +274,9 @@ export function evaluateElectorateBallots({
         if (nom.isNonEnglish && intlWaveBlocs.has(bloc.id)) {
           shock += regionalWave * 0.55;
         }
+        if (regionalWaveShocks?.[bloc.id]?.[nom.id]) {
+          shock += regionalWaveShocks[bloc.id][nom.id];
+        }
         blocShocks[bloc.id][nom.id] = shock;
       }
     }
@@ -270,15 +285,16 @@ export function evaluateElectorateBallots({
   const roundProgress = (roundIndex + 1) / 4; // 0.25 -> 0.50 -> 0.75 -> 1.00
   const catMap = Object.fromEntries(dataset.categories.map((c) => [c.id, c]));
   const blocMap = Object.fromEntries(dataset.blocs.map((b) => [b.id, b]));
+  const pictureCat = catMap['oscar-nom-picture'];
+  const pictureFilmByNomId = pictureCat
+    ? Object.fromEntries(pictureCat.nominees.map((n) => [n.id, n.film || n.work || n.name]))
+    : null;
 
-  const tallyCounts = {};
+  const singleChoicesByCategory = {};
   const rankedBallotsByCategory = {};
   for (const cat of dataset.categories) {
-    tallyCounts[cat.id] = {};
+    singleChoicesByCategory[cat.id] = [];
     rankedBallotsByCategory[cat.id] = [];
-    for (const nom of cat.nominees) {
-      tallyCounts[cat.id][nom.id] = 0;
-    }
   }
 
   const voterBallots = [];
@@ -306,6 +322,19 @@ export function evaluateElectorateBallots({
         !cat.eligibleBranches.includes(voter.branch)
       ) {
         continue;
+      }
+
+      // Proportional branch participation cap (e.g., international wing split across Academy branches)
+      if (
+        cat.branchParticipation &&
+        voter.branch &&
+        typeof cat.branchParticipation[voter.branch] === 'number'
+      ) {
+        const share = cat.branchParticipation[voter.branch];
+        const maxEligible = Math.max(1, Math.round((bloc?.voterCount || 1) * share));
+        if ((voter.blocVoterIndex ?? 0) >= maxEligible) {
+          continue;
+        }
       }
 
       const catDeltas = blocDeltaByCat[catId] || {};
@@ -338,7 +367,15 @@ export function evaluateElectorateBallots({
         const jitterTerm = voter.personalJitter[nom.id] || 0;
 
         const parkingTerm = mechanics.getParkingTerm
-          ? mechanics.getParkingTerm(catId, nom, ballot, filmAwardsCount, repeatFilmPenalty, voter)
+          ? mechanics.getParkingTerm(
+              catId,
+              nom,
+              ballot,
+              filmAwardsCount,
+              repeatFilmPenalty,
+              voter,
+              { cat, rankedBallot, pictureFilmByNomId }
+            )
           : (filmAwardsCount[workKey] || 0) >= 1
           ? -repeatFilmPenalty * (filmAwardsCount[workKey] || 0) * 0.72
           : 0;
@@ -409,7 +446,7 @@ export function evaluateElectorateBallots({
         rankedBallotsByCategory[catId].push(orderedIds);
       }
 
-      tallyCounts[catId][chosen.id] += 1;
+      singleChoicesByCategory[catId].push(chosen.id);
       filmAwardsCount[chosen.film] = (filmAwardsCount[chosen.film] || 0) + 1;
     }
 
@@ -457,20 +494,13 @@ export function evaluateElectorateBallots({
         totalVotes: irvRes.totalVotes,
       };
     } else {
-      // Standard Plurality (exact Golden Globes v1.2.0 format)
-      categoryShares[cat.id] = {};
-      let bestId = cat.nominees[0].id;
-      let bestCount = -1;
-      for (const nom of cat.nominees) {
-        const count = tallyCounts[cat.id][nom.id];
-        const pct = Number(((count / voters.length) * 100).toFixed(1));
-        categoryShares[cat.id][nom.id] = pct;
-        if (count > bestCount) {
-          bestCount = count;
-          bestId = nom.id;
-        }
-      }
-      winners[cat.id] = bestId;
+      // Standard Plurality delegated to tallyPlurality (divides strictly by eligible voters)
+      const pluralityRes = tallyPlurality({
+        nomineeIds,
+        singleChoices: singleChoicesByCategory[cat.id],
+      });
+      categoryShares[cat.id] = pluralityRes.sharesPct;
+      winners[cat.id] = pluralityRes.winnerId;
     }
   }
 
@@ -497,6 +527,7 @@ export function computeScenarioWinProbs({
   llmBlocDeltas = {},
   baseSeed = 8400,
   trials = 250,
+  seedStride = 37,
   enableDiscourseLayer = true,
   newsShock = 'NONE',
   eventPlugin = null,
@@ -510,7 +541,7 @@ export function computeScenarioWinProbs({
   }
 
   for (let t = 0; t < trials; t++) {
-    const seed = baseSeed + t * 37;
+    const seed = baseSeed + t * seedStride;
     const voters = generateSyntheticVoters(dataset, seed, eventPlugin);
     const evalRes = evaluateElectorateBallots({
       dataset,

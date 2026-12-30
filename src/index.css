@@ -23,6 +23,9 @@
 
   button:focus-visible,
   a:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible,
   [role='tab']:focus-visible,
   [role='button']:focus-visible,
   [role='option']:focus-visible,

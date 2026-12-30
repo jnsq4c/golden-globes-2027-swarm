@@ -107,9 +107,10 @@ function checkRateLimit(ip) {
 }
 
 class HttpError extends Error {
-  constructor(status, message) {
+  constructor(status, message, code = null) {
     super(message);
     this.status = status;
+    this.code = code;
   }
 }
 
@@ -119,7 +120,7 @@ async function readJsonBody(req) {
   for await (const chunk of req) {
     bytes += Buffer.byteLength(chunk);
     if (bytes > MAX_JSON_BODY_BYTES) {
-      throw new HttpError(413, 'Request body too large');
+      throw new HttpError(413, 'Request body too large', 'PAYLOAD_TOO_LARGE');
     }
     raw += chunk;
   }
@@ -127,12 +128,12 @@ async function readJsonBody(req) {
   try {
     const parsed = JSON.parse(raw);
     if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
-      throw new HttpError(400, 'Request body must be a JSON object');
+      throw new HttpError(400, 'Request body must be a JSON object', 'INVALID_REQUEST');
     }
     return parsed;
   } catch (err) {
     if (err instanceof HttpError) throw err;
-    throw new HttpError(400, 'Invalid JSON payload');
+    throw new HttpError(400, 'Invalid JSON payload', 'INVALID_REQUEST');
   }
 }
 
@@ -143,11 +144,14 @@ function extractUserApiKey(req) {
   if (key.length < 16 || key.length > 256 || !/^[\x21-\x7E]+$/.test(key)) {
     throw new HttpError(
       400,
-      'That does not look like a valid Gemini API key. Check the key or continue in $0.00 Replay mode.'
+      'That does not look like a valid Gemini API key. Check the key or continue in $0.00 Replay mode.',
+      'INVALID_API_KEY'
     );
   }
   return key;
 }
+
+const LIVE_WIN_PROB_TRIALS = 200;
 
 async function handleLiveSim(req, res) {
   try {
@@ -197,6 +201,9 @@ async function handleLiveSim(req, res) {
     let totalInputTokens = 0;
     let totalOutputTokens = 0;
     let totalCostUsd = 0;
+    const modelsUsedSet = new Set();
+    let anyFallbackUsed = false;
+    let totalFallbackCount = 0;
 
     for (let rIdx = 0; rIdx < PHASE_DEFINITIONS.length; rIdx++) {
       const roundDef = PHASE_DEFINITIONS[rIdx];
@@ -218,15 +225,18 @@ async function handleLiveSim(req, res) {
         timeoutMs: 45_000,
       });
 
+      modelsUsedSet.add(llmRes.model);
+      if (llmRes.fallbackUsed) anyFallbackUsed = true;
       totalInputTokens += llmRes.usage.inputTokens;
       totalOutputTokens += llmRes.usage.outputTokens;
       totalCostUsd += llmRes.usage.estimatedCostUsd;
 
-      const { headline, blocSnapshots } = normalizeRoundOutput(
+      const { headline, blocSnapshots, fallbackCount } = normalizeRoundOutput(
         llmRes.data,
         dataset,
         roundDef.defaultHeadline
       );
+      totalFallbackCount += fallbackCount || 0;
 
       for (const snap of blocSnapshots) {
         if (!cumulativeDeltas[snap.blocId]) cumulativeDeltas[snap.blocId] = {};
@@ -274,7 +284,7 @@ async function handleLiveSim(req, res) {
       scenarioParams: scenario.params,
       llmBlocDeltas: cumulativeDeltas,
       baseSeed: seed * 11,
-      trials: 200,
+      trials: LIVE_WIN_PROB_TRIALS,
       enableDiscourseLayer,
       newsShock,
     });
@@ -294,6 +304,8 @@ async function handleLiveSim(req, res) {
       finalWinners[cat.id] = bestId;
     }
 
+    const modelsUsed = [...modelsUsedSet];
+
     sendJson(res, 200, {
       schemaVersion: '2.0.0',
       simVersion: '1.2.0',
@@ -301,10 +313,13 @@ async function handleLiveSim(req, res) {
       newsShock,
       scenarioId: scenario.id,
       generatedAt: new Date().toISOString(),
-      model: LIVE_MODEL,
-      fallbackUsed: false,
+      model: modelsUsed.length > 1 ? modelsUsed.join(' + ') : modelsUsed[0] || LIVE_MODEL,
+      modelsUsed,
+      fallbackUsed: anyFallbackUsed,
+      fallbackCount: totalFallbackCount,
       seed,
       voterCount: dataset.event.syntheticVoterCount,
+      winProbTrials: LIVE_WIN_PROB_TRIALS,
       tokenUsage: {
         inputTokens: totalInputTokens,
         outputTokens: totalOutputTokens,
@@ -317,7 +332,7 @@ async function handleLiveSim(req, res) {
   } catch (err) {
     if (err instanceof HttpError) {
       return sendJson(res, err.status, {
-        code: err.status === 400 ? 'INVALID_API_KEY' : 'REQUEST_ERROR',
+        code: err.code || (err.status === 400 ? 'INVALID_REQUEST' : 'REQUEST_ERROR'),
         error: err.message,
       });
     }

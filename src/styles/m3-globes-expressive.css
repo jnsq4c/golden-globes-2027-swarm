@@ -13,14 +13,27 @@
   --md-sys-color-surface-container: #211b16;
   --md-sys-color-surface-container-high: #2c241d;
   --md-sys-color-surface-container-highest: #362c23;
+  --md-sys-color-surface-popover: #241e18;
   --md-sys-color-canvas-stage: #16120e;
 
+  /* === Semantic WCAG AA Ink Tokens (>=5.4:1 on obsidian surfaces) === */
+  --ink-primary: #f5efe6;
+  --ink-secondary: #d4c8b8;
+  --ink-muted: #b8aa98;
+  --ink-subtle: #9e8f7d;
+
+  /* === Unified Gold Border Opacity Tiers === */
+  --border-hairline: rgba(218, 179, 98, 0.1);
+  --border-subtle: rgba(218, 179, 98, 0.16);
+  --border-default: rgba(218, 179, 98, 0.24);
+  --border-accent: rgba(218, 179, 98, 0.42);
+
   /* === Ink & Hairline Outline Roles === */
-  --md-sys-color-on-surface: #f5efe6;
-  --md-sys-color-on-surface-variant: #b8aa98;
-  --md-sys-color-outline: rgba(212, 175, 55, 0.34);
-  --md-sys-color-outline-variant: rgba(212, 175, 55, 0.18);
-  --md-sys-color-outline-hero: rgba(229, 185, 78, 0.44);
+  --md-sys-color-on-surface: var(--ink-primary);
+  --md-sys-color-on-surface-variant: var(--ink-muted);
+  --md-sys-color-outline: var(--border-default);
+  --md-sys-color-outline-variant: var(--border-subtle);
+  --md-sys-color-outline-hero: var(--border-accent);
 
   /* === Primary (Burnished Champagne Gold) === */
   --md-sys-color-primary: #e5b94e;
@@ -42,21 +55,21 @@
   --md-sys-color-negative-container: rgba(239, 68, 68, 0.16);
   --md-sys-color-live-emerald: #10b981;
 
-  /* === Authentic Golden Globes Typography Stack === */
-  --font-masthead: 'Cinzel', Georgia, 'Times New Roman', serif;
+  /* === Cohesive 3-Family Gala Typography Stack === */
   --font-editorial: 'EB Garamond', Georgia, 'Times New Roman', serif;
-  --font-eyebrow: 'Josefin Sans', 'Plus Jakarta Sans', -apple-system, sans-serif;
+  --font-masthead: var(--font-editorial);
   --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --font-numeral: 'Barlow', 'Plus Jakarta Sans', sans-serif;
+  --font-eyebrow: var(--font-sans);
+  --font-numeral: var(--font-sans);
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
   /* Legacy alias variables for backwards compatibility */
   --md-sys-typescale-brand: var(--font-sans);
   --md-sys-typescale-mono: var(--font-mono);
 
-  /* === M3 Expressive Shape Scale === */
-  --md-sys-shape-corner-card: 28px;
-  --md-sys-shape-corner-medium: 16px;
+  /* === M3 Expressive Shape Scale (Concentric: R_outer = R_inner + pad) === */
+  --md-sys-shape-corner-card: 20px;
+  --md-sys-shape-corner-medium: 10px;
   --md-sys-shape-corner-pill: 9999px;
 
   /* === M3 Expressive Spring Motion Physics === */
@@ -71,16 +84,24 @@
   --md-sys-motion-duration-fast: 320ms;
 }
 
+@media (min-width: 1024px) {
+  :root {
+    --md-sys-shape-corner-card: 24px;
+    --md-sys-shape-corner-medium: 12px;
+  }
+}
+
 /* === Typography Helpers === */
 .font-masthead {
   font-family: var(--font-masthead);
-  letter-spacing: 0.14em;
+  font-weight: 700;
+  letter-spacing: 0.1em;
 }
 
 .m3e-masthead-wordmark {
   font-family: var(--font-masthead);
   font-weight: 700;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.1em;
   background: linear-gradient(180deg, #fff2c2 0%, #e5b94e 52%, #b88420 100%);
   -webkit-background-clip: text;
   background-clip: text;
@@ -94,13 +115,13 @@
 }
 
 .font-eyebrow {
-  font-family: var(--font-eyebrow);
-  letter-spacing: 0.14em;
+  font-family: var(--font-sans);
+  letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 
 .font-hero-numeral {
-  font-family: var(--font-numeral);
+  font-family: var(--font-sans);
   font-weight: 700;
   letter-spacing: -0.025em;
   font-variant-numeric: tabular-nums;
@@ -144,7 +165,7 @@
 
 .m3e-gala-quote-card {
   background-color: var(--md-sys-color-surface-container);
-  border: 1px solid rgba(212, 175, 55, 0.13);
+  border: 1px solid var(--border-hairline);
   border-radius: var(--md-sys-shape-corner-medium);
   transition:
     background-color 200ms ease,
@@ -153,7 +174,7 @@
 
 .m3e-gala-quote-card:hover {
   background-color: #26201a;
-  border-color: rgba(212, 175, 55, 0.24);
+  border-color: var(--border-default);
 }
 
 /* === M3E Spring Shape-Morphing Transitions === */

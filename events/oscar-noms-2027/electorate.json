@@ -1,6 +1,9 @@
 {
   "eventId": "oscar-noms-2027",
   "status": "SCAFFOLD",
+  "auditFirm": "PwC",
+  "mediaType": "Academy branch screeners",
+  "voterRole": "Academy branch members",
   "electorateSize": 200,
   "electorateReported": "~10,000 AMPAS voting members across Academy branches",
   "outletPrefixes": [
@@ -48,7 +51,7 @@
       "color": "#E89B3C",
       "regions": ["Los Angeles", "New York", "London", "International"],
       "fycSusceptibility": 0.72,
-      "neutralDescriptor": "AMPAS Actors Branch voters (largest Academy branch) who exclusively nominate the 4 acting categories and heavily influence Best Picture; value transformative performances, guild peer respect, and emotional accessibility.",
+      "neutralDescriptor": "AMPAS Actors Branch voters (largest Academy branch; joined proportionally by international actor members for ~23% international branch share) who nominate the 4 acting categories and heavily influence Best Picture; value transformative performances, guild peer respect, and emotional accessibility.",
       "publicBeat": "Acting showcases, SAG/Actor Awards buzz, and ensemble chemistry",
       "archetypePrior": "High weight on peer-admired performances, coattail supporting nods, and theatrical visibility"
     },
@@ -62,7 +65,7 @@
       "color": "#5CA8D6",
       "regions": ["Los Angeles", "Europe", "UK", "East Asia"],
       "fycSusceptibility": 0.34,
-      "neutralDescriptor": "AMPAS Directors Branch auteurs who exclusively nominate Best Director and often champion bold formalist, international, or non-commercial visionaries over studio consensus.",
+      "neutralDescriptor": "AMPAS Directors Branch auteurs (joined proportionally by international director members for ~23% international branch share) who nominate Best Director and often champion bold formalist, international, or non-commercial visionaries over studio consensus.",
       "publicBeat": "Auteur craft, Cannes/Venice pedigree, and singular directorial vision",
       "archetypePrior": "Resistant to commercial studio campaigns; frequently delivers 1–2 surprise international auteur slots"
     },
@@ -90,7 +93,7 @@
       "color": "#8E9BE2",
       "regions": ["France", "UK", "Spain", "Germany", "South Korea", "Latin America"],
       "fycSusceptibility": 0.28,
-      "neutralDescriptor": "Fast-growing non-US Academy membership across Europe, Latin America, and Asia voting across branches; drives non-English language crossover into Picture, Director, and Acting.",
+      "neutralDescriptor": "Fast-growing non-US Academy membership across Europe, Latin America, and Asia distributed proportionally across Academy branches (~18% of full-Academy Best Picture, ~23% within Directors and Actors branch nominating slates); drives non-English language crossover.",
       "publicBeat": "Cannes, Venice, BAFTA, and EFA prestige crossover",
       "archetypePrior": "Coalesces #1 passion votes behind 1–2 international festival heavyweights"
     },

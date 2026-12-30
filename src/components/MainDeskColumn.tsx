@@ -1,5 +1,5 @@
-import React, { useMemo, useState } from 'react';
-import { Info } from 'lucide-react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { ChevronDown, Info, ShieldCheck } from 'lucide-react';
 import { getCategory } from '../data/globes2027';
 import { NEWS_SHOCK_OPTIONS } from '../sim/engine';
 import type {
@@ -9,6 +9,7 @@ import type {
   ScenarioId,
   SweepBenchmark,
 } from '../sim/types';
+import { InfoTooltip } from './InfoTooltip';
 import { ROUND_EXPLAINER_ITEMS, RoundsExplainerPopover } from './RoundsExplainerPopover';
 
 /**
@@ -27,7 +28,7 @@ export const M3E_NOMINEE_PALETTE = [
 /** Brighter legend/chart dot color for #2 challenger on obsidian surfaces */
 const CHALLENGER_ROSE = '#D9465F';
 
-interface MainDeskColumnProps {
+export interface MainDeskColumnProps {
   replay: ReplaySeed;
   sweepV12: SweepBenchmark | null;
   categoryId: CategoryId;
@@ -35,6 +36,7 @@ interface MainDeskColumnProps {
   roundIndex: number;
   onRoundChange: (idx: number) => void;
   newsShock: NewsShockId;
+  mode?: 'replay' | 'live';
 }
 
 /**
@@ -79,12 +81,16 @@ const MINI_SCALLOP_PATH = buildScallopedBurstPath(8, 8, 7.2, 5.7, 12);
 const ScallopedHeroBurst: React.FC<{
   leaderName: string;
   probability: number;
+  trialCount: number;
   animKey: string;
-}> = ({ leaderName, probability, animKey }) => {
+}> = ({ leaderName, probability, trialCount, animKey }) => {
   const shortName = leaderName.length > 18 ? leaderName.slice(0, 16) + '…' : leaderName;
 
   return (
-    <div className="relative flex h-[152px] w-[152px] shrink-0 items-center justify-center">
+    <div
+      title={`${leaderName} — ${probability.toFixed(1)}% Final Win Odds (N=${trialCount} Monte Carlo runs)`}
+      className="relative flex h-[156px] w-[156px] shrink-0 items-center justify-center"
+    >
       {/* Subtle warm radial spotlight halo behind scalloped seal */}
       <div
         className="pointer-events-none absolute inset-1 rounded-full opacity-55 blur-xl"
@@ -98,7 +104,7 @@ const ScallopedHeroBurst: React.FC<{
         viewBox="0 0 164 164"
         className="m3e-burst-animate relative h-full w-full drop-shadow-[0_8px_22px_rgba(229,185,78,0.26)]"
         role="img"
-        aria-label={`${leaderName} ${probability.toFixed(1)}% Forecast Probability`}
+        aria-label={`${leaderName} ${probability.toFixed(1)}% Final Win Odds across ${trialCount} Monte Carlo runs`}
       >
         <defs>
           <radialGradient id="m3eGalaSealGrad" cx="38%" cy="30%" r="72%">
@@ -128,14 +134,20 @@ const ScallopedHeroBurst: React.FC<{
       </svg>
 
       <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center px-4 text-center">
-        <span className="max-w-[112px] truncate text-[12px] font-bold tracking-[-0.01em] text-[#281B07]">
+        <span
+          title={leaderName}
+          className="max-w-[112px] truncate text-[12px] font-bold tracking-[-0.01em] text-[#281B07]"
+        >
           {shortName}
         </span>
-        <span className="font-hero-numeral mt-0.5 text-[36px] leading-none text-[#1A140B]">
+        <span className="font-hero-numeral mt-0.5 text-[34px] leading-none text-[#1A140B] tabular-nums">
           {probability.toFixed(1)}%
         </span>
-        <span className="mt-1.5 text-[9.5px] font-semibold tracking-[0.02em] text-[#261906]">
-          Forecast Probability
+        <span className="mt-1 text-[11px] font-semibold leading-tight tracking-[0.01em] text-[#261906]">
+          Final Win Odds
+        </span>
+        <span className="font-mono-tabular text-[11px] font-bold leading-tight text-[#3A280B]">
+          (N={trialCount})
         </span>
       </div>
     </div>
@@ -150,14 +162,53 @@ export const MainDeskColumn: React.FC<MainDeskColumnProps> = ({
   roundIndex,
   onRoundChange,
   newsShock,
+  mode = 'replay',
 }) => {
   const category = getCategory(categoryId);
   const currentRound = replay.rounds[roundIndex] ?? replay.rounds[0];
   const activeShockMeta = NEWS_SHOCK_OPTIONS.find((s) => s.id === newsShock);
   const [roundsHelpOpen, setRoundsHelpOpen] = useState(false);
+  const [expandedNomineeId, setExpandedNomineeId] = useState<string | null>(null);
+  const [hoveredRoundIdx, setHoveredRoundIdx] = useState<number | null>(null);
 
+  const chartWrapRef = useRef<HTMLDivElement | null>(null);
+  const [chartW, setChartW] = useState(760);
+
+  useEffect(() => {
+    setExpandedNomineeId(null);
+  }, [categoryId]);
+
+  useEffect(() => {
+    const el = chartWrapRef.current;
+    if (!el) return;
+    const updateWidth = () => {
+      const next = Math.max(460, Math.floor(el.getBoundingClientRect().width));
+      setChartW((prev) => (Math.abs(prev - next) >= 2 ? next : prev));
+    };
+    updateWidth();
+    const ro = new ResizeObserver((entries) => {
+      for (const entry of entries) {
+        const next = Math.max(460, Math.floor(entry.contentRect.width));
+        setChartW((prev) => (Math.abs(prev - next) >= 2 ? next : prev));
+      }
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  const voterCount = replay.voterCount || 200;
+  const trialCount =
+    replay.winProbTrials ??
+    (newsShock !== 'NONE'
+      ? 140
+      : scenarioId === 'baseline-consensus' && mode === 'replay'
+      ? 100
+      : 200);
+
+  // Gate pre-baked sweepV12 override strictly on Replay mode so Live API runs render live probabilities
   const activeWinProbs = useMemo(() => {
     if (
+      mode === 'replay' &&
       scenarioId === 'baseline-consensus' &&
       newsShock === 'NONE' &&
       sweepV12?.categories?.[categoryId]
@@ -165,7 +216,7 @@ export const MainDeskColumn: React.FC<MainDeskColumnProps> = ({
       return sweepV12.categories[categoryId].winPct;
     }
     return replay.scenarioWinProbs[categoryId];
-  }, [scenarioId, newsShock, sweepV12, categoryId, replay]);
+  }, [mode, scenarioId, newsShock, sweepV12, categoryId, replay]);
 
   const sortedNominees = useMemo(() => {
     return [...category.nominees].sort((a, b) => {
@@ -221,23 +272,26 @@ export const MainDeskColumn: React.FC<MainDeskColumnProps> = ({
       const meta = ROUND_EXPLAINER_ITEMS[idx];
       return {
         roundNumber: r.roundNumber,
+        phaseName: r.phaseName,
+        dateLabel: r.dateLabel,
+        headline: r.headline,
+        summary: meta?.summary ?? r.headline,
         label: `R${r.roundNumber} · ${shortPhase}`,
-        tooltip: `R${r.roundNumber} — ${r.phaseName} (${r.dateLabel}): ${meta?.summary ?? r.headline}`,
+        compactLabel: `R${r.roundNumber} · ${shortPhase.split(' ')[0]}`,
         vals,
       };
     });
     return { rounds };
   }, [replay.rounds, categoryId, leader.id, runnerUp?.id, activeWinProbs]);
 
-  // SVG Chart Geometry (matched to 62% column aspect ratio for crisp edge-to-edge fit)
-  const chartW = 1080;
-  const chartH = 162;
-  const padL = 46;
-  const padR = 68;
+  // 1:1 CSS Pixel SVG Chart Geometry via ResizeObserver
+  const chartH = 176;
+  const padL = 44;
+  const padR = 64;
   const padT = 18;
-  const padB = 24;
-  const plotLeftInset = 24;
-  const plotW = chartW - padL - padR - plotLeftInset;
+  const padB = 28;
+  const plotLeftInset = 20;
+  const plotW = Math.max(240, chartW - padL - padR - plotLeftInset);
   const plotH = chartH - padT - padB;
 
   const maxDataVal = useMemo(() => {
@@ -275,7 +329,7 @@ export const MainDeskColumn: React.FC<MainDeskColumnProps> = ({
     const firstX = xForIdx(0).toFixed(1);
     const baseY = (padT + plotH).toFixed(1);
     return `${line} L ${lastX} ${baseY} L ${firstX} ${baseY} Z`;
-  }, [trajectoryData, leader.id, maxDataVal]);
+  }, [trajectoryData, leader.id, maxDataVal, chartW]);
 
   const runnerUpAreaPath = useMemo(() => {
     if (!runnerUp) return '';
@@ -284,7 +338,7 @@ export const MainDeskColumn: React.FC<MainDeskColumnProps> = ({
     const firstX = xForIdx(0).toFixed(1);
     const baseY = (padT + plotH).toFixed(1);
     return `${line} L ${lastX} ${baseY} L ${firstX} ${baseY} Z`;
-  }, [trajectoryData, runnerUp?.id, maxDataVal]);
+  }, [trajectoryData, runnerUp?.id, maxDataVal, chartW]);
 
   // Smooth Material 3 Expressive wavy SVG path for glowing champagne-gold progress indicator
   const wavyPathD = useMemo(() => {
@@ -297,10 +351,11 @@ export const MainDeskColumn: React.FC<MainDeskColumnProps> = ({
 
   const kalshiY1 = yForVal(leader.kalshi);
   const kalshiY2 = runnerUp ? yForVal(runnerUp.kalshi) : -100;
-  const showSecondKalshiLabel = Boolean(runnerUp && Math.abs(kalshiY1 - kalshiY2) > 16);
+  const hoveredRound = hoveredRoundIdx !== null ? trajectoryData.rounds[hoveredRoundIdx] : null;
+  const useCompactRoundLabels = chartW < 580;
 
   return (
-    <div className="flex flex-1 flex-col gap-3.5">
+    <div className="flex flex-1 flex-col gap-4">
       {/* CARD 1: HERO MOMENT CARD (Active Race Headline, Scalloped Metallic Seal & Probability Split) */}
       <section className="m3e-gala-hero-card shrink-0 px-6 py-4">
         <div className="flex items-start justify-between gap-3">
@@ -308,24 +363,48 @@ export const MainDeskColumn: React.FC<MainDeskColumnProps> = ({
             <h1 className="font-editorial text-[26px] font-semibold leading-tight text-[#F5EFE6]">
               {category.name.replace('–', '—')}
             </h1>
-            <p className="mt-0.5 text-[12px] text-[#B8AA98]">
+            <p className="mt-1 text-[12px] text-[#B8AA98]">
               84th Golden Globes · Swarm Consensus vs Market Pricing · Round{' '}
               <span className="font-mono-tabular text-[#E5D5BE]">
                 {currentRound.roundNumber} of {replay.rounds.length}
               </span>{' '}
               <span className="text-[#D6C5AE]">· {currentRound.phaseName}</span>
               {newsShock !== 'NONE' && activeShockMeta && (
-                <span className="m3e-shock-pulse ml-2.5 inline-flex items-center gap-1 rounded-full border border-[#E5B94E]/45 bg-[#4A121C] px-2.5 py-0.5 font-mono-tabular text-[10px] font-semibold text-[#FFF2C2]">
+                <span className="m3e-shock-pulse ml-2 inline-flex items-center gap-1 rounded-full border border-[#E5B94E]/45 bg-[#4A121C] px-2.5 py-0.5 font-mono-tabular text-[11px] font-semibold text-[#FFF2C2]">
                   ⚡ {activeShockMeta.shortLabel}
                 </span>
               )}
             </p>
+            <div className="mt-1.5 flex flex-wrap items-center gap-2 text-[11px] text-[#B8AA98]">
+              <InfoTooltip
+                title="Zero-Leak Market Firewall"
+                content="Zero-Leak Firewall: AI voters never see Kalshi or Polymarket odds — market prices are overlaid strictly for external comparison."
+                side="bottom"
+                align="left"
+                className="inline-flex items-center gap-1.5 rounded-full border border-[#E5B94E]/28 bg-[#211B16] px-2.5 py-0.5 text-[11px] font-semibold text-[#E5D5BE] hover:border-[#E5B94E]/50 hover:text-[#FFF2C2]"
+              >
+                <ShieldCheck className="h-3 w-3 shrink-0 text-[#E5B94E]" aria-hidden="true" />
+                <span>Zero-Leak Market Firewall</span>
+                <Info className="h-3 w-3 shrink-0 text-[#E5B94E]/80" aria-hidden="true" />
+              </InfoTooltip>
+              <span className="text-[#9E8F7D]">
+                AI voters never see Kalshi or Polymarket odds — market prices are overlaid strictly
+                for comparison.
+              </span>
+            </div>
           </div>
 
-          <span className="inline-flex shrink-0 items-center gap-2 rounded-full border border-[#10B981]/35 bg-[#10B981]/12 px-3 py-1 font-eyebrow text-[10px] font-semibold text-[#34D399] shadow-[0_0_16px_rgba(16,185,129,0.14)]">
-            <span className="h-2 w-2 rounded-full bg-[#10B981] shadow-[0_0_8px_#10B981] animate-pulse" />
-            LIVE FORECAST
-          </span>
+          {mode === 'live' ? (
+            <span className="inline-flex shrink-0 items-center gap-2 rounded-full border border-[#10B981]/35 bg-[#10B981]/12 px-3 py-1 font-eyebrow text-[11px] font-semibold text-[#34D399] shadow-[0_0_16px_rgba(16,185,129,0.14)]">
+              <span className="h-2 w-2 rounded-full bg-[#10B981] shadow-[0_0_8px_#10B981] animate-pulse" />
+              LIVE GEMINI RUN
+            </span>
+          ) : (
+            <span className="inline-flex shrink-0 items-center gap-2 rounded-full border border-[#E5B94E]/40 bg-[#2A2014] px-3 py-1 font-eyebrow text-[11px] font-semibold text-[#F5DF9F] shadow-[0_0_14px_rgba(229,185,78,0.12)]">
+              <span className="h-2 w-2 rounded-full bg-[#E5B94E]" />
+              PRE-CEREMONY LOCK · REPLAY
+            </span>
+          )}
         </div>
 
         <div className="mt-3 flex items-center gap-6">
@@ -333,13 +412,24 @@ export const MainDeskColumn: React.FC<MainDeskColumnProps> = ({
           <ScallopedHeroBurst
             leaderName={leader.name}
             probability={leaderSwarmPct}
-            animKey={`${categoryId}-${leader.id}-${roundIndex}-${newsShock}`}
+            trialCount={trialCount}
+            animKey={`${categoryId}-${leader.id}-${scenarioId}-${newsShock}-${mode}`}
           />
 
           {/* Right: Election-Desk Probability Split Bar + Glowing Wavy Gold Indicator */}
           <div className="min-w-0 flex-1">
-            <div className="text-[13px] font-semibold tracking-[-0.01em] text-[#F5EFE6]">
-              Election-Desk Probability Split
+            <div className="flex items-center justify-between gap-2">
+              <div className="text-[13px] font-semibold tracking-[-0.01em] text-[#F5EFE6]">
+                Election-Desk Probability Split
+              </div>
+              <InfoTooltip
+                title="Wavy Frontrunner Share Bar"
+                content="The segmented bar and glowing wavy champagne line below mark the frontrunner's share of total Monte Carlo win probability across all nominees (not playback progress)."
+                label="Win Share Indicator"
+                side="top"
+                align="right"
+                className="text-[11px] text-[#9E8F7D]"
+              />
             </div>
 
             {/* Dark Espresso Tonal Pill Legend */}
@@ -347,7 +437,7 @@ export const MainDeskColumn: React.FC<MainDeskColumnProps> = ({
               {splitSegments.map(({ nom, dotColor, pct }) => (
                 <div
                   key={nom.id}
-                  className="flex items-center gap-1.5 rounded-full border border-[rgba(212,175,55,0.14)] bg-[#211B16] px-2.5 py-0.5 text-[11px]"
+                  className="flex items-center gap-1.5 rounded-full border border-[rgba(212,175,55,0.16)] bg-[#211B16] px-2.5 py-0.5 text-[11px]"
                 >
                   <span
                     className="h-2 w-2 shrink-0 rounded-full"
@@ -362,7 +452,7 @@ export const MainDeskColumn: React.FC<MainDeskColumnProps> = ({
             </div>
 
             {/* Chunky Rounded-2xl Segmented Election-Desk Bar */}
-            <div className="mt-2.5 flex h-[50px] w-full overflow-hidden rounded-2xl border border-[rgba(212,175,55,0.22)] bg-[#211B16] shadow-[inset_0_2px_6px_rgba(0,0,0,0.45)]">
+            <div className="mt-2.5 flex h-12 w-full overflow-hidden rounded-xl border border-[rgba(212,175,55,0.24)] bg-[#211B16] shadow-[inset_0_2px_6px_rgba(0,0,0,0.45)]">
               {visibleSplitSegments.map(({ nom, barColor, pct, widthPct }, idx) => {
                 const isFirst = idx === 0;
                 const isSecond = idx === 1;
@@ -382,13 +472,13 @@ export const MainDeskColumn: React.FC<MainDeskColumnProps> = ({
                       transition: 'width 540ms var(--md-sys-motion-spring-fast)',
                     }}
                     title={`${nom.name}: ${pct.toFixed(1)}%`}
-                    className={`flex h-full flex-col justify-center overflow-hidden border-r border-[#120F0C]/55 px-3.5 last:border-r-0 ${
+                    className={`flex h-full flex-col justify-center overflow-hidden border-r border-[#120F0C]/55 px-3 last:border-r-0 ${
                       alignRight ? 'items-end text-right' : 'items-start text-left'
                     } ${isFirst ? 'text-[#1A140B]' : 'text-[#F5EFE6]'}`}
                   >
                     {widthPct >= 17 ? (
                       <>
-                        <span className="max-w-full truncate text-[11.5px] font-semibold leading-tight opacity-95">
+                        <span className="max-w-full truncate text-[12px] font-semibold leading-tight opacity-95">
                           {nom.name}
                         </span>
                         <span className="font-mono-tabular text-[15px] font-bold leading-tight">
@@ -406,7 +496,11 @@ export const MainDeskColumn: React.FC<MainDeskColumnProps> = ({
             </div>
 
             {/* M3 Expressive Glowing Champagne-Gold Wavy SVG Progress Indicator */}
-            <div className="relative mt-2 h-[14px] w-full flex items-center">
+            <div
+              role="img"
+              aria-label={`Frontrunner ${leader.name} holds ${leaderSwarmPct.toFixed(1)}% of total Monte Carlo win probability`}
+              className="relative mt-2 flex h-[14px] w-full items-center"
+            >
               {/* Background muted burgundy-bronze wavy track */}
               <svg
                 className="absolute inset-0 h-[12px] w-full"
@@ -471,12 +565,12 @@ export const MainDeskColumn: React.FC<MainDeskColumnProps> = ({
         </div>
       </section>
 
-      {/* CARD 2: PROBABILITY TRAJECTORY · KALSHI MARKET BENCHMARK OVERLAP */}
-      <section className="m3e-gala-card shrink-0 px-6 py-3.5">
+      {/* CARD 2: PROBABILITY TRAJECTORY VS. KALSHI */}
+      <section className="m3e-gala-card shrink-0 px-6 py-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">
-            <h2 className="text-[14px] font-semibold tracking-[-0.01em] text-[#F5EFE6]">
-              Probability Trajectory · Kalshi Market Benchmark Overlap
+            <h2 className="text-[15px] font-semibold tracking-[-0.01em] text-[#F5EFE6]">
+              Probability Trajectory vs. Kalshi
             </h2>
             <div className="relative">
               <button
@@ -486,13 +580,13 @@ export const MainDeskColumn: React.FC<MainDeskColumnProps> = ({
                 aria-expanded={roundsHelpOpen}
                 aria-haspopup="dialog"
                 title="Rounds 1–3 blend single-run ballot momentum (65%) with Monte Carlo win probability (35%), converging to full Monte Carlo win probability at Round 4. Click for full R1–R4 timeline."
-                className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 font-mono-tabular text-[10px] font-semibold transition cursor-pointer whitespace-nowrap ${
+                className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 font-mono-tabular text-[11px] font-semibold transition cursor-pointer whitespace-nowrap ${
                   roundsHelpOpen
                     ? 'border-[#E5B94E]/55 bg-[#2A2014] text-[#FFF2C2]'
-                    : 'border-[rgba(212,175,55,0.22)] bg-[#211B16] text-[#C8B9A3] hover:border-[#E5B94E]/45 hover:text-[#FFF2C2]'
+                    : 'border-[rgba(212,175,55,0.24)] bg-[#211B16] text-[#C8B9A3] hover:border-[#E5B94E]/45 hover:text-[#FFF2C2]'
                 }`}
               >
-                <Info className="h-2.5 w-2.5 text-[#E5B94E]" />
+                <Info className="h-3 w-3 text-[#E5B94E]" />
                 <span>What are R1–R4?</span>
               </button>
 
@@ -508,42 +602,51 @@ export const MainDeskColumn: React.FC<MainDeskColumnProps> = ({
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-1.5 text-[10.5px]">
-            <span className="flex items-center gap-1.5 rounded-full border border-[rgba(229,185,78,0.28)] bg-[#211B16] px-2.5 py-0.5 text-[#F5EFE6]">
-              <span className="h-2 w-2 rounded-full bg-[#E5B94E]" />
-              <span>{leader.name} (Swarm)</span>
-              <strong className="font-mono-tabular text-[#F6D87A]">
-                {leaderSwarmPct.toFixed(1)}%
-              </strong>
-            </span>
-            <span className="flex items-center gap-1.5 rounded-full border border-[rgba(212,175,55,0.14)] bg-[#211B16] px-2.5 py-0.5 text-[#B8AA98]">
-              <span className="inline-block w-3 border-t border-dashed border-[#E5B94E]/80" />
-              <span className="font-mono-tabular">Kalshi Ref ({leader.kalshi.toFixed(1)}%)</span>
-            </span>
-            {runnerUp && (
-              <>
-                <span className="flex items-center gap-1.5 rounded-full border border-[rgba(217,70,95,0.28)] bg-[#211B16] px-2.5 py-0.5 text-[#F5EFE6]">
-                  <span className="h-2 w-2 rounded-full bg-[#D9465F]" />
-                  <span>{runnerUp.name} (Swarm)</span>
-                  <strong className="font-mono-tabular text-[#F47286]">
-                    {runnerUpSwarmPct.toFixed(1)}%
-                  </strong>
-                </span>
-                <span className="hidden xl:flex items-center gap-1.5 rounded-full border border-[rgba(212,175,55,0.14)] bg-[#211B16] px-2.5 py-0.5 text-[#B8AA98]">
-                  <span className="inline-block w-3 border-t border-dashed border-[#D9465F]/80" />
-                  <span className="font-mono-tabular">
-                    Kalshi Ref ({runnerUp.kalshi.toFixed(1)}%)
-                  </span>
-                </span>
-              </>
-            )}
-          </div>
+          <p className="text-[11px] text-[#9E8F7D]">
+            Top-2 win odds from R1→R4 (click any round to inspect) · Dashed lines = firewalled
+            pre-lock Kalshi quotes.
+          </p>
         </div>
 
-        <div className="mt-1.5 w-full">
+        {/* Dedicated Clean Legend Sub-Row (Both Leader & Runner-Up Kalshi Visible on All Desktop Widths) */}
+        <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[11px]">
+          <span className="flex items-center gap-1.5 rounded-full border border-[rgba(229,185,78,0.28)] bg-[#211B16] px-2.5 py-0.5 text-[#F5EFE6]">
+            <span className="h-2 w-2 rounded-full bg-[#E5B94E]" />
+            <span>{leader.name} (Swarm)</span>
+            <strong className="font-mono-tabular text-[#F6D87A]">
+              {leaderSwarmPct.toFixed(1)}%
+            </strong>
+          </span>
+          <span className="flex items-center gap-1.5 rounded-full border border-[rgba(212,175,55,0.16)] bg-[#211B16] px-2.5 py-0.5 text-[#B8AA98]">
+            <span className="inline-block w-3 border-t border-dashed border-[#E5B94E]/80" />
+            <span className="font-mono-tabular">Kalshi Ref ({leader.kalshi.toFixed(1)}%)</span>
+          </span>
+          {runnerUp && (
+            <>
+              <span className="flex items-center gap-1.5 rounded-full border border-[rgba(217,70,95,0.28)] bg-[#211B16] px-2.5 py-0.5 text-[#F5EFE6]">
+                <span className="h-2 w-2 rounded-full bg-[#D9465F]" />
+                <span>{runnerUp.name} (Swarm)</span>
+                <strong className="font-mono-tabular text-[#F47286]">
+                  {runnerUpSwarmPct.toFixed(1)}%
+                </strong>
+              </span>
+              <span className="flex items-center gap-1.5 rounded-full border border-[rgba(212,175,55,0.16)] bg-[#211B16] px-2.5 py-0.5 text-[#B8AA98]">
+                <span className="inline-block w-3 border-t border-dashed border-[#D9465F]/80" />
+                <span className="font-mono-tabular">
+                  Kalshi Ref ({runnerUp.kalshi.toFixed(1)}%)
+                </span>
+              </span>
+            </>
+          )}
+        </div>
+
+        {/* 1:1 CSS Pixel Responsive SVG Container + Interactive Hover/Focus Tooltip Card */}
+        <div ref={chartWrapRef} className="relative mt-2 w-full">
           <svg
             viewBox={`0 0 ${chartW} ${chartH}`}
-            className="h-[158px] w-full select-none"
+            width={chartW}
+            height={chartH}
+            className="block h-[176px] w-full select-none"
             role="img"
             aria-label="Probability trajectory across Rounds 1 to 4 with Kalshi benchmarks"
           >
@@ -573,10 +676,10 @@ export const MainDeskColumn: React.FC<MainDeskColumnProps> = ({
                   />
                   <text
                     x={padL - 8}
-                    y={y + 3.5}
+                    y={y + 4}
                     textAnchor="end"
-                    fill="#8C7E6E"
-                    fontSize="10"
+                    fill="#9E8F7D"
+                    fontSize="11"
                     fontFamily="JetBrains Mono, ui-monospace, monospace"
                     style={{ fontVariantNumeric: 'tabular-nums' }}
                   >
@@ -596,8 +699,10 @@ export const MainDeskColumn: React.FC<MainDeskColumnProps> = ({
                 y2={padT + plotH}
                 stroke={
                   i === roundIndex
-                    ? 'rgba(229, 185, 78, 0.16)'
-                    : 'rgba(212, 175, 55, 0.04)'
+                    ? 'rgba(229, 185, 78, 0.22)'
+                    : hoveredRoundIdx === i
+                    ? 'rgba(229, 185, 78, 0.14)'
+                    : 'rgba(212, 175, 55, 0.05)'
                 }
                 strokeWidth="1"
               />
@@ -610,9 +715,9 @@ export const MainDeskColumn: React.FC<MainDeskColumnProps> = ({
               x2={chartW - padR}
               y2={kalshiY1}
               stroke="#E5B94E"
-              strokeWidth="1.1"
+              strokeWidth="1.2"
               strokeDasharray="4 4"
-              opacity="0.45"
+              opacity="0.50"
             />
             {runnerUp && (
               <line
@@ -621,85 +726,143 @@ export const MainDeskColumn: React.FC<MainDeskColumnProps> = ({
                 x2={chartW - padR}
                 y2={kalshiY2}
                 stroke="#D9465F"
-                strokeWidth="1.1"
+                strokeWidth="1.2"
                 strokeDasharray="4 4"
-                opacity="0.42"
+                opacity="0.48"
               />
             )}
 
-            {/* Curve-aware non-overlapping Kalshi Reference Labels */}
+            {/* Curve-and-dot-aware de-collided Kalshi Reference Labels (placed cleanly in mid-segment slots) */}
             {(() => {
-              const labelX = xForIdx(1.5);
-              const r1 = trajectoryData.rounds[1];
-              const r2 = trajectoryData.rounds[2];
-              const midCurveY1 =
-                r1 && r2
-                  ? (yForVal(r1.vals[leader.id] ?? 0) + yForVal(r2.vals[leader.id] ?? 0)) / 2
-                  : yForVal(leaderSwarmPct);
-              const midCurveY2 =
-                runnerUp && r1 && r2
-                  ? (yForVal(r1.vals[runnerUp.id] ?? 0) + yForVal(r2.vals[runnerUp.id] ?? 0)) / 2
-                  : -999;
-
-              const topMostCurveY = runnerUp ? Math.min(midCurveY1, midCurveY2) : midCurveY1;
-              const bottomMostCurveY = runnerUp ? Math.max(midCurveY1, midCurveY2) : midCurveY1;
-
-              const avoidCurves = (baseY: number, preferAbove: boolean) => {
-                const candidate = preferAbove ? baseY - 6 : baseY + 11;
-                const hitsC1 = Math.abs(candidate - midCurveY1) < 13;
-                const hitsC2 = runnerUp ? Math.abs(candidate - midCurveY2) < 13 : false;
-                if (!hitsC1 && !hitsC2) {
-                  return Math.max(padT + 9, Math.min(padT + plotH - 4, candidate));
-                }
-                const safeAbove = Math.max(padT + 9, Math.min(baseY, topMostCurveY) - 10);
-                if (
-                  Math.abs(safeAbove - midCurveY1) >= 12 &&
-                  (!runnerUp || Math.abs(safeAbove - midCurveY2) >= 12)
-                ) {
-                  return safeAbove;
-                }
-                return Math.min(padT + plotH - 4, Math.max(baseY, bottomMostCurveY) + 14);
+              const sampleCurveY = (nomId: string, t: number) => {
+                const lastIdx = trajectoryData.rounds.length - 1;
+                const clampedT = Math.max(0, Math.min(lastIdx, t));
+                const i0 = Math.floor(clampedT);
+                const i1 = Math.min(lastIdx, i0 + 1);
+                const frac = clampedT - i0;
+                const v0 = trajectoryData.rounds[i0]?.vals[nomId] ?? 0;
+                const v1 = trajectoryData.rounds[i1]?.vals[nomId] ?? v0;
+                return yForVal(v0 + (v1 - v0) * frac);
               };
 
-              const k1IsHigher = !runnerUp || !showSecondKalshiLabel || kalshiY1 <= kalshiY2;
-              const yLabel1 = avoidCurves(kalshiY1, k1IsHigher);
-              let yLabel2 = runnerUp ? avoidCurves(kalshiY2, !k1IsHigher) : -100;
-              if (runnerUp && showSecondKalshiLabel && Math.abs(yLabel1 - yLabel2) < 14) {
-                yLabel2 = Math.min(padT + plotH - 4, yLabel1 + 15);
-              }
+              // Gather all round dots + point-value label centers as obstacles
+              const pointObstacles: Array<{ x: number; y: number }> = [];
+              trajectoryData.rounds.forEach((r, i) => {
+                const cx = xForIdx(i);
+                const v1 = r.vals[leader.id] ?? 0;
+                const v2 = runnerUp ? r.vals[runnerUp.id] ?? 0 : 0;
+                const py1 = yForVal(v1);
+                const py2 = runnerUp ? yForVal(v2) : 0;
+                pointObstacles.push({ x: cx, y: py1 });
+                if (runnerUp) pointObstacles.push({ x: cx, y: py2 });
+                if (i < trajectoryData.rounds.length - 1) {
+                  const v1IsHigher = !runnerUp || v1 >= v2;
+                  const ly1 = v1IsHigher
+                    ? Math.max(padT + 11, py1 - 10)
+                    : Math.min(padT + plotH - 4, py1 + 17);
+                  pointObstacles.push({ x: cx, y: ly1 - 4 });
+                  if (runnerUp) {
+                    const ly2 = v1IsHigher
+                      ? Math.min(padT + plotH - 4, py2 + 17)
+                      : Math.max(padT + 11, py2 - 10);
+                    pointObstacles.push({ x: cx, y: ly2 - 4 });
+                  }
+                }
+              });
+
+              const halfLabelW = 58; // ~116px wide text at 11px JetBrains Mono
+              const slots = [0.5, 1.5, 2.5];
+
+              const pickBestPlacement = (
+                lineY: number,
+                otherLineY: number | null,
+                avoidPos: { x: number; y: number } | null
+              ) => {
+                let best = { x: xForIdx(1.5), y: Math.max(padT + 11, lineY - 6), score: -1e9 };
+                for (const t of slots) {
+                  const cx = xForIdx(t);
+                  for (const side of ['above', 'below'] as const) {
+                    const rawY = side === 'above' ? lineY - 6 : lineY + 13;
+                    if (rawY < padT + 11 || rawY > padT + plotH - 4) continue;
+                    const textCenterY = rawY - 4;
+
+                    // Clearance from both curves across the horizontal span of the label
+                    let minClearance = 999;
+                    for (const dt of [-0.28, -0.14, 0, 0.14, 0.28]) {
+                      const cy1 = sampleCurveY(leader.id, t + dt);
+                      minClearance = Math.min(minClearance, Math.abs(textCenterY - cy1));
+                      if (runnerUp) {
+                        const cy2 = sampleCurveY(runnerUp.id, t + dt);
+                        minClearance = Math.min(minClearance, Math.abs(textCenterY - cy2));
+                      }
+                    }
+
+                    // Clearance from the other dashed Kalshi line
+                    if (otherLineY !== null) {
+                      minClearance = Math.min(minClearance, Math.abs(textCenterY - otherLineY));
+                    }
+
+                    // Clearance from any nearby round dot or point label
+                    for (const obs of pointObstacles) {
+                      if (Math.abs(obs.x - cx) < halfLabelW + 14) {
+                        minClearance = Math.min(minClearance, Math.abs(textCenterY - obs.y));
+                      }
+                    }
+
+                    // Strictly avoid overlapping the sibling Kalshi label
+                    if (avoidPos && Math.abs(avoidPos.x - cx) < halfLabelW * 2 + 12) {
+                      const dy = Math.abs(avoidPos.y - rawY);
+                      if (dy < 18) {
+                        minClearance -= 200;
+                      }
+                    }
+
+                    // Mild preference for above the line and keeping labels nicely spaced horizontally
+                    const bonus =
+                      (side === 'above' ? 1.5 : 0) +
+                      (avoidPos && Math.abs(avoidPos.x - cx) >= halfLabelW * 2 ? 3 : 0);
+                    const score = minClearance + bonus;
+                    if (score > best.score) {
+                      best = { x: cx, y: rawY, score };
+                    }
+                  }
+                }
+                return best;
+              };
+
+              const pos1 = pickBestPlacement(kalshiY1, runnerUp ? kalshiY2 : null, null);
+              const pos2 = runnerUp ? pickBestPlacement(kalshiY2, kalshiY1, pos1) : null;
 
               return (
                 <>
                   <text
-                    x={labelX}
-                    y={yLabel1}
+                    x={pos1.x}
+                    y={pos1.y}
                     textAnchor="middle"
-                    fill="#D4BD88"
+                    fill="#DFC78E"
                     stroke="#191511"
-                    strokeWidth="4"
+                    strokeWidth="5"
                     paintOrder="stroke"
-                    fontSize="9.5"
+                    fontSize="11"
                     fontFamily="JetBrains Mono, ui-monospace, monospace"
                     style={{ fontVariantNumeric: 'tabular-nums' }}
-                    opacity="0.92"
                   >
-                    Kalshi Market Reference: {leader.kalshi.toFixed(1)}%
+                    Kalshi Ref: {leader.kalshi.toFixed(1)}%
                   </text>
-                  {runnerUp && showSecondKalshiLabel && Math.abs(yLabel2 - midCurveY1) >= 10 && Math.abs(yLabel2 - midCurveY2) >= 10 && (
+                  {runnerUp && pos2 && (
                     <text
-                      x={labelX}
-                      y={yLabel2}
+                      x={pos2.x}
+                      y={pos2.y}
                       textAnchor="middle"
-                      fill="#D998A3"
+                      fill="#E49AA6"
                       stroke="#191511"
-                      strokeWidth="4"
+                      strokeWidth="5"
                       paintOrder="stroke"
-                      fontSize="9.5"
+                      fontSize="11"
                       fontFamily="JetBrains Mono, ui-monospace, monospace"
                       style={{ fontVariantNumeric: 'tabular-nums' }}
-                      opacity="0.92"
                     >
-                      Kalshi Market Reference: {runnerUp.kalshi.toFixed(1)}%
+                      Kalshi Ref: {runnerUp.kalshi.toFixed(1)}%
                     </text>
                   )}
                 </>
@@ -734,45 +897,49 @@ export const MainDeskColumn: React.FC<MainDeskColumnProps> = ({
             {trajectoryData.rounds.map((r, i) => {
               const cx = xForIdx(i);
               const isCur = i === roundIndex;
+              const isHovered = i === hoveredRoundIdx;
               const v1 = r.vals[leader.id] ?? 0;
               const v2 = runnerUp ? r.vals[runnerUp.id] ?? 0 : 0;
               const y1 = yForVal(v1);
               const y2 = runnerUp ? yForVal(v2) : 0;
               const v1IsHigher = !runnerUp || v1 >= v2;
               const labelY1 = v1IsHigher
-                ? Math.max(padT + 9, y1 - 9)
-                : Math.min(padT + plotH - 3, y1 + 15);
+                ? Math.max(padT + 11, y1 - 10)
+                : Math.min(padT + plotH - 4, y1 + 17);
               const labelY2 = v1IsHigher
-                ? Math.min(padT + plotH - 3, y2 + 15)
-                : Math.max(padT + 9, y2 - 9);
+                ? Math.min(padT + plotH - 4, y2 + 17)
+                : Math.max(padT + 11, y2 - 10);
 
               return (
                 <g
                   key={r.roundNumber}
                   role="button"
                   tabIndex={0}
-                  aria-label={`Jump to Round ${r.roundNumber}: ${leader.name} ${v1.toFixed(0)}%${runnerUp ? `, ${runnerUp.name} ${v2.toFixed(0)}%` : ''}`}
+                  aria-label={`Jump to Round ${r.roundNumber} (${r.phaseName}): ${leader.name} ${v1.toFixed(1)}%${runnerUp ? `, ${runnerUp.name} ${v2.toFixed(1)}%` : ''}`}
                   aria-pressed={isCur}
                   onClick={() => onRoundChange(i)}
+                  onMouseEnter={() => setHoveredRoundIdx(i)}
+                  onMouseLeave={() => setHoveredRoundIdx((prev) => (prev === i ? null : prev))}
+                  onFocus={() => setHoveredRoundIdx(i)}
+                  onBlur={() => setHoveredRoundIdx((prev) => (prev === i ? null : prev))}
                   onKeyDown={(e) => {
                     if (e.key === 'Enter' || e.key === ' ') {
                       e.preventDefault();
                       onRoundChange(i);
                     }
                   }}
-                  className="cursor-pointer"
+                  className="cursor-pointer focus:outline-none"
                 >
-                  <title>{r.tooltip}</title>
                   <rect x={cx - 48} y={padT} width={96} height={plotH + padB} fill="transparent" />
                   {runnerUp && (
                     <>
-                      {isCur && (
-                        <circle cx={cx} cy={y2} r={8.5} fill="#D9465F" opacity="0.22" />
+                      {(isCur || isHovered) && (
+                        <circle cx={cx} cy={y2} r={9} fill="#D9465F" opacity="0.24" />
                       )}
                       <circle
                         cx={cx}
                         cy={y2}
-                        r={isCur ? 4.8 : 3.5}
+                        r={isCur || isHovered ? 5 : 3.8}
                         fill="#D9465F"
                         stroke="#191511"
                         strokeWidth="1.8"
@@ -783,23 +950,26 @@ export const MainDeskColumn: React.FC<MainDeskColumnProps> = ({
                           y={labelY2}
                           textAnchor="middle"
                           fill="#F47286"
-                          fontSize="9.5"
+                          stroke="#191511"
+                          strokeWidth="4"
+                          paintOrder="stroke"
+                          fontSize="11"
                           fontWeight="600"
                           fontFamily="JetBrains Mono, ui-monospace, monospace"
                           style={{ fontVariantNumeric: 'tabular-nums' }}
                         >
-                          {v2.toFixed(0)}%
+                          {v2.toFixed(1)}%
                         </text>
                       )}
                     </>
                   )}
-                  {isCur && (
-                    <circle cx={cx} cy={y1} r={9} fill="#E5B94E" opacity="0.24" />
+                  {(isCur || isHovered) && (
+                    <circle cx={cx} cy={y1} r={9.5} fill="#E5B94E" opacity="0.26" />
                   )}
                   <circle
                     cx={cx}
                     cy={y1}
-                    r={isCur ? 5.2 : 3.8}
+                    r={isCur || isHovered ? 5.4 : 4}
                     fill="#F6D87A"
                     stroke="#191511"
                     strokeWidth="1.8"
@@ -810,29 +980,32 @@ export const MainDeskColumn: React.FC<MainDeskColumnProps> = ({
                       y={labelY1}
                       textAnchor="middle"
                       fill="#F6D87A"
-                      fontSize="9.5"
+                      stroke="#191511"
+                      strokeWidth="4"
+                      paintOrder="stroke"
+                      fontSize="11"
                       fontWeight="700"
                       fontFamily="JetBrains Mono, ui-monospace, monospace"
                       style={{ fontVariantNumeric: 'tabular-nums' }}
                     >
-                      {v1.toFixed(0)}%
+                      {v1.toFixed(1)}%
                     </text>
                   )}
                   <text
                     x={cx}
-                    y={chartH - 5}
+                    y={chartH - 6}
                     textAnchor="middle"
-                    fill={isCur ? '#F5EFE6' : '#8C7E6E'}
-                    fontSize="10.5"
+                    fill={isCur ? '#F5EFE6' : isHovered ? '#E5D5BE' : '#9E8F7D'}
+                    fontSize="12"
                     fontWeight={isCur ? '700' : '500'}
                   >
-                    {r.label}
+                    {useCompactRoundLabels ? r.compactLabel : r.label}
                   </text>
                 </g>
               );
             })}
 
-            {/* Right-edge crisp JetBrains Mono value callouts (anti-collision >= 18px) */}
+            {/* Right-edge crisp JetBrains Mono value callouts (anti-collision >= 19px) */}
             {(() => {
               const lastRound = trajectoryData.rounds[trajectoryData.rounds.length - 1];
               let y1 = yForVal(lastRound.vals[leader.id] ?? 0);
@@ -840,10 +1013,10 @@ export const MainDeskColumn: React.FC<MainDeskColumnProps> = ({
               if (runnerUp && Math.abs(y1 - y2) < 19) {
                 const mid = (y1 + y2) / 2;
                 if (y1 <= y2) {
-                  y1 = Math.max(padT + 9, mid - 10);
+                  y1 = Math.max(padT + 10, mid - 10);
                   y2 = Math.min(padT + plotH - 4, mid + 10);
                 } else {
-                  y2 = Math.max(padT + 9, mid - 10);
+                  y2 = Math.max(padT + 10, mid - 10);
                   y1 = Math.min(padT + plotH - 4, mid + 10);
                 }
               }
@@ -879,123 +1052,243 @@ export const MainDeskColumn: React.FC<MainDeskColumnProps> = ({
               );
             })()}
           </svg>
+
+          {/* Interactive HTML Hover/Focus Tooltip Card on R1–R4 Points */}
+          {hoveredRound && hoveredRoundIdx !== null && (
+            <div
+              role="tooltip"
+              className={`pointer-events-none absolute top-2 z-30 w-[268px] rounded-xl border border-[rgba(229,185,78,0.34)] bg-[#241E18]/98 px-3 py-2.5 shadow-[0_14px_34px_rgba(0,0,0,0.72)] backdrop-blur-md ${
+                hoveredRoundIdx === 0
+                  ? 'left-12'
+                  : hoveredRoundIdx === trajectoryData.rounds.length - 1
+                  ? 'right-16'
+                  : hoveredRoundIdx === 1
+                  ? 'left-[28%]'
+                  : 'right-[28%]'
+              }`}
+            >
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-mono-tabular text-[11px] font-bold text-[#F6D87A]">
+                  R{hoveredRound.roundNumber} · {hoveredRound.phaseName}
+                </span>
+                <span className="font-mono-tabular text-[11px] text-[#9E8F7D]">
+                  {hoveredRound.dateLabel}
+                </span>
+              </div>
+              <div className="mt-1.5 space-y-1 text-[11.5px]">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="truncate font-medium text-[#F5EFE6]">{leader.name}</span>
+                  <span className="font-mono-tabular font-bold text-[#F6D87A]">
+                    {(hoveredRound.vals[leader.id] ?? 0).toFixed(1)}%
+                  </span>
+                </div>
+                {runnerUp && (
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="truncate font-medium text-[#E8DED0]">{runnerUp.name}</span>
+                    <span className="font-mono-tabular font-bold text-[#F47286]">
+                      {(hoveredRound.vals[runnerUp.id] ?? 0).toFixed(1)}%
+                    </span>
+                  </div>
+                )}
+              </div>
+              <p className="mt-1.5 text-[11px] leading-snug text-[#B8AA98]">
+                {hoveredRound.summary}
+              </p>
+              <div className="mt-1 text-[11px] font-medium text-[#9E8F7D]">
+                {hoveredRoundIdx === roundIndex
+                  ? 'Currently inspecting this milestone'
+                  : `Click to jump to Round ${hoveredRound.roundNumber}`}
+              </div>
+            </div>
+          )}
         </div>
       </section>
 
       {/* CARD 3: ELECTION RESULTS & MARKET PRICING MATRIX */}
-      <section className="m3e-gala-card flex min-h-[344px] flex-1 flex-col px-6 py-4">
-        <div className="mb-2.5 flex items-baseline justify-between gap-2 shrink-0">
-          <div className="flex items-baseline gap-2.5 min-w-0">
-            <h2 className="text-[14px] font-semibold tracking-[-0.01em] text-[#F5EFE6] whitespace-nowrap tabular-nums">
-              Election Results &amp; Market Pricing Matrix · N={replay.voterCount || 200} Voters
+      <section className="m3e-gala-card flex min-h-[360px] flex-1 flex-col px-6 py-4">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2 shrink-0">
+          <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5 min-w-0">
+            <h2 className="text-[15px] font-semibold tracking-[-0.01em] text-[#F5EFE6] whitespace-nowrap tabular-nums">
+              Election Results &amp; Market Pricing Matrix · {voterCount} Voters
             </h2>
-            <span className="hidden xl:inline truncate text-[11px] text-[#9E8F7D] tabular-nums">
-              {scenarioId === 'baseline-consensus' && newsShock === 'NONE'
-                ? 'N=100 Monte Carlo Lock'
-                : newsShock !== 'NONE'
-                ? 'N=140 Shock Rollout'
-                : 'N=200 Scenario Rollout'}{' '}
-              · Kalshi Vol {category.kalshiVolume}
+            <span className="text-[12px] text-[#9E8F7D] tabular-nums">
+              {trialCount} Monte Carlo Runs · Kalshi Vol {category.kalshiVolume}
             </span>
           </div>
-          <span className="shrink-0 rounded-full border border-[rgba(212,175,55,0.20)] bg-[#211B16] px-2.5 py-0.5 font-mono-tabular text-[10px] font-medium text-[#C8B9A3]">
-            Pre-Jan 2 KPMG Lock
-          </span>
+
+          <InfoTooltip
+            title="Pre-Jan 2 KPMG Ballot Lock"
+            content="All voter facts, precursors, and external Kalshi/Polymarket comparison snapshots were frozen prior to KPMG's Jan 2, 2027 (5 PM PT) final ballot deadline — 24h before Critics Choice."
+            side="top"
+            align="right"
+            className="shrink-0 rounded-full border border-[rgba(212,175,55,0.22)] bg-[#211B16] px-2.5 py-0.5 font-mono-tabular text-[11px] font-medium text-[#C8B9A3] hover:border-[#E5B94E]/45 hover:text-[#FFF2C2]"
+          >
+            <span>Pre-Jan 2 KPMG Lock</span>
+            <Info className="h-3 w-3 shrink-0 text-[#E5B94E]" aria-hidden="true" />
+          </InfoTooltip>
         </div>
 
-        <div className="max-h-[420px] flex-1 overflow-y-auto pr-0.5">
+        <div className="max-h-[440px] flex-1 overflow-y-auto pr-0.5">
           {/* Elevated Table Header */}
-          <div className="grid grid-cols-[1fr_92px_92px_108px_124px] items-center rounded-xl bg-[#211B16] px-3.5 py-2 font-eyebrow text-[10px] font-semibold text-[#9E8F7D]">
+          <div className="grid grid-cols-[minmax(140px,1fr)_76px_76px_88px_108px] xl:grid-cols-[1fr_92px_92px_108px_124px] items-center rounded-xl bg-[#211B16] px-3.5 py-2 font-eyebrow text-[11px] font-semibold text-[#B8AA98]">
             <span>Nominee</span>
-            <span className="text-right">Swarm %</span>
-            <span className="text-right">Kalshi %</span>
-            <span className="text-right">Polymarket %</span>
-            <span className="text-right">Edge (vs Kalshi)</span>
+            <div className="flex justify-end">
+              <InfoTooltip
+                title="Swarm Win Probability"
+                content={`Percentage of ${trialCount} simulated ${voterCount}-voter elections won by this nominee (zero market-odds input).`}
+                label="Swarm %"
+                side="top"
+                align="right"
+              />
+            </div>
+            <div className="flex justify-end">
+              <InfoTooltip
+                title="Kalshi Implied Odds"
+                content="Pre-lock implied win probability on Kalshi (CFTC-regulated prediction market), overlaid strictly for external comparison."
+                label="Kalshi %"
+                side="top"
+                align="right"
+              />
+            </div>
+            <div className="flex justify-end">
+              <InfoTooltip
+                title="Polymarket Implied Odds"
+                content="Pre-lock implied win probability on Polymarket ('—' means no active pre-lock contract for this category)."
+                label="Poly %"
+                side="top"
+                align="right"
+              />
+            </div>
+            <div className="flex justify-end">
+              <InfoTooltip
+                title="Edge vs. Kalshi (pp)"
+                content="Swarm % minus Kalshi % in percentage points (pp). Green (+) = Swarm more bullish than Kalshi; Red (−) = Swarm more skeptical."
+                label="Edge"
+                side="top"
+                align="right"
+              />
+            </div>
           </div>
 
           <div className="mt-1 divide-y divide-[rgba(212,175,55,0.08)]">
             {sortedNominees.map((nom, idx) => {
               const swarmPct = activeWinProbs[nom.id] ?? 0;
               const edge = Number((swarmPct - nom.kalshi).toFixed(1));
-              const dotColor = idx === 1 ? CHALLENGER_ROSE : M3E_NOMINEE_PALETTE[idx] ?? '#8C7E6E';
+              const dotColor = idx === 1 ? CHALLENGER_ROSE : M3E_NOMINEE_PALETTE[idx] ?? '#9E8F7D';
               const isPos = edge >= 0;
+              const isExpanded = expandedNomineeId === nom.id;
 
               return (
-                <div
-                  key={nom.id}
-                  title={`${nom.precursors} — ${nom.winPath}`}
-                  className={`grid grid-cols-[1fr_92px_92px_108px_124px] items-center rounded-xl px-3.5 py-2 transition ${
-                    idx === 0
-                      ? 'bg-[#241D14]/65 hover:bg-[#2C241D]'
-                      : 'hover:bg-[#2C241D]/75'
-                  }`}
-                >
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    {idx === 0 ? (
-                      <svg
-                        viewBox="0 0 16 16"
-                        className="h-4 w-4 shrink-0 drop-shadow-[0_0_5px_rgba(229,185,78,0.45)]"
-                        aria-hidden="true"
-                      >
-                        <defs>
-                          <radialGradient id="miniSealGold" cx="40%" cy="35%" r="65%">
-                            <stop offset="0%" stopColor="#FFF2C2" />
-                            <stop offset="65%" stopColor="#E5B94E" />
-                            <stop offset="100%" stopColor="#B88420" />
-                          </radialGradient>
-                        </defs>
-                        <path d={MINI_SCALLOP_PATH} fill="url(#miniSealGold)" />
-                      </svg>
-                    ) : (
-                      <span
-                        className="ml-0.5 h-2.5 w-2.5 shrink-0 rounded-full"
-                        style={{ backgroundColor: dotColor }}
-                      />
-                    )}
-                    <span
-                      className={`truncate text-[13px] ${
-                        idx === 0
-                          ? 'font-bold text-[#FFF7E2]'
-                          : 'font-semibold text-[#F5EFE6]'
-                      }`}
-                    >
-                      {nom.name}
-                    </span>
-                    {nom.film !== nom.name && (
-                      <span className="hidden xl:inline truncate text-[11px] text-[#9E8F7D]">
-                        · {nom.film}
-                      </span>
-                    )}
-                  </div>
-
-                  <div
-                    className={`text-right font-mono-tabular text-[13px] font-bold ${
-                      idx === 0 ? 'text-[#F6D87A]' : 'text-[#E5B94E]'
+                <div key={nom.id} className="rounded-xl">
+                  <button
+                    type="button"
+                    aria-expanded={isExpanded}
+                    onClick={() => setExpandedNomineeId(isExpanded ? null : nom.id)}
+                    className={`grid w-full grid-cols-[minmax(140px,1fr)_76px_76px_88px_108px] xl:grid-cols-[1fr_92px_92px_108px_124px] items-center rounded-xl px-3.5 py-3 text-left transition cursor-pointer ${
+                      idx === 0
+                        ? 'bg-[#241D14]/65 hover:bg-[#2C241D]'
+                        : 'hover:bg-[#2C241D]/75'
                     }`}
                   >
-                    {swarmPct.toFixed(1)}%
-                  </div>
+                    <div className="flex items-center gap-2.5 min-w-0 pr-2">
+                      {idx === 0 ? (
+                        <svg
+                          viewBox="0 0 16 16"
+                          className="h-4 w-4 shrink-0 drop-shadow-[0_0_5px_rgba(229,185,78,0.45)]"
+                          aria-hidden="true"
+                        >
+                          <defs>
+                            <radialGradient id="miniSealGold" cx="40%" cy="35%" r="65%">
+                              <stop offset="0%" stopColor="#FFF2C2" />
+                              <stop offset="65%" stopColor="#E5B94E" />
+                              <stop offset="100%" stopColor="#B88420" />
+                            </radialGradient>
+                          </defs>
+                          <path d={MINI_SCALLOP_PATH} fill="url(#miniSealGold)" />
+                        </svg>
+                      ) : (
+                        <span className="flex h-4 w-4 shrink-0 items-center justify-center">
+                          <span
+                            className="h-2.5 w-2.5 rounded-full"
+                            style={{ backgroundColor: dotColor }}
+                          />
+                        </span>
+                      )}
+                      <span
+                        className={`truncate text-[13px] ${
+                          idx === 0
+                            ? 'font-bold text-[#FFF7E2]'
+                            : 'font-semibold text-[#F5EFE6]'
+                        }`}
+                      >
+                        {nom.name}
+                      </span>
+                      {nom.film !== nom.name && (
+                        <span className="hidden xl:inline truncate text-[11px] text-[#9E8F7D]">
+                          · {nom.film}
+                        </span>
+                      )}
+                      <ChevronDown
+                        className={`ml-auto h-3.5 w-3.5 shrink-0 text-[#9E8F7D] transition-transform duration-200 ${
+                          isExpanded ? 'rotate-180 text-[#E5B94E]' : ''
+                        }`}
+                        aria-hidden="true"
+                      />
+                    </div>
 
-                  <div className="text-right font-mono-tabular text-[12.5px] text-[#D8CBB8]">
-                    {nom.kalshi.toFixed(1)}%
-                  </div>
-
-                  <div className="text-right font-mono-tabular text-[12.5px] text-[#B8AA98]">
-                    {nom.polymarket != null ? `${nom.polymarket.toFixed(1)}%` : '—'}
-                  </div>
-
-                  <div className="text-right">
-                    <span
-                      className={`inline-block min-w-[66px] rounded-full border px-2.5 py-0.5 text-center font-mono-tabular text-[11px] font-semibold ${
-                        isPos
-                          ? 'border-[#10B981]/30 bg-[rgba(16,185,129,0.16)] text-[#10B981]'
-                          : 'border-[#F87171]/30 bg-[rgba(239,68,68,0.16)] text-[#F87171]'
+                    <div
+                      className={`text-right font-mono-tabular text-[13px] font-bold ${
+                        idx === 0 ? 'text-[#F6D87A]' : 'text-[#E5B94E]'
                       }`}
                     >
-                      {isPos ? '+' : ''}
-                      {edge.toFixed(1)}pp
-                    </span>
-                  </div>
+                      {swarmPct.toFixed(1)}%
+                    </div>
+
+                    <div className="text-right font-mono-tabular text-[13px] text-[#D8CBB8]">
+                      {nom.kalshi.toFixed(1)}%
+                    </div>
+
+                    <div className="text-right font-mono-tabular text-[13px] text-[#B8AA98]">
+                      {nom.polymarket != null ? `${nom.polymarket.toFixed(1)}%` : '—'}
+                    </div>
+
+                    <div className="text-right">
+                      <span
+                        className={`inline-block min-w-[68px] rounded-full border px-2.5 py-0.5 text-center font-mono-tabular text-[11px] font-semibold ${
+                          isPos
+                            ? 'border-[#10B981]/30 bg-[rgba(16,185,129,0.16)] text-[#10B981]'
+                            : 'border-[#F87171]/30 bg-[rgba(239,68,68,0.16)] text-[#F87171]'
+                        }`}
+                      >
+                        {isPos ? '+' : ''}
+                        {edge.toFixed(1)}pp
+                      </span>
+                    </div>
+                  </button>
+
+                  {isExpanded && (
+                    <div className="mx-3 mb-2.5 mt-1 rounded-xl border border-[rgba(212,175,55,0.18)] bg-[#211B16] px-4 py-3 text-[12px] leading-relaxed text-[#D4C8B8]">
+                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-[#9E8F7D]">
+                        <span className="font-semibold text-[#F5DF9F]">{nom.film}</span>
+                        <span>· {nom.distributor}</span>
+                        <span className="font-mono-tabular">· {nom.totalNoms} Globes noms</span>
+                      </div>
+                      <div className="mt-2 grid grid-cols-1 gap-2 xl:grid-cols-2">
+                        <div>
+                          <div className="font-eyebrow text-[11px] font-semibold text-[#E5B94E]">
+                            Precursors
+                          </div>
+                          <p className="mt-0.5 text-[12px] text-[#E8DED0]">{nom.precursors}</p>
+                        </div>
+                        <div>
+                          <div className="font-eyebrow text-[11px] font-semibold text-[#E5B94E]">
+                            Electorate Win Path
+                          </div>
+                          <p className="mt-0.5 text-[12px] text-[#E8DED0]">{nom.winPath}</p>
+                        </div>
+                      </div>
+                    </div>
+                  )}
                 </div>
               );
             })}

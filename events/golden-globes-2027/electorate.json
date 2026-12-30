@@ -1,5 +1,8 @@
 {
   "eventId": "golden-globes-2027",
+  "auditFirm": "KPMG",
+  "mediaType": "film screeners",
+  "voterRole": "correspondents",
   "electorateSize": 200,
   "electorateReported": "400+ international entertainment journalists (up to 105 countries)",
   "outletPrefixes": [

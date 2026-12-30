@@ -13,7 +13,9 @@
   "host": "TBD",
   "venue": "Crypto.com Arena, Los Angeles",
   "status": "LOCKED",
-  "activeVersion": "1.0.0",
+  "activeVersion": "1.0.0-dossier",
+  "auditFirm": "Deloitte",
+  "mediaType": "album listening sessions",
   "marketCount": 8,
   "sweepPath": "public/data/sweep_grammys-2027_dev_n100.json"
 }

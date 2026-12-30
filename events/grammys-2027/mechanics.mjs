@@ -136,6 +136,13 @@ export function getRegionalSeenBump(work, blocId) {
   return 0;
 }
 
+const GENRE_ALBUM_CATEGORIES = new Set([
+  'best-pop-vocal-album',
+  'best-rap-album',
+  'best-contemporary-country-album',
+  'best-alternative-album',
+]);
+
 export function getParkingTerm(catId, nom, ballot, filmAwardsCount, repeatFilmPenalty) {
   const workKey = nom.film || nom.name;
   const priorWins = filmAwardsCount[workKey] || 0;
@@ -147,12 +154,7 @@ export function getParkingTerm(catId, nom, ballot, filmAwardsCount, repeatFilmPe
   }
 
   // Genre Field coattail floor: AOTY winner rarely loses its own Genre Album category
-  if (
-    (catId === 'best-pop-vocal-album' ||
-      catId === 'best-contemporary-country-album' ||
-      catId === 'best-alternative-album') &&
-    priorWins >= 1
-  ) {
+  if (GENRE_ALBUM_CATEGORIES.has(catId) && priorWins >= 1) {
     term += repeatFilmPenalty * 0.45;
   }
 

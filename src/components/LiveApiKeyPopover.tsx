@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ExternalLink, Eye, EyeOff, KeyRound, Loader2, X } from 'lucide-react';
 
 interface LiveApiKeyPopoverProps {
@@ -27,6 +27,14 @@ export const LiveApiKeyPopover: React.FC<LiveApiKeyPopoverProps> = ({
   const panelRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
 
+  const handleCloseWithFocusRestore = useCallback(() => {
+    onClose();
+    const selector = variant === 'desktop' ? '#mode-toggle-live' : '#mobile-mode-toggle';
+    window.requestAnimationFrame(() => {
+      document.querySelector<HTMLElement>(selector)?.focus();
+    });
+  }, [onClose, variant]);
+
   useEffect(() => {
     if (isOpen) {
       setDraftKey(currentKey);
@@ -47,7 +55,7 @@ export const LiveApiKeyPopover: React.FC<LiveApiKeyPopoverProps> = ({
       }
     };
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && !isLoading) onClose();
+      if (e.key === 'Escape' && !isLoading) handleCloseWithFocusRestore();
     };
     window.addEventListener('mousedown', handleClickOutside);
     window.addEventListener('keydown', handleKeyDown);
@@ -55,7 +63,7 @@ export const LiveApiKeyPopover: React.FC<LiveApiKeyPopoverProps> = ({
       window.removeEventListener('mousedown', handleClickOutside);
       window.removeEventListener('keydown', handleKeyDown);
     };
-  }, [isOpen, isLoading, onClose]);
+  }, [isOpen, isLoading, onClose, handleCloseWithFocusRestore]);
 
   if (!isOpen) return null;
 
@@ -69,7 +77,7 @@ export const LiveApiKeyPopover: React.FC<LiveApiKeyPopoverProps> = ({
 
   const positionClass =
     variant === 'desktop'
-      ? 'absolute right-0 top-[42px] z-50 w-[348px]'
+      ? 'absolute right-0 top-[44px] z-50 w-[364px]'
       : 'relative z-50 mt-2 w-full';
 
   return (
@@ -77,36 +85,43 @@ export const LiveApiKeyPopover: React.FC<LiveApiKeyPopoverProps> = ({
       ref={panelRef}
       role="dialog"
       aria-label="Run live Gemini simulation"
-      className={`${positionClass} rounded-2xl border border-[rgba(229,185,78,0.34)] bg-[#1B1612]/98 p-3.5 text-left shadow-[0_18px_42px_rgba(0,0,0,0.78)] backdrop-blur-xl`}
+      className={`${positionClass} rounded-2xl border border-[rgba(229,185,78,0.34)] bg-[#241E18]/98 p-4 text-left shadow-[0_18px_42px_rgba(0,0,0,0.78)] backdrop-blur-xl`}
     >
       <div className="flex items-center justify-between gap-2">
-        <div className="flex items-center gap-1.5">
-          <span className="flex h-5 w-5 items-center justify-center rounded-full border border-[#E5B94E]/35 bg-[#2B2115] text-[#E5B94E]">
-            <KeyRound className="h-3 w-3" />
+        <div className="flex items-center gap-2">
+          <span className="flex h-6 w-6 items-center justify-center rounded-full border border-[#E5B94E]/35 bg-[#2B2115] text-[#E5B94E]">
+            <KeyRound className="h-3.5 w-3.5" />
           </span>
-          <span className="font-eyebrow text-[10px] font-semibold tracking-wider text-[#F5DF9F]">
+          <span className="font-eyebrow text-[11px] font-semibold text-[#F5DF9F]">
             LIVE GEMINI RUN · OPTIONAL KEY
           </span>
         </div>
         <button
           type="button"
-          onClick={onClose}
+          onClick={handleCloseWithFocusRestore}
           disabled={isLoading}
           aria-label="Close live key popover"
-          className="flex h-6 w-6 items-center justify-center rounded-full text-[#9B8E7E] hover:bg-[#2C241D] hover:text-[#F5EFE6] transition cursor-pointer disabled:opacity-40"
+          className="flex h-7 w-7 items-center justify-center rounded-full text-[#B8AA98] hover:bg-[#2C241D] hover:text-[#F5EFE6] transition cursor-pointer disabled:opacity-40"
         >
           <X className="h-3.5 w-3.5" />
         </button>
       </div>
 
-      <p className="mt-2 text-[11.5px] leading-relaxed text-[#C8B9A3]">
-        Public mode replays pre-baked frontier Gemini seeds at <span className="font-semibold text-[#F6D87A]">$0.00</span>.
-        Enter your own Gemini API key to generate a fresh live run on{' '}
-        <span className="font-mono-tabular text-[11px] text-[#E8DCC8]">gemini-3.5-flash-lite</span>.
+      <p className="mt-2.5 text-[12px] leading-relaxed text-[#D4C8B8]">
+        Replay mode plays pre-computed Gemini runs at{' '}
+        <span className="font-mono-tabular font-semibold text-[#F6D87A]">$0.0000</span>. Paste
+        your own Gemini API key to generate a fresh live swarm on{' '}
+        <span className="font-mono-tabular text-[11.5px] text-[#F5EFE6]">
+          gemini-3.5-flash-lite
+        </span>{' '}
+        (<span className="font-semibold text-[#F6D87A]">~$0.01–$0.02/run</span>).
       </p>
 
-      <form onSubmit={handleSubmit} className="mt-2.5 space-y-2.5">
+      <form onSubmit={handleSubmit} className="mt-3 space-y-2.5">
         <div className="relative flex items-center">
+          <label htmlFor="byok-gemini-input" className="sr-only">
+            Gemini API Key
+          </label>
           <input
             ref={inputRef}
             id="byok-gemini-input"
@@ -117,13 +132,13 @@ export const LiveApiKeyPopover: React.FC<LiveApiKeyPopoverProps> = ({
             autoComplete="off"
             spellCheck={false}
             disabled={isLoading}
-            className="w-full rounded-xl border border-[rgba(212,175,55,0.24)] bg-[#120F0C] py-2 pl-3 pr-9 font-mono-tabular text-[11.5px] text-[#F5EFE6] placeholder:text-[#786D60] focus:border-[#E5B94E]/70 focus:outline-none disabled:opacity-60"
+            className="w-full rounded-xl border border-[rgba(212,175,55,0.28)] bg-[#120F0C] py-2 pl-3 pr-10 font-mono-tabular text-[12px] text-[#F5EFE6] placeholder:text-[#9E8F7D] focus:border-[#E5B94E]/75 focus:outline-none disabled:opacity-60"
           />
           <button
             type="button"
             onClick={() => setShowKey((prev) => !prev)}
             aria-label={showKey ? 'Hide API key' : 'Show API key'}
-            className="absolute right-2 flex h-6 w-6 items-center justify-center rounded-lg text-[#9B8E7E] hover:text-[#F5EFE6] transition cursor-pointer"
+            className="absolute right-2 flex h-7 w-7 items-center justify-center rounded-lg text-[#B8AA98] hover:text-[#F5EFE6] transition cursor-pointer"
           >
             {showKey ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
           </button>
@@ -132,7 +147,7 @@ export const LiveApiKeyPopover: React.FC<LiveApiKeyPopoverProps> = ({
         {inlineNotice && (
           <div
             role="status"
-            className="rounded-xl border border-[#D9465F]/35 bg-[#3B1319]/65 px-2.5 py-1.5 text-[11px] leading-snug text-[#F5B8C2]"
+            className="rounded-xl border border-[#D9465F]/40 bg-[#3B1319]/75 px-3 py-2 text-[11.5px] leading-snug text-[#F5B8C2]"
           >
             {inlineNotice}
           </div>
@@ -143,7 +158,7 @@ export const LiveApiKeyPopover: React.FC<LiveApiKeyPopoverProps> = ({
             id="byok-run-live-btn"
             type="submit"
             disabled={!trimmed || isLoading}
-            className="flex flex-1 items-center justify-center gap-1.5 rounded-full bg-gradient-to-b from-[#F0CA6C] to-[#D4A236] px-3.5 py-1.5 text-[11.5px] font-bold text-[#1A140B] shadow-[0_2px_10px_rgba(229,185,78,0.24)] hover:brightness-105 transition cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
+            className="flex h-9 flex-1 items-center justify-center gap-1.5 rounded-full bg-gradient-to-b from-[#F0CA6C] to-[#D4A236] px-4 text-[12px] font-bold text-[#1A140B] shadow-[0_2px_10px_rgba(229,185,78,0.24)] hover:brightness-105 transition cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
           >
             {isLoading && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
             <span>{isLoading ? 'Running live swarm…' : 'Run Live Simulation'}</span>
@@ -151,18 +166,18 @@ export const LiveApiKeyPopover: React.FC<LiveApiKeyPopoverProps> = ({
 
           <button
             type="button"
-            onClick={onClose}
+            onClick={handleCloseWithFocusRestore}
             disabled={isLoading}
-            className="rounded-full border border-[rgba(212,175,55,0.20)] bg-[#241E18] px-3 py-1.5 text-[11px] font-semibold text-[#C8B9A3] hover:bg-[#2C241D] hover:text-[#F5EFE6] transition cursor-pointer disabled:opacity-45"
+            className="h-9 rounded-full border border-[rgba(212,175,55,0.22)] bg-[#191511] px-3.5 text-[11.5px] font-semibold text-[#D4C8B8] hover:bg-[#2C241D] hover:text-[#F5EFE6] transition cursor-pointer disabled:opacity-45"
           >
             $0 Replay
           </button>
         </div>
       </form>
 
-      <div className="mt-2.5 flex items-center justify-between border-t border-[rgba(212,175,55,0.12)] pt-2 text-[10.5px] text-[#8E8172]">
-        <span>Session-only · never stored</span>
-        <div className="flex items-center gap-2.5">
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[rgba(212,175,55,0.14)] pt-2.5 text-[11px] leading-snug text-[#9E8F7D]">
+        <span>In-memory only · sent per-run to Google Gemini · never stored</span>
+        <div className="flex items-center gap-3">
           {currentKey && (
             <button
               type="button"
@@ -171,7 +186,7 @@ export const LiveApiKeyPopover: React.FC<LiveApiKeyPopoverProps> = ({
                 onClearKey();
               }}
               disabled={isLoading}
-              className="text-[#C8B9A3] hover:text-[#F5EFE6] underline underline-offset-2 cursor-pointer disabled:opacity-40"
+              className="text-[#D4C8B8] hover:text-[#F5EFE6] underline underline-offset-2 cursor-pointer disabled:opacity-40"
             >
               Clear key
             </button>
@@ -183,7 +198,7 @@ export const LiveApiKeyPopover: React.FC<LiveApiKeyPopoverProps> = ({
             className="inline-flex items-center gap-1 font-medium text-[#E5B94E] hover:text-[#FFF2C2] transition"
           >
             <span>Get key</span>
-            <ExternalLink className="h-2.5 w-2.5" />
+            <ExternalLink className="h-3 w-3 shrink-0" />
           </a>
         </div>
       </div>

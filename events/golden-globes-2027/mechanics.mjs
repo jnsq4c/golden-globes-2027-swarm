@@ -103,8 +103,9 @@ export const BLOC_AFFINITIES = {
     'matt-damon': 0.72,
     'john-malkovich': 0.55,
     'julianne-moore': 0.55,
-    'i-play-rocky': 0.78,
-    'anthony-ippolito': 0.72,
+    // Institutional Anti-Stunt Mechanic: aligned with BLOC_03 prose rejecting Stallone telecast tie-ins
+    'i-play-rocky': -0.1,
+    'anthony-ippolito': -0.1,
     'project-hail-mary': 0.52,
     'the-invite': 0.42,
     'tom-cruise': -0.95,
@@ -579,6 +580,115 @@ LATE-DECEMBER 2026 CULTURAL & INSTITUTIONAL DISCOURSE CURRENTS (neutral journali
 - Institutional Skepticism: Following the 2026 HFPA-vs-Penske litigation, Legacy HFPA Old Guard (BLOC_03) and Continental European (BLOC_02) journalists harbor sharp internal cynicism toward Tom Cruise's 2021 trophy-return protest and Penske corporate ratings stunts — rejecting perceived reconciliation choreography for Cruise (Digger) or Sylvester Stallone's Cecil B. DeMille telecast tie-in boosting I Play Rocky.`;
 }
 
+/**
+ * Zero-Mean Cross-Category Regional Bloc Wave Mechanic:
+ * Models correlated regional press swings (European Festival, East Asian Critics,
+ * Ibero-American, Anglophone/Studio) moving simultaneously across all 7 categories.
+ * Every latent wave factor is drawn i.i.d. N(0, 1) -> strictly zero-mean E[shock] = 0
+ * for every nominee and bloc, preventing LLN tail collapse without single-nominee tweaks.
+ */
+export const REGIONAL_CINEMA_CLUSTERS = {
+  european: new Set([
+    'all-of-a-sudden',
+    'fjord',
+    'sandra-huller',
+    'virginie-efira',
+    'renate-reinsve',
+    'lea-seydoux',
+    'sebastian-stan',
+    'yura-borisov',
+    'la-bola-negra',
+    'ambrossi-calvo',
+  ]),
+  asian: new Set([
+    'possible-love',
+    'jeon-do-yeon',
+    'all-of-a-sudden',
+  ]),
+  ibero: new Set([
+    'la-bola-negra',
+    'ambrossi-calvo',
+    'alejandro-inarritu',
+    'pedro-pascal',
+    'wild-horse-nine',
+  ]),
+  anglophone: new Set([
+    'the-odyssey',
+    'christopher-nolan',
+    'matt-damon',
+    'the-invite',
+    'olivia-wilde-dir',
+    'olivia-wilde-act',
+    'seth-rogen',
+    'the-debut',
+    'julianne-moore',
+    'jesse-eisenberg',
+    'andrew-scott',
+    'john-turturro',
+    'robert-pattinson',
+    'emily-blunt',
+    'john-malkovich',
+    'anthony-ippolito',
+    'i-play-rocky',
+    'tom-cruise',
+    'ryan-gosling',
+    'project-hail-mary',
+    'inde-navarrette',
+    'obsession',
+    'zendaya',
+    'hannah-einbinder',
+    'olivia-colman',
+    'martin-mcdonagh',
+    'club-kid',
+  ]),
+};
+
+export const REGIONAL_BLOC_LOADINGS = {
+  BLOC_01: { ibero: 0.9, european: 0.35, asian: 0.15, anglophone: 0.15 },
+  BLOC_02: { european: 1.0, ibero: 0.4, asian: 0.25, anglophone: 0.15 },
+  BLOC_03: { anglophone: 0.85, european: 0.15, ibero: 0.1, asian: 0.1 },
+  BLOC_04: { asian: 1.0, european: 0.25, ibero: 0.15, anglophone: 0.2 },
+  BLOC_05: { anglophone: 0.8, european: 0.35, ibero: 0.15, asian: 0.2 },
+  BLOC_06: { european: 1.0, asian: 0.25, ibero: 0.2, anglophone: 0.1 },
+  BLOC_07: { anglophone: 0.55, ibero: 0.35, european: 0.25, asian: 0.3 },
+  BLOC_08: { anglophone: 0.9, european: 0.1, ibero: 0.15, asian: 0.15 },
+  BLOC_09: { anglophone: 0.6, european: 0.35, asian: 0.35, ibero: 0.3 },
+};
+
+export function getRegionalBlocWaveShocks({ dataset, scenarioParams, rng, randomNormal }) {
+  const sigmaScale = (scenarioParams?.blocShockSigma ?? 0.35) / 0.35;
+  const waveSigma = 0.42 * sigmaScale;
+  const regions = ['european', 'asian', 'ibero', 'anglophone'];
+  const regionZ = {};
+  for (const r of regions) {
+    regionZ[r] = randomNormal(rng) * waveSigma;
+  }
+
+  const waveShocks = {};
+  for (const bloc of dataset.blocs) {
+    const loadings = REGIONAL_BLOC_LOADINGS[bloc.id] || {};
+    waveShocks[bloc.id] = {};
+    for (const cat of dataset.categories) {
+      for (const nom of cat.nominees) {
+        let delta = 0;
+        let memberships = 0;
+        for (const r of regions) {
+          if (REGIONAL_CINEMA_CLUSTERS[r].has(nom.id)) {
+            const blocLoad = loadings[r] ?? 0.25;
+            // Combine electorate-wide regional tide (0.55) + bloc-specific regional resonance (0.55 * blocLoad)
+            delta += regionZ[r] * (0.55 + 0.55 * blocLoad);
+            memberships += 1;
+          }
+        }
+        // Normalize dual-region co-productions (e.g., French-Japanese or Spanish-LatAm) by sqrt(memberships)
+        // to preserve identical variance scale across all nominees.
+        waveShocks[bloc.id][nom.id] = memberships > 1 ? delta / Math.sqrt(memberships) : delta;
+      }
+    }
+  }
+  return waveShocks;
+}
+
 export const GOLDEN_GLOBES_MECHANICS = {
   eventId: 'golden-globes-2027',
   BASE_MERIT_PRECURSOR,
@@ -589,7 +699,10 @@ export const GOLDEN_GLOBES_MECHANICS = {
   DISCOURSE_LAYER,
   BALLOT_EVAL_ORDER,
   INTERNATIONAL_WAVE_BLOCS,
+  REGIONAL_CINEMA_CLUSTERS,
+  REGIONAL_BLOC_LOADINGS,
   getRegionalSeenBump,
+  getRegionalBlocWaveShocks,
   getFycModifier,
   getParkingTerm,
   getBranchSnubPenalty,

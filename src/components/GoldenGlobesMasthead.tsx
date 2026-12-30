@@ -1,25 +1,45 @@
 import React from 'react';
+import type { SeasonViewId } from '../data/seasonLedger';
+
+const VIEW_WORDMARKS: Record<SeasonViewId, string> = {
+  'golden-globes-2027': '84th GOLDEN GLOBES',
+  'oscar-noms-2027': '99th OSCAR NOMS',
+  'grammys-2027': '69th GRAMMYS',
+  'season-scoreboard': '2027 AWARDS SWARM',
+};
+
+const INDEPENDENCE_DISCLAIMER =
+  'Independent AI multi-agent simulation — not affiliated with Golden Globes, AMPAS, Recording Academy, or KPMG.';
 
 interface GoldenGlobesMastheadProps {
   compact?: boolean;
+  activeView?: SeasonViewId;
+  onClick?: () => void;
 }
 
 /**
- * Chiseled 84th Golden Globes Broadcast Masthead
+ * Chiseled 2027 Awards Season Broadcast Masthead
  * Crisp SVG globe-and-laurel emblem paired with Cinzel metallic champagne-to-burnished-gold
  * gradient wordmark and subtle bevel drop-shadow.
  */
 export const GoldenGlobesMasthead: React.FC<GoldenGlobesMastheadProps> = ({
   compact = false,
+  activeView = 'golden-globes-2027',
+  onClick,
 }) => {
-  return (
-    <div className="flex items-center gap-2.5 shrink-0 select-none">
+  const wordmark = VIEW_WORDMARKS[activeView] ?? '84th GOLDEN GLOBES';
+  const ariaText = onClick
+    ? `${wordmark} — return to Golden Globes desk. ${INDEPENDENCE_DISCLAIMER}`
+    : `${wordmark}. ${INDEPENDENCE_DISCLAIMER}`;
+
+  const content = (
+    <>
       {/* Crisp Globe-and-Laurel Statuette Emblem */}
       <svg
         viewBox="0 0 40 34"
-        className={`${compact ? 'h-6 w-7' : 'h-[30px] w-[35px]'} shrink-0 drop-shadow-[0_1px_2px_rgba(0,0,0,0.85)]`}
+        className={`${compact ? 'h-6 w-7' : 'h-6 w-7 min-[1400px]:h-7 min-[1400px]:w-8'} shrink-0 drop-shadow-[0_1px_2px_rgba(0,0,0,0.85)]`}
         role="img"
-        aria-label="84th Golden Globes emblem"
+        aria-hidden="true"
       >
         <defs>
           <linearGradient id="ggGoldEmblem" x1="0" y1="0" x2="0" y2="1">
@@ -112,11 +132,35 @@ export const GoldenGlobesMasthead: React.FC<GoldenGlobesMastheadProps> = ({
       {/* Chiseled Metallic Cinzel Wordmark */}
       <span
         className={`m3e-masthead-wordmark whitespace-nowrap leading-none ${
-          compact ? 'text-[14px]' : 'text-[19px]'
+          compact ? 'text-[14px]' : 'text-[14px] min-[1400px]:text-[17px]'
         }`}
       >
-        84th GOLDEN GLOBES
+        {wordmark}
       </span>
+    </>
+  );
+
+  if (onClick) {
+    return (
+      <button
+        type="button"
+        onClick={onClick}
+        title={ariaText}
+        aria-label={ariaText}
+        className="flex items-center gap-1.5 min-[1400px]:gap-2 shrink-0 select-none rounded-xl py-1 pr-0.5 min-[1400px]:pr-1 text-left transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E5B94E] cursor-pointer"
+      >
+        {content}
+      </button>
+    );
+  }
+
+  return (
+    <div
+      title={INDEPENDENCE_DISCLAIMER}
+      aria-label={ariaText}
+      className="flex items-center gap-1.5 min-[1400px]:gap-2 shrink-0 select-none"
+    >
+      {content}
     </div>
   );
 };

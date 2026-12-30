@@ -214,14 +214,71 @@ export async function generateStructuredJson({
   throw lastError || new Error('All Gemini models failed.');
 }
 
+function resolveEventFallbackMeta(dataset, eventPlugin = null) {
+  const manifest = eventPlugin?.manifest || dataset?.event || {};
+  const electorate = eventPlugin?.electorate || {};
+  const eventId = String(manifest.id || electorate.eventId || dataset?.event?.id || '').toLowerCase();
+  const eventName = String(manifest.title || manifest.name || dataset?.event?.name || '').toLowerCase();
+  const phases = electorate.phases || dataset?.phases || [];
+  const lockPhaseText = String(phases[phases.length - 1]?.phaseName || phases[phases.length - 1]?.defaultHeadline || '');
+
+  let auditFirm = electorate.auditFirm || manifest.auditFirm || dataset?.event?.auditFirm || '';
+  if (!auditFirm) {
+    if (/deloitte/i.test(lockPhaseText) || /grammy/i.test(eventId + ' ' + eventName)) {
+      auditFirm = 'Deloitte';
+    } else if (/pwc/i.test(lockPhaseText) || /oscar/i.test(eventId + ' ' + eventName)) {
+      auditFirm = 'PwC';
+    } else if (/kpmg/i.test(lockPhaseText) || /globe/i.test(eventId + ' ' + eventName)) {
+      auditFirm = 'KPMG';
+    } else {
+      auditFirm = 'the official audit firm';
+    }
+  }
+
+  let mediaType = electorate.mediaType || manifest.mediaType || dataset?.event?.mediaType || '';
+  if (!mediaType) {
+    if (/grammy/i.test(eventId + ' ' + eventName)) {
+      mediaType = 'album listening sessions';
+    } else if (/oscar/i.test(eventId + ' ' + eventName)) {
+      mediaType = 'Academy branch screeners';
+    } else if (/globe/i.test(eventId + ' ' + eventName)) {
+      mediaType = 'film screeners';
+    } else {
+      mediaType = 'official ballot submissions';
+    }
+  }
+
+  let voterRole = electorate.voterRole || manifest.voterRole || dataset?.event?.voterRole || '';
+  if (!voterRole) {
+    if (/grammy/i.test(eventId + ' ' + eventName)) {
+      voterRole = 'Recording Academy members';
+    } else if (/oscar/i.test(eventId + ' ' + eventName)) {
+      voterRole = 'Academy branch members';
+    } else if (/globe/i.test(eventId + ' ' + eventName)) {
+      voterRole = 'correspondents';
+    } else {
+      voterRole = 'voters';
+    }
+  }
+
+  return {
+    auditFirm,
+    mediaType,
+    voterRole,
+    publicTemplate: electorate.fallbackPublicBuzzTemplate || null,
+    privateTemplate: electorate.fallbackPrivateBallotTemplate || null,
+  };
+}
+
 /**
  * Sanitizes and normalizes the LLM round response into strict schema compliance.
  */
-export function normalizeRoundOutput(raw, dataset, defaultHeadline) {
+export function normalizeRoundOutput(raw, dataset, defaultHeadline, eventPlugin = null) {
   const validCatIds = new Set(dataset.categories.map((c) => c.id));
   const validNomIdsByCat = Object.fromEntries(
     dataset.categories.map((c) => [c.id, new Set(c.nominees.map((n) => n.id))])
   );
+  const meta = resolveEventFallbackMeta(dataset, eventPlugin);
 
   const rawByBloc = new Map();
   if (Array.isArray(raw?.blocs)) {
@@ -232,16 +289,42 @@ export function normalizeRoundOutput(raw, dataset, defaultHeadline) {
     }
   }
 
+  let publicBuzzFallbacks = 0;
+  let privateBallotFallbacks = 0;
+  const fallbackBlocIds = [];
+
   const blocSnapshots = dataset.blocs.map((bloc) => {
     const item = rawByBloc.get(bloc.id) || {};
-    const publicBuzz =
-      typeof item.publicBuzz === 'string' && item.publicBuzz.trim().length > 8
-        ? item.publicBuzz.trim().slice(0, 220)
-        : `${bloc.shortName} correspondents comparing notes across late-December screenings.`;
-    let privateSecretBallot =
-      typeof item.privateSecretBallot === 'string' && item.privateSecretBallot.trim().length > 8
-        ? item.privateSecretBallot.trim().slice(0, 240)
-        : `Behind KPMG's firewall, ${bloc.shortName} voters are weighing screener completion and cross-category balance.`;
+    const hasPublicBuzz =
+      typeof item.publicBuzz === 'string' && item.publicBuzz.trim().length > 8;
+    const hasPrivateBallot =
+      typeof item.privateSecretBallot === 'string' && item.privateSecretBallot.trim().length > 8;
+
+    if (!hasPublicBuzz) publicBuzzFallbacks += 1;
+    if (!hasPrivateBallot) privateBallotFallbacks += 1;
+    if (!hasPublicBuzz || !hasPrivateBallot) fallbackBlocIds.push(bloc.id);
+
+    const publicBuzz = hasPublicBuzz
+      ? item.publicBuzz.trim().slice(0, 220)
+      : (meta.publicTemplate
+          ? meta.publicTemplate
+              .replaceAll('{bloc}', bloc.shortName)
+              .replaceAll('{role}', meta.voterRole)
+              .replaceAll('{media}', meta.mediaType)
+          : `${bloc.shortName} ${meta.voterRole} comparing notes across ${meta.mediaType}.`);
+
+    const auditPossessive = meta.auditFirm.startsWith('the ')
+      ? `${meta.auditFirm}'s`
+      : `${meta.auditFirm}'s`;
+
+    let privateSecretBallot = hasPrivateBallot
+      ? item.privateSecretBallot.trim().slice(0, 240)
+      : (meta.privateTemplate
+          ? meta.privateTemplate
+              .replaceAll('{bloc}', bloc.shortName)
+              .replaceAll('{auditFirm}', meta.auditFirm)
+              .replaceAll('{media}', meta.mediaType)
+          : `Behind ${auditPossessive} firewall, ${bloc.shortName} voters are weighing ${meta.mediaType} and cross-category balance.`);
 
     if (privateSecretBallot === publicBuzz) {
       privateSecretBallot = `Off the record: ${privateSecretBallot}`;
@@ -269,10 +352,25 @@ export function normalizeRoundOutput(raw, dataset, defaultHeadline) {
     };
   });
 
-  const headline =
-    typeof raw?.headline === 'string' && raw.headline.trim().length > 6
-      ? raw.headline.trim().slice(0, 130)
-      : defaultHeadline;
+  const headlineFallbackUsed = !(typeof raw?.headline === 'string' && raw.headline.trim().length > 6);
+  const headline = !headlineFallbackUsed
+    ? raw.headline.trim().slice(0, 130)
+    : defaultHeadline;
 
-  return { headline, blocSnapshots };
+  const fallbackCount =
+    publicBuzzFallbacks + privateBallotFallbacks + (headlineFallbackUsed ? 1 : 0);
+
+  return {
+    headline,
+    blocSnapshots,
+    fallbackCount,
+    fallbackStats: {
+      headlineFallbackUsed,
+      publicBuzzFallbacks,
+      privateBallotFallbacks,
+      fallbackBlocIds,
+      auditFirm: meta.auditFirm,
+      mediaType: meta.mediaType,
+    },
+  };
 }

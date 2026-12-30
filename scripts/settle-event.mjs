@@ -273,14 +273,48 @@ function main() {
     settlement: eventSettlement,
   };
 
-  // Recompute cumulative metrics across all settled events
+  // Recompute market-weighted cumulative metrics across all settled events
   const settledEvents = Object.values(ledger.events).filter((e) => e.status === 'SETTLED' && e.settlement);
-  const cumSwarmB = settledEvents.map((e) => e.settlement.realizedBrier.swarm).filter((v) => v !== null);
-  const cumKalshiB = settledEvents.map((e) => e.settlement.realizedBrier.kalshi).filter((v) => v !== null);
-  const cumPolyB = settledEvents.map((e) => e.settlement.realizedBrier.polymarket).filter((v) => v !== null);
-  const cumSwarmLL = settledEvents.map((e) => e.settlement.realizedLogLoss.swarm).filter((v) => v !== null);
-  const cumKalshiLL = settledEvents.map((e) => e.settlement.realizedLogLoss.kalshi).filter((v) => v !== null);
-  const cumPolyLL = settledEvents.map((e) => e.settlement.realizedLogLoss.polymarket).filter((v) => v !== null);
+
+  function weightedAvg(entries) {
+    let weightedSum = 0;
+    let totalWeight = 0;
+    for (const { value, weight } of entries) {
+      if (typeof value === 'number' && Number.isFinite(value) && weight > 0) {
+        weightedSum += value * weight;
+        totalWeight += weight;
+      }
+    }
+    return totalWeight > 0 ? Number((weightedSum / totalWeight).toFixed(4)) : null;
+  }
+
+  const eventWeight = (e) =>
+    e.settlement.settledMarketsCount || Object.keys(e.settlement.perCategory || {}).length || 1;
+
+  const cumSwarmB = settledEvents.map((e) => ({
+    value: e.settlement.realizedBrier.swarm,
+    weight: eventWeight(e),
+  }));
+  const cumKalshiB = settledEvents.map((e) => ({
+    value: e.settlement.realizedBrier.kalshi,
+    weight: eventWeight(e),
+  }));
+  const cumPolyB = settledEvents.map((e) => ({
+    value: e.settlement.realizedBrier.polymarket,
+    weight: eventWeight(e),
+  }));
+  const cumSwarmLL = settledEvents.map((e) => ({
+    value: e.settlement.realizedLogLoss.swarm,
+    weight: eventWeight(e),
+  }));
+  const cumKalshiLL = settledEvents.map((e) => ({
+    value: e.settlement.realizedLogLoss.kalshi,
+    weight: eventWeight(e),
+  }));
+  const cumPolyLL = settledEvents.map((e) => ({
+    value: e.settlement.realizedLogLoss.polymarket,
+    weight: eventWeight(e),
+  }));
 
   const totalContrarian = settledEvents.reduce((a, e) => a + (e.settlement.contrarianEdges.total || 0), 0);
   const totalContrarianWins = settledEvents.reduce((a, e) => a + (e.settlement.contrarianEdges.wins || 0), 0);
@@ -295,14 +329,14 @@ function main() {
     settledEventsCount: settledEvents.length,
     settledMarketsCount: settledEvents.reduce((a, e) => a + (e.settlement.settledMarketsCount || 0), 0),
     realizedBrier: {
-      swarm: avg(cumSwarmB),
-      kalshi: avg(cumKalshiB),
-      polymarket: avg(cumPolyB),
+      swarm: weightedAvg(cumSwarmB),
+      kalshi: weightedAvg(cumKalshiB),
+      polymarket: weightedAvg(cumPolyB),
     },
     realizedLogLoss: {
-      swarm: avg(cumSwarmLL),
-      kalshi: avg(cumKalshiLL),
-      polymarket: avg(cumPolyLL),
+      swarm: weightedAvg(cumSwarmLL),
+      kalshi: weightedAvg(cumKalshiLL),
+      polymarket: weightedAvg(cumPolyLL),
     },
     contrarianEdges: {
       total: totalContrarian,

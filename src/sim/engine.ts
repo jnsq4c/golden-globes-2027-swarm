@@ -168,12 +168,13 @@ export function applyNewsShockToReplay(
   });
 
   const finalDeltas = accumulateReplayDeltas(baseReplay, baseReplay.rounds.length - 1);
+  const shockTrials = 140;
   const scenarioWinProbs = computeScenarioWinProbs({
     dataset: GLOBES_DATA,
     scenarioParams: scenario.params,
     llmBlocDeltas: finalDeltas,
     baseSeed: baseReplay.seed * 10,
-    trials: 140,
+    trials: shockTrials,
     enableDiscourseLayer,
     newsShock,
   }) as Record<CategoryId, Record<string, number>>;
@@ -182,6 +183,7 @@ export function applyNewsShockToReplay(
     ...baseReplay,
     enableDiscourseLayer,
     newsShock,
+    winProbTrials: shockTrials,
     rounds: updatedRounds,
     scenarioWinProbs,
   };

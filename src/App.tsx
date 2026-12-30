@@ -173,7 +173,7 @@ export default function App() {
           const msg =
             typeof data?.error === 'string'
               ? data.error
-              : 'Live run could not start right now. Continuing in $0.00 Replay mode.';
+              : 'Live run could not start right now. Continuing in $0.0000 Replay mode.';
           if (
             code === 'API_KEY_REQUIRED' ||
             code === 'INVALID_API_KEY' ||
@@ -201,7 +201,7 @@ export default function App() {
         setRoundIndex(targetShock !== 'NONE' ? 2 : 0);
         setIsPlaying(true);
       } catch {
-        const msg = 'Live connection interrupted. Continuing smoothly in $0.00 Replay mode.';
+        const msg = 'Live connection interrupted. Continuing smoothly in $0.0000 Replay mode.';
         if (isByokOpen || Boolean(keyOverride)) {
           setByokNotice(msg);
         } else {
@@ -243,7 +243,7 @@ export default function App() {
       if (!cleaned) return;
       if (cleaned.length < 16 || /\s/.test(cleaned)) {
         setByokNotice(
-          'That does not look like a valid Gemini API key. Check the key or continue in $0.00 Replay mode.'
+          'That does not look like a valid Gemini API key. Check the key or continue in $0.0000 Replay mode.'
         );
         return;
       }
@@ -296,6 +296,8 @@ export default function App() {
     /* Mobile (<1024px): Obsidian-Bronze Dark Gala Mobile Shell */
     return (
       <MobileTradingShell
+        activeView={activeView}
+        onSelectView={setActiveView}
         replay={activeReplay}
         voters={voters}
         sweepV10={SWEEP_V1_0}
@@ -385,9 +387,9 @@ export default function App() {
           onReturnToGlobes={() => setActiveView('golden-globes-2027')}
         />
       ) : (
-        <main className="flex flex-1 items-stretch gap-4 px-5 pt-3.5 pb-6">
-          {/* Left-Center Main Desk (62% Width — 3 Stacked Editorial Cards) */}
-          <div className="flex w-[62%] min-w-0 flex-col">
+        <main className="mx-auto grid w-full max-w-[1800px] flex-1 grid-cols-1 gap-4 px-6 pt-4 pb-6 lg:grid-cols-[minmax(0,1.618fr)_minmax(380px,1fr)]">
+          {/* Left-Center Main Desk (Golden Ratio 1.618fr — 3 Stacked Editorial Cards) */}
+          <div className="flex min-w-0 flex-col">
             <MainDeskColumn
               replay={activeReplay}
               sweepV12={SWEEP_V1_2}
@@ -399,11 +401,12 @@ export default function App() {
                 setIsPlaying(false);
               }}
               newsShock={newsShock}
+              mode={mode}
             />
           </div>
 
-          {/* Right Column (38% Width — Precinct Swarm Canvas + Live Ballot Wire / Diff) */}
-          <div className="flex w-[38%] min-w-[380px] flex-col">
+          {/* Right Column (1fr, min 380px — Precinct Swarm Canvas + Live Ballot Wire / Diff) */}
+          <div className="flex min-w-0 flex-col">
             <RightIntelColumn
               replay={activeReplay}
               voters={voters}
@@ -414,6 +417,7 @@ export default function App() {
               scenarioId={scenarioId}
               roundIndex={roundIndex}
               newsShock={newsShock}
+              mode={mode}
             />
           </div>
         </main>
@@ -422,14 +426,15 @@ export default function App() {
       {liveToast && (
         <div
           role="status"
-          className="fixed bottom-4 right-5 z-50 flex max-w-sm items-center gap-2.5 rounded-2xl border border-[rgba(229,185,78,0.32)] bg-[#1B1612]/96 px-3.5 py-2.5 text-[11.5px] text-[#E8DCC8] shadow-[0_14px_34px_rgba(0,0,0,0.68)] backdrop-blur-xl"
+          aria-live="polite"
+          className="fixed bottom-4 right-6 z-50 flex max-w-sm items-center gap-2.5 rounded-xl border border-[rgba(218,179,98,0.28)] bg-[#241E18]/98 px-3.5 py-2.5 text-[12px] text-[#D4C8B8] shadow-[0_14px_34px_rgba(0,0,0,0.68)] backdrop-blur-xl"
         >
           <span>{liveToast}</span>
           <button
             type="button"
             onClick={() => setLiveToast(null)}
             aria-label="Dismiss notice"
-            className="shrink-0 rounded-full p-0.5 text-[#9B8E7E] hover:bg-[#2C241D] hover:text-[#F5EFE6] transition cursor-pointer"
+            className="shrink-0 rounded-full p-1 text-[#9E8F7D] hover:bg-[#2C241D] hover:text-[#F5EFE6] transition cursor-pointer"
           >
             <X className="h-3.5 w-3.5" />
           </button>

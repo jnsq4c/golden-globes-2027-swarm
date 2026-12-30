@@ -137,15 +137,18 @@ export interface SimulationRound {
 
 export interface ReplaySeed {
   schemaVersion: '2.0.0';
-  simVersion?: '1.0.0' | '1.1.0' | '1.2.0';
+  simVersion?: '1.0.0' | '1.1.0' | '1.2.0' | (string & {});
   enableDiscourseLayer?: boolean;
   newsShock?: NewsShockId;
   scenarioId: ScenarioId;
   generatedAt: string;
   model: string;
+  modelsUsed?: string[];
   fallbackUsed: boolean;
+  fallbackCount?: number;
   seed: number;
   voterCount: number;
+  winProbTrials?: number;
   tokenUsage: {
     inputTokens: number;
     outputTokens: number;

@@ -195,33 +195,40 @@ function computeQuoteDiversity(quotes) {
   };
 }
 
-function runStageADeterministic({ dataset, groundTruth, sweep, replays }) {
+const MARKET_ODDS_LEAK_REGEX = /\b(market\s+leader|odds|\d+[\-\d]*%\s*(?:oscar|cca)?\s*fav)\b/ig;
+
+function runStageADeterministic({ dataset, groundTruth, sweep, replays, eventPlugin = null }) {
   // 1. Benchmarks firewall check
   const firewall = checkBenchmarksFirewall();
 
   // 2. Neutral prompt zero-market-odds & negative asymmetry test
+  const phases = eventPlugin?.electorate?.phases || PHASE_DEFINITIONS;
   const samplePrompt = buildNeutralRoundPrompt({
     dataset,
     scenario: dataset.scenarios[0],
-    roundDef: PHASE_DEFINITIONS[3],
+    roundDef: phases[phases.length - 1],
     priorPublicBuzzOnly: [],
     enableDiscourseLayer: true,
     newsShock: 'NONE',
+    eventPlugin,
   });
   const lowerPrompt = samplePrompt.toLowerCase();
-  const marketLeakTerms = ['kalshi', 'polymarket', 'gold derby'].filter((t) =>
+  const keywordLeakTerms = ['kalshi', 'polymarket', 'gold derby'].filter((t) =>
     lowerPrompt.includes(t)
   );
+  const regexLeakMatches = [...samplePrompt.matchAll(MARKET_ODDS_LEAK_REGEX)].map((m) => m[0]);
+  const marketLeakTerms = [...new Set([...keywordLeakTerms, ...regexLeakMatches])];
 
   let negativeAsymmetryGuardPassed = false;
   try {
     buildNeutralRoundPrompt({
       dataset,
       scenario: dataset.scenarios[0],
-      roundDef: PHASE_DEFINITIONS[1],
+      roundDef: phases[1] || phases[0],
       priorPublicBuzzOnly: [
-        { blocId: 'BLOC_01', publicBuzz: 'Screening note.', privateSecretBallot: 'SECRET' },
+        { blocId: dataset.blocs[0]?.id || 'BLOC_01', publicBuzz: 'Screening note.', privateSecretBallot: 'SECRET' },
       ],
+      eventPlugin,
     });
   } catch (err) {
     if (String(err.message).includes('INFORMATION_ASYMMETRY_VIOLATION')) {
@@ -341,16 +348,23 @@ function runStageADeterministic({ dataset, groundTruth, sweep, replays }) {
   const quoteDiversity = computeQuoteDiversity(allQuotes);
 
   // 5. Independent Locked Holdout Seeds (1000-1049) structural rollout (zero LLM cost)
+  const HOLDOUT_SEED_STRIDE = 1;
   const holdoutWinProbs = computeScenarioWinProbs({
     dataset,
     scenarioParams: dataset.scenarios[0].params,
     baseSeed: HOLDOUT_SEED_START,
     trials: HOLDOUT_SEED_COUNT,
+    seedStride: HOLDOUT_SEED_STRIDE,
     enableDiscourseLayer: true,
     newsShock: 'NONE',
+    eventPlugin,
   });
   const holdoutStructuralCheck = {
-    seedRange: [HOLDOUT_SEED_START, HOLDOUT_SEED_START + HOLDOUT_SEED_COUNT - 1],
+    seedRange: [
+      HOLDOUT_SEED_START,
+      HOLDOUT_SEED_START + (HOLDOUT_SEED_COUNT - 1) * HOLDOUT_SEED_STRIDE,
+    ],
+    seedStride: HOLDOUT_SEED_STRIDE,
     trials: HOLDOUT_SEED_COUNT,
     perCategoryEntropyBits: Object.fromEntries(
       groundTruth.categories.map((catGT) => {
@@ -425,7 +439,8 @@ async function runPool(items, concurrency, worker) {
  * strictly on observed code and telemetry.
  */
 function getBlindRawGitDiff() {
-  const paths = 'shared/sim-core.mjs data/globes2027.json scripts/run-sweep.mjs';
+  const paths =
+    'shared/sim-core.mjs data/globes2027.json scripts/run-sweep.mjs "events/*/mechanics.mjs" "events/*/categories.json" "events/*/electorate.json"';
   try {
     let diff = execSync(`git diff --no-ext-diff --unified=3 HEAD -- ${paths}`, {
       cwd: ROOT,
@@ -852,12 +867,12 @@ async function main() {
   console.log(`Ground Truth: ${path.relative(ROOT, resolvedGroundTruthPath)} (post-run firewall)\n`);
 
   // Stage A
-  const stageA = runStageADeterministic({ dataset, groundTruth, sweep, replays });
+  const stageA = runStageADeterministic({ dataset, groundTruth, sweep, replays, eventPlugin });
   console.log(
     `[Stage A] Firewall=${stageA.firewall.passed ? 'PASS' : 'FAIL'} (${stageA.firewall.filesScanned} files) | ReadOnlyHarness=${stageA.readOnlyHarnessPassed ? 'PASS' : 'FAIL'} | MarketLeak=${stageA.zeroMarketLeakPassed ? '0' : 'FAIL'} | Asymmetry=${stageA.zeroAsymmetryLeakPassed ? 'PASS' : 'FAIL'} | PostJan2=${stageA.zeroPostJan2LeakPassed ? '0' : 'FAIL'}`
   );
   console.log(
-    `[Stage A] Overall MAE=${stageA.overallCalibration.maeVsKalshi}pp | Brier=${stageA.overallCalibration.brierVsKalshi} | TailCollapse=${stageA.tailCollapseCount}/7 | QuoteDiversity=${(stageA.quoteDiversity.unique3GramRatio * 100).toFixed(1)}% unique 3-grams | HoldoutSeeds=${HOLDOUT_SEED_START}-${HOLDOUT_SEED_START + HOLDOUT_SEED_COUNT - 1}\n`
+    `[Stage A] Overall MAE=${stageA.overallCalibration.maeVsKalshi}pp | Brier=${stageA.overallCalibration.brierVsKalshi} | TailCollapse=${stageA.tailCollapseCount}/${groundTruth.categories.length} | QuoteDiversity=${(stageA.quoteDiversity.unique3GramRatio * 100).toFixed(1)}% unique 3-grams | HoldoutSeeds=${stageA.holdoutStructuralCheck.seedRange[0]}-${stageA.holdoutStructuralCheck.seedRange[1]}\n`
   );
 
   // Stage B

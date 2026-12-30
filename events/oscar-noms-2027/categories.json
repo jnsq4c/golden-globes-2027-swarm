@@ -44,6 +44,7 @@
       "votingSystem": "nomination_slate",
       "nominationSlots": 5,
       "eligibleBranches": ["directors", "international"],
+      "branchParticipation": { "international": 0.2 },
       "nominees": [
         { "id": "christopher-nolan", "name": "Christopher Nolan", "film": "The Odyssey", "distributor": "Universal Pictures", "isNonEnglish": false, "visibilityTier": 1, "seenProb": 0.98, "basePrior": 1.90, "precursorPrior": 0.94, "fycPrior": 0.95, "starPowerPrior": 0.88, "precursors": "Record 19 CCA noms; Globe Director nom; DFW/GAFCA Best Pic; 7 Oscar shortlists", "metrics": "Lock slot #1" },
         { "id": "fielder-oppenheim", "name": "Nathan Fielder & Lance Oppenheim", "film": "You Can See Everything", "distributor": "A24", "isNonEnglish": false, "visibilityTier": 1, "seenProb": 0.92, "basePrior": 1.66, "precursorPrior": 0.90, "fycPrior": 0.84, "starPowerPrior": 0.68, "precursors": "CFCA, MNFCA, PFCC, TFCA Best Director wins; GAFCA runner-up", "metrics": "Formally audacious docu-drama favored by Directors Branch" },
@@ -63,6 +64,7 @@
       "votingSystem": "nomination_slate",
       "nominationSlots": 5,
       "eligibleBranches": ["actors", "international"],
+      "branchParticipation": { "international": 0.4 },
       "nominees": [
         { "id": "john-malkovich", "name": "John Malkovich", "film": "Wild Horse Nine", "distributor": "Searchlight Pictures", "isNonEnglish": false, "visibilityTier": 1, "seenProb": 0.90, "basePrior": 1.88, "precursorPrior": 0.96, "fycPrior": 0.86, "starPowerPrior": 0.74, "precursors": "NBR Best Actor; Gotham Lead tie; Globe & CCA Actor noms", "metrics": "Overdue veteran consensus #1" },
         { "id": "andrew-scott", "name": "Andrew Scott", "film": "Elsinore", "distributor": "Focus Features", "isNonEnglish": false, "visibilityTier": 2, "seenProb": 0.84, "basePrior": 1.72, "precursorPrior": 0.92, "fycPrior": 0.72, "starPowerPrior": 0.62, "precursors": "LAFCA Best Lead Performance; TIFF Int'l PCA; Globe & CCA Actor noms", "metrics": "Actors Branch peer-admired showcase" },
@@ -82,6 +84,7 @@
       "votingSystem": "nomination_slate",
       "nominationSlots": 5,
       "eligibleBranches": ["actors", "international"],
+      "branchParticipation": { "international": 0.4 },
       "nominees": [
         { "id": "julianne-moore", "name": "Julianne Moore", "film": "The Debut", "distributor": "A24", "isNonEnglish": false, "visibilityTier": 1, "seenProb": 0.88, "basePrior": 1.92, "precursorPrior": 0.96, "fycPrior": 0.84, "starPowerPrior": 0.78, "precursors": "Gotham Lead tie; OAFFC & DFW Best Actress; LAFCA #2; Globe & CCA nods", "metrics": "Consensus #1 frontrunner" },
         { "id": "jeon-do-yeon", "name": "Jeon Do-yeon", "film": "Possible Love", "distributor": "Netflix", "isNonEnglish": true, "visibilityTier": 1, "seenProb": 0.90, "basePrior": 1.68, "precursorPrior": 0.98, "fycPrior": 0.78, "starPowerPrior": 0.52, "precursors": "NYFCC Best Actress; LAFCA Best Lead; Blue Dragon; Globe & CCA nods", "metrics": "Dominant critical precursor sweep + Netflix visibility" },
@@ -101,6 +104,7 @@
       "votingSystem": "nomination_slate",
       "nominationSlots": 5,
       "eligibleBranches": ["actors", "international"],
+      "branchParticipation": { "international": 0.4 },
       "nominees": [
         { "id": "paul-giamatti", "name": "Paul Giamatti", "film": "The Debut", "distributor": "A24", "isNonEnglish": false, "visibilityTier": 1, "seenProb": 0.88, "basePrior": 1.76, "precursorPrior": 0.92, "fycPrior": 0.82, "starPowerPrior": 0.74, "precursors": "Globe & CCA Supporting Actor noms; 2x Oscar nominee with overdue veteran arc", "metrics": "Actors Branch #1 frontrunner" },
         { "id": "andrew-garfield", "name": "Andrew Garfield", "film": "Artificial", "distributor": "Neon", "isNonEnglish": false, "visibilityTier": 1, "seenProb": 0.84, "basePrior": 1.62, "precursorPrior": 0.86, "fycPrior": 0.78, "starPowerPrior": 0.82, "precursors": "Globe & CCA Supporting Actor noms; showy co-lead role in Guadagnino OpenAI satire", "metrics": "Strong Actors Branch peer respect" },
@@ -120,6 +124,7 @@
       "votingSystem": "nomination_slate",
       "nominationSlots": 5,
       "eligibleBranches": ["actors", "international"],
+      "branchParticipation": { "international": 0.4 },
       "nominees": [
         { "id": "penelope-cruz", "name": "Penélope Cruz", "film": "The Invite", "distributor": "A24", "isNonEnglish": false, "visibilityTier": 1, "seenProb": 0.88, "basePrior": 1.76, "precursorPrior": 0.92, "fycPrior": 0.84, "starPowerPrior": 0.84, "precursors": "Gotham Supporting Perf. win; 4 regional critics wins; Globe & CCA noms", "metrics": "Beloved Oscar winner anchoring 7-Globe-nod ensemble" },
         { "id": "samantha-morton", "name": "Samantha Morton", "film": "The Odyssey", "distributor": "Universal Pictures", "isNonEnglish": false, "visibilityTier": 1, "seenProb": 0.96, "basePrior": 1.72, "precursorPrior": 0.92, "fycPrior": 0.90, "starPowerPrior": 0.70, "precursors": "6 regional critics wins (BSFC, BOFCA, NYFCO, SFCS); Globe & CCA noms (Circe)", "metrics": "Critical standout inside Best Picture leader" },

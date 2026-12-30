@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { X } from 'lucide-react';
 import { ElectionDeskHeader } from './components/ElectionDeskHeader';
+import { HeadToHeadSideCard } from './components/HeadToHeadSideCard';
 import { MainDeskColumn } from './components/MainDeskColumn';
 import { RightIntelColumn } from './components/RightIntelColumn';
 import { MobileTradingShell } from './components/MobileTradingShell';
@@ -387,60 +388,74 @@ export default function App() {
           onReturnToGlobes={() => setActiveView('golden-globes-2027')}
         />
       ) : (
-        <main className="mx-auto flex w-full max-w-[1200px] flex-1 flex-col gap-6 px-6 pt-5 pb-14">
-          {/* Editorial Scroll Guide & Chapter Jump Bar */}
-          <nav
-            aria-label="Forecast story chapters"
-            className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[rgba(218,179,98,0.16)] bg-[#191511]/90 px-4 py-2.5 text-[12px]"
-          >
-            <div className="flex flex-wrap items-center gap-1.5">
-              <span className="mr-1 font-eyebrow text-[11px] font-semibold text-[#E5B94E]">
-                Interactive Walkthrough
+        <main className="mx-auto grid w-full max-w-[1560px] flex-1 grid-cols-1 items-start gap-6 px-6 pt-5 pb-14 lg:grid-cols-[minmax(0,1fr)_300px] xl:grid-cols-[minmax(0,1fr)_328px]">
+          <div className="flex min-w-0 flex-col gap-6">
+            {/* Editorial Scroll Guide & Chapter Jump Bar */}
+            <nav
+              aria-label="Forecast story chapters"
+              className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[rgba(218,179,98,0.16)] bg-[#191511]/90 px-4 py-2.5 text-[12px]"
+            >
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="mr-1 font-eyebrow text-[11px] font-semibold text-[#E5B94E]">
+                  Interactive Walkthrough
+                </span>
+                {[
+                  { href: '#section-envelope-split', label: '01 · Envelope Split' },
+                  { href: '#section-trajectory', label: '02 · R1–R4 Trajectory' },
+                  { href: '#section-market-matrix', label: '03 · Market Matrix' },
+                  { href: '#section-voter-swarm', label: '04 · 200-Voter Swarm' },
+                  { href: '#section-ballot-wire', label: '05 · Ballot Wire & Calibration' },
+                ].map((chapter) => (
+                  <a
+                    key={chapter.href}
+                    href={chapter.href}
+                    className="rounded-full border border-[rgba(218,179,98,0.16)] bg-[#211B16] px-2.5 py-1 text-[11px] font-medium text-[#D4C8B8] transition hover:border-[#E5B94E]/45 hover:bg-[#2A221A] hover:text-[#FFF2C2]"
+                  >
+                    {chapter.label}
+                  </a>
+                ))}
+              </div>
+              <span className="text-[11px] text-[#9E8F7D]">
+                Scroll down to inspect how the 200-voter swarm reached this call ↓
               </span>
-              {[
-                { href: '#section-envelope-split', label: '01 · Envelope Split' },
-                { href: '#section-trajectory', label: '02 · R1–R4 Trajectory' },
-                { href: '#section-market-matrix', label: '03 · Market Matrix' },
-                { href: '#section-voter-swarm', label: '04 · 200-Voter Swarm' },
-                { href: '#section-ballot-wire', label: '05 · Ballot Wire & Calibration' },
-              ].map((chapter) => (
-                <a
-                  key={chapter.href}
-                  href={chapter.href}
-                  className="rounded-full border border-[rgba(218,179,98,0.16)] bg-[#211B16] px-2.5 py-1 text-[11px] font-medium text-[#D4C8B8] transition hover:border-[#E5B94E]/45 hover:bg-[#2A221A] hover:text-[#FFF2C2]"
-                >
-                  {chapter.label}
-                </a>
-              ))}
-            </div>
-            <span className="text-[11px] text-[#9E8F7D]">
-              Scroll down to inspect how the 200-voter swarm reached this call ↓
-            </span>
-          </nav>
+            </nav>
 
-          {/* Chapters 01–03: Golden Envelope Odds Split, R1–R4 Trajectory & Full Market Matrix */}
-          <MainDeskColumn
+            {/* Chapters 01–03: Golden Envelope Odds Split, R1–R4 Trajectory & Full Market Matrix */}
+            <MainDeskColumn
+              replay={activeReplay}
+              sweepV12={SWEEP_V1_2}
+              categoryId={categoryId}
+              scenarioId={scenarioId}
+              roundIndex={roundIndex}
+              onRoundChange={(idx) => {
+                setRoundIndex(idx);
+                setIsPlaying(false);
+              }}
+              newsShock={newsShock}
+              mode={mode}
+            />
+
+            {/* Chapters 04–05: Interactive 200-Voter Swarm Canvas, Private Ballot Wire & Model Calibration */}
+            <RightIntelColumn
+              replay={activeReplay}
+              voters={voters}
+              sweepV10={SWEEP_V1_0}
+              sweepV11={SWEEP_V1_1}
+              sweepV12={SWEEP_V1_2}
+              categoryId={categoryId}
+              scenarioId={scenarioId}
+              roundIndex={roundIndex}
+              newsShock={newsShock}
+              mode={mode}
+            />
+          </div>
+
+          {/* Sticky Floating Right Rail: Live Swarm vs. Kalshi Head-to-Head */}
+          <HeadToHeadSideCard
             replay={activeReplay}
             sweepV12={SWEEP_V1_2}
-            categoryId={categoryId}
-            scenarioId={scenarioId}
-            roundIndex={roundIndex}
-            onRoundChange={(idx) => {
-              setRoundIndex(idx);
-              setIsPlaying(false);
-            }}
-            newsShock={newsShock}
-            mode={mode}
-          />
-
-          {/* Chapters 04–05: Interactive 200-Voter Swarm Canvas, Private Ballot Wire & Model Calibration */}
-          <RightIntelColumn
-            replay={activeReplay}
-            voters={voters}
-            sweepV10={SWEEP_V1_0}
-            sweepV11={SWEEP_V1_1}
-            sweepV12={SWEEP_V1_2}
-            categoryId={categoryId}
+            activeCategoryId={categoryId}
+            onSelectCategory={setCategoryId}
             scenarioId={scenarioId}
             roundIndex={roundIndex}
             newsShock={newsShock}
